@@ -4,6 +4,7 @@ import type { IncidentRecord, Level3, ResolutionPlan } from "../types";
 import { DiffViewer } from "../components/DiffViewer";
 import { EvidencePill } from "../components/EvidenceBadge";
 import { IncidentPicker } from "../components/IncidentPicker";
+import { FixOutcome, OUTCOME_LABEL, type RecordOutcome } from "../components/FixOutcome";
 
 export const ACTION_LABEL: Record<ResolutionPlan["recommendation"]["action"], string> = {
   APPROVE: "Approve",
@@ -77,12 +78,14 @@ export function Resolution({
   onSelect,
   onOpenApproval,
   onOpenReport,
+  onRecordOutcome,
 }: {
   incident: IncidentRecord | null;
   incidents: IncidentRecord[];
   onSelect: (id: string) => void;
   onOpenApproval: (id: string) => void;
   onOpenReport: (id: string) => void;
+  onRecordOutcome: RecordOutcome;
 }) {
   const eligible = incidents.filter((i) => i.resolution);
   const picker = <IncidentPicker incidents={eligible} value={incident?.incident_id ?? ""} onChange={onSelect} />;
@@ -148,7 +151,7 @@ export function Resolution({
           </div>
         </div>
         <p className="text-sm leading-relaxed text-ink-2">{rec.summary}</p>
-        {rec.rationale && <p className="text-[13px] leading-relaxed text-mute-2">{rec.rationale}</p>}
+        <List items={rec.rationale} />
         {rec.conditions.length > 0 && (
           <div className="rounded-xl border border-line bg-inset p-4">
             <div className="mb-2 font-mono text-xs font-semibold uppercase text-ink-2">Conditions before anyone applies this</div>
@@ -175,6 +178,7 @@ export function Resolution({
           </div>
         )}
         {change.proposed_diff && change.proposed_diff.trim() !== "N/A" && <DiffViewer diff={change.proposed_diff} title={`Proposed change · ${change.target_resource || change.title}`} />}
+        <FixOutcome key={incident.incident_id} incident={incident} onRecord={onRecordOutcome} />
       </Section>
 
       {/* 2 Impact */}
@@ -247,7 +251,7 @@ export function Resolution({
       <Section n={6} title="Independent review" icon={<Scale className="h-4.5 w-4.5 text-mute" />}>
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-lg border border-line-strong bg-inset px-3 py-1.5 font-mono text-xs font-bold text-ink">{VERDICT_LABEL[review.verdict]}</span>
-          <span className="text-xs text-mute-2">A separate reviewer agent challenges the fix; it does not see the planner's reasoning.</span>
+          <span className="text-xs text-mute-2">A separate reviewer agent challenges the fix and did not write it.</span>
         </div>
         {review.reasoning && <p className="text-sm leading-relaxed text-ink-2">{review.reasoning}</p>}
         {review.objections.length > 0 && (
@@ -276,7 +280,7 @@ export function Resolution({
               <li>• On a dependency path to the symptom: {cf.on_dependency_path === null ? "unknown" : cf.on_dependency_path ? "yes" : "no"}</li>
               <li>• Contradicting evidence items: {cf.contradicting_evidence}</li>
             </ul>
-            {cf.notes && <p className="text-[13px] text-mute-2">{cf.notes}</p>}
+            <List items={cf.notes} />
           </div>
         )}
       </Section>
@@ -295,6 +299,12 @@ export function Resolution({
               </div>
               <div className="text-ink-2">{d.title}</div>
               {d.notes && <div className="text-mute-2">“{d.notes}”</div>}
+              {d.outcome && (
+                <div className="text-ink-2">
+                  Outcome: <strong>{OUTCOME_LABEL[d.outcome]}</strong>
+                  {d.outcome_notes && ` · ${d.outcome_notes}`}
+                </div>
+              )}
               <div className="text-xs text-mute-2">Matched on {d.match}</div>
             </div>
           ))}

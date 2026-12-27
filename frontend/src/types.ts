@@ -170,6 +170,18 @@ export interface RemediationRecommendation {
   evidence_ids: string[];
 }
 
+export type OutcomeResult = "RESOLVED" | "PARTIALLY_RESOLVED" | "NOT_RESOLVED" | "ROLLED_BACK";
+
+/** What engineers reported after applying an approved fix themselves. */
+export interface OutcomeRecord {
+  outcome_id: string;
+  result: OutcomeResult;
+  reported_by: string;
+  notes: string;
+  timestamp: string;
+  decision_id: string;
+}
+
 export type Level3 = "LOW" | "MEDIUM" | "HIGH";
 
 export interface ProposedChange {
@@ -224,7 +236,7 @@ export interface CounterfactualCheck {
   on_dependency_path: boolean | null;
   contradicting_evidence: number;
   assessment: "PLAUSIBLE" | "WEAK" | "UNSUPPORTED" | "NOT_ASSESSED";
-  notes: string;
+  notes: string[];
 }
 
 export interface IndependentReview {
@@ -243,13 +255,15 @@ export interface PastDecision {
   notes: string;
   decided_at: string;
   match: string;
+  outcome?: OutcomeResult | "";
+  outcome_notes?: string;
 }
 
 export interface FinalRecommendation {
   action: "APPROVE" | "APPROVE_WITH_CONDITIONS" | "INVESTIGATE_FURTHER" | "DO_NOT_APPLY";
   summary: string;
   conditions: string[];
-  rationale: string;
+  rationale: string[];
   confidence_pct: number;
 }
 
@@ -404,6 +418,7 @@ export interface IncidentRecord {
   metrics?: RunMetrics | null;
   events: AgentEvent[];
   decisions: ApprovalDecisionRecord[];
+  outcomes?: OutcomeRecord[];
 }
 
 export interface DashboardSummary {
@@ -607,7 +622,8 @@ export interface IncidentReportData {
   };
   remediation: {
     title: string; file: string; system: string; change: string; patch: string[]; data_reload: string[];
-    risks: string[]; validation: string[]; rollback: string[]; approval_status: string; applied: false;
+    risks: string[]; validation: string[]; rollback: string[];
+    outcome?: string[]; approval_status: string; applied: false;
   } | null;
   investigation: { conclusion: "Diagnosed" | "Inconclusive"; missing_evidence: string[]; next_step: string; evidence_per_loop: number[];
     loop_record?: string[]; rejected_claims?: string[]; llm_timings?: string[] };

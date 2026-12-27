@@ -144,14 +144,23 @@ def _chain(inc: IncidentRecord) -> tuple[list[str], list[str]]:
     return chain, [c for c in affected if c and c != "unknown"]
 
 
+def _outcome_text(inc: IncidentRecord) -> list[str]:
+    """Latest engineer-reported result of an approved fix, or [] when nothing was reported."""
+    if not inc.outcomes:
+        return []
+    o = inc.outcomes[-1]
+    return [_clip(f"{o.result.replace('_', ' ').capitalize()}, reported by {o.reported_by} on {o.timestamp[:10]}." + (f" {o.notes}" if o.notes else ""), 260)]
+
+
 def _resolution_view(inc: IncidentRecord) -> dict[str, Any]:
     """The Level 02 plan, flattened for the report. Empty when the run produced none."""
     res = inc.resolution
     if res is None:
-        return {"impact": [], "recommendation": [], "review": []}
+        return {"impact": [], "recommendation": [], "review": [], "outcome": _outcome_text(inc)}
     rec = res.recommendation
     head = f"{rec.action.replace('_', ' ').capitalize()} ({rec.confidence_pct}% confidence in this change): {rec.summary}"
     return {
+        "outcome": _outcome_text(inc),
         "impact": [_clip(f"{c.component} ({c.relationship}): {c.effect}" if c.effect else f"{c.component} ({c.relationship})", 160) for c in res.impacted_components][:4],
         "recommendation": [_clip(head, 260), *[_clip(c, 160) for c in rec.conditions][:3]],
         "review": [_clip(f"Independent review: {res.review.verdict.replace('_', ' ').lower()}. {res.review.reasoning}", 260),

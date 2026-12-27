@@ -18,6 +18,7 @@ import type { ApprovalDecisionType, IncidentRecord } from "../types";
 import { triggerDownload } from "../api";
 import { EvidencePill, SeverityBadge, StatusBadge } from "../components/EvidenceBadge";
 import { IncidentPicker } from "../components/IncidentPicker";
+import { FixOutcome, type RecordOutcome } from "../components/FixOutcome";
 import { ACTION_LABEL } from "./Resolution";
 
 export function ApprovalCentre({
@@ -26,12 +27,14 @@ export function ApprovalCentre({
   onSelect,
   onOpenResolution,
   onDecision,
+  onRecordOutcome,
 }: {
   incident: IncidentRecord | null;
   incidents: IncidentRecord[];
   onSelect: (id: string) => void;
   onOpenResolution: (id: string) => void;
   onDecision: (id: string, decision: ApprovalDecisionType, reviewer: string, notes: string) => Promise<void>;
+  onRecordOutcome: RecordOutcome;
 }) {
   const [viewMode, setViewMode] = useState<"human" | "json">("human");
   const [expandEvidence, setExpandEvidence] = useState(false);
@@ -75,6 +78,8 @@ export function ApprovalCentre({
           : "Additional investigation loop triggered with your guidance."
       );
       setNotes("");
+    } catch (e) {
+      setFeedback(`Not recorded: ${e instanceof Error ? e.message : "the server did not accept the decision"}`);
     } finally {
       setSubmitting(false);
     }
@@ -390,6 +395,8 @@ export function ApprovalCentre({
             Reject
           </button>
         </div>
+
+        {incident.status === "APPROVED" && <FixOutcome key={incident.incident_id} incident={incident} onRecord={onRecordOutcome} />}
 
         {incident.decisions.length > 0 && (
           <div className="pt-4 border-t border-line space-y-2.5">

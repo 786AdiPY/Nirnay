@@ -7,6 +7,7 @@ import type {
   DashboardSummary,
   IncidentRecord,
   LlmStatus,
+  OutcomeResult,
   PlatformConfig,
   PlaybookDefinition,
   SampleBundleItem,
@@ -435,6 +436,10 @@ export function App() {
       setOpsPage(page);
     });
   };
+  const handleOutcome = async (id: string, result: OutcomeResult, reportedBy: string, notes: string) => {
+    await api.recordOutcome(id, result, reportedBy, notes);
+    await refreshAll();
+  };
   const handleDecision = async (id: string, decision: ApprovalDecisionType, reviewer: string, notes: string) => {
     await api.submitDecision(id, decision, reviewer, notes);
     await refreshAll();
@@ -563,6 +568,7 @@ export function App() {
                           onSelect={(id) => openIncidentPage("resolution", id)}
                           onOpenApproval={(id) => openIncidentPage("approval", id)}
                           onOpenReport={openReport}
+                          onRecordOutcome={handleOutcome}
                         />
                       )}
                       {opsPage === "approval" && (
@@ -572,6 +578,7 @@ export function App() {
                           onSelect={(id) => openIncidentPage("approval", id)}
                           onOpenResolution={(id) => openIncidentPage("resolution", id)}
                           onDecision={handleDecision}
+                          onRecordOutcome={handleOutcome}
                         />
                       )}
                       {opsPage === "audit" && <AuditLog audit={audit} />}

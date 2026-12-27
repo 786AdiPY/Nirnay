@@ -806,6 +806,7 @@ class AgentOrchestrator:
                 guardrails=guardrails,
                 reproducibility=metrics,
                 decision_history=incident.decisions,
+            outcome_history=incident.outcomes,
             )
             incident.status = IncidentStatus.FALSE_ALARM
             self._emit_event(
@@ -974,6 +975,20 @@ class AgentOrchestrator:
                 message=f"Loop {incident.current_loop} gained {loop_new_evidence} new evidence item(s); {len(incident.evidence_ledger)} total and {len(incident.timeline)} timeline events.",
             )
 
+            if incident.current_loop >= 2 and loop_new_evidence == 0 and not additional_loop_request:
+                # Same evidence, same question: asking the model again would cost a call and change nothing.
+                evidence_per_loop.append(0)
+                budget_stop_reason = (
+                    f"Investigation stalled: loop {incident.current_loop} gained no new evidence "
+                    f"(new evidence per loop: {evidence_per_loop}); stopped instead of repeating the analysis."
+                )
+                self._emit_event(
+                    incident, agent="VerifierAgent", phase="VERIFICATION", event_type="VERIFICATION",
+                    message=f"Stopping: loop {incident.current_loop} produced no new evidence (per loop: {evidence_per_loop}).",
+                    details={"evidence_per_loop": list(evidence_per_loop), "stalled": True},
+                )
+                break
+
             # 3. HYPOTHESIS GENERATOR AGENT
             self._emit_event(
                 incident,
@@ -986,14 +1001,6 @@ class AgentOrchestrator:
             pt_hc: Optional[int] = None
             ct_hc: Optional[int] = None
             if llm_stat["execution_mode"] in {"live_llm", "mock"} and llm_stat["key_configured"]:
-                anchor_ts = str(alerts[0].get("timestamp", "")) if alerts else ""
-                compact_ctx = self.discovery.build_compact_agent_context(
-                    incident_id=incident.incident_id,
-                    title=incident.title,
-                    evidence=incident.evidence_ledger,
-                    anchor_time=anchor_ts,
-                    max_items=16,
-                )
                 clean_ev_payload = [
                     e.model_dump(include={"evidence_id", "source_type", "timestamp", "component", "title", "content", "relevance_score"})
                     for e in incident.evidence_ledger[:20]
@@ -1006,7 +1013,6 @@ class AgentOrchestrator:
                         "playbook": playbook.class_id,
                         "alerts": alerts[:8],
                         "dependencies": deps[:12],
-                        "compact_evidence_clusters": compact_ctx["evidence_summaries"],
                         "evidence_ledger": clean_ev_payload,
                         "loop": incident.current_loop,
                     },
@@ -1403,6 +1409,10 @@ class AgentOrchestrator:
             for lfld in ("risks", "validation_steps", "rollback_considerations"):
                 if isinstance(llm_rem_patch.get(lfld), list) and llm_rem_patch[lfld]:
                     setattr(remediation, lfld, [str(x) for x in llm_rem_patch[lfld][:5]])
+            citeable = {e.evidence_id for e in incident.evidence_ledger if e.source_type != "prior_incident" and not e.prompt_injection_detected}
+            cited = [str(x) for x in (llm_rem_patch.get("evidence_ids") or []) if str(x) in citeable] if isinstance(llm_rem_patch.get("evidence_ids"), list) else []
+            if cited:
+                remediation.evidence_ids = list(dict.fromkeys(cited))[:6]
             remediation.status = "PROPOSED_NOT_APPLIED"
             remediation.applied = False
         incident.remediation = remediation
@@ -1451,6 +1461,7 @@ class AgentOrchestrator:
             incident.resolution = design_resolution(
                 incident=incident, rca=rca, remediation=remediation, deps=deps,
                 call_llm=resolution_llm, emit=resolution_emit, past_decisions=past,
+                change_from_llm=bool(llm_rem_patch),
             )
             res_plan = incident.resolution
             # keep the flat remediation view in step with the designed plan
@@ -1614,6 +1625,7 @@ class AgentOrchestrator:
             guardrails=guardrails,
             reproducibility=metrics,
             decision_history=incident.decisions,
+            outcome_history=incident.outcomes,
         )
         incident.approval_package = approval_package
         incident.status = IncidentStatus.PENDING_APPROVAL

@@ -305,6 +305,8 @@ class PastDecision(BaseModel):
     notes: str = ""
     decided_at: str = ""
     match: str = ""  # why it is considered similar
+    outcome: str = ""  # what engineers later reported about the fix ("" = nothing reported)
+    outcome_notes: str = ""
 
 
 class FinalRecommendation(BaseModel):
@@ -398,6 +400,20 @@ class ApprovalDecisionRecord(BaseModel):
     message: str
 
 
+OutcomeResult = Literal["RESOLVED", "PARTIALLY_RESOLVED", "NOT_RESOLVED", "ROLLED_BACK"]
+
+
+class OutcomeRecord(BaseModel):
+    """What happened after engineers applied an approved fix themselves. Reported by a person; NIRNAY applies and measures nothing."""
+
+    outcome_id: str
+    result: OutcomeResult
+    reported_by: str
+    notes: str = ""
+    timestamp: str
+    decision_id: str = ""  # the approval this outcome belongs to
+
+
 class ApprovalPackage(BaseModel):
     package_version: str = "2.0.0"
     incident_id: str
@@ -415,6 +431,7 @@ class ApprovalPackage(BaseModel):
     guardrails: GuardrailReport
     reproducibility: RunMetrics
     decision_history: list[ApprovalDecisionRecord] = Field(default_factory=list)
+    outcome_history: list[OutcomeRecord] = Field(default_factory=list)
 
 
 class AgentEvent(BaseModel):
@@ -473,6 +490,7 @@ class IncidentRecord(BaseModel):
     metrics: Optional[RunMetrics] = None
     events: list[AgentEvent] = Field(default_factory=list)
     decisions: list[ApprovalDecisionRecord] = Field(default_factory=list)
+    outcomes: list[OutcomeRecord] = Field(default_factory=list)
 
 
 class PlaybookDefinition(BaseModel):

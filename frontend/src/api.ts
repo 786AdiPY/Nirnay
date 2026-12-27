@@ -1,5 +1,6 @@
 import type {
   ApprovalDecisionType,
+  OutcomeResult,
   AuditEntry,
   ConnectorConfig,
   DashboardSummary,
@@ -85,6 +86,11 @@ export const api = {
     req<IncidentRecord>(`/api/incidents/${encodeURIComponent(id)}/decision`, {
       method: "POST",
       body: JSON.stringify({ decision, reviewer, notes }),
+    }),
+  recordOutcome: (id: string, result: OutcomeResult, reportedBy: string, notes: string) =>
+    req<IncidentRecord>(`/api/incidents/${encodeURIComponent(id)}/outcome`, {
+      method: "POST",
+      body: JSON.stringify({ result, reported_by: reportedBy, notes }),
     }),
   listHistory: (q = "", failureClass = "") =>
     req<HistoricalIncident[]>(

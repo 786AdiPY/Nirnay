@@ -181,6 +181,7 @@ export function IncidentReportCard({ incidentId, version }: { incidentId: string
           <Bullets label="Risk" items={rep.remediation.risks} />
           <Bullets label="Validation" items={rep.remediation.validation} />
           <Bullets label="Rollback" items={rep.remediation.rollback} />
+          <Bullets label="Fix outcome" items={rep.remediation.outcome?.length ? rep.remediation.outcome : ["Not reported yet"]} />
           <p className="font-mono text-xs"><span className="text-mute-2">Approval status </span>{rep.remediation.approval_status} · a human must approve; nothing is applied automatically</p>
         </Block>
       )}

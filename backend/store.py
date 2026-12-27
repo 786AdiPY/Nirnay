@@ -18,6 +18,8 @@ from backend.models import (
     EvaluationResult,
     IncidentRecord,
     IncidentStatus,
+    OutcomeRecord,
+    OutcomeResult,
     PastDecision,
     PlatformConfig,
     Severity,
@@ -273,9 +275,11 @@ class PlatformStore:
             if not reasons:
                 continue
             last = other.decisions[-1]
+            result = other.outcomes[-1] if other.outcomes else None
             out.append(PastDecision(
                 incident_id=other.incident_id, title=other.title, decision=last.decision.value,
                 reviewer=last.reviewer, notes=(last.notes or "")[:240], decided_at=last.timestamp, match="; ".join(reasons),
+                outcome=result.result if result else "", outcome_notes=(result.notes[:240] if result else ""),
             ))
         out.sort(key=lambda d: d.decided_at, reverse=True)
         return out[:limit]
@@ -567,6 +571,29 @@ class PlatformStore:
             )
         )
         self.persistence.save_incident_state(inc, bundle if bundle is not None else self.bundles_by_incident.get(inc.incident_id, {}))
+        return inc
+
+    def record_outcome(self, incident_id: str, result: OutcomeResult, reported_by: str, notes: str = "") -> IncidentRecord:
+        """Record how an approved fix turned out once engineers applied it. Later investigations see it in decision memory."""
+        with self._lock:
+            inc = self.incidents.get(incident_id)
+            bundle = self.bundles_by_incident.get(incident_id, {})
+        if not inc:
+            raise KeyError(f"Incident {incident_id} not found")
+        if inc.status != IncidentStatus.APPROVED or not inc.decisions:
+            raise PermissionError("An outcome can only be recorded after a person has approved the fix.")
+        who = reported_by.strip() or "oncall-engineer"
+        rec = OutcomeRecord(outcome_id=f"OUT-{uuid.uuid4().hex[:8]}", result=result, reported_by=who, notes=notes.strip(),
+                            timestamp=utc_now_iso(), decision_id=inc.decisions[-1].decision_id)
+        inc.outcomes.append(rec)
+        inc.updated_at = rec.timestamp
+        if inc.approval_package:
+            inc.approval_package.outcome_history = inc.outcomes
+        self._append_audit(AuditEntry(
+            audit_id=f"AUD-{uuid.uuid4().hex[:8]}", timestamp=rec.timestamp, incident_id=inc.incident_id, actor=who, category="APPROVAL_GATE",
+            action=f"Fix outcome reported: {result} ({notes.strip() or 'no notes'})", status=inc.status.value,
+            details={"outcome_id": rec.outcome_id, "decision_id": rec.decision_id, "execution_performed": False}))
+        self.persistence.save_incident_state(inc, bundle)
         return inc
 
     # ------------------------------------------------------------------

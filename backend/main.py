@@ -19,6 +19,7 @@ from backend.guardrails import ReadOnlyViolationError, verify_read_only_operatio
 from backend.models import (
     ApprovalDecisionType,
     AuditEntry,
+    OutcomeResult,
     PlatformConfig,
     PlaybookDefinition,
     utc_now_iso,
@@ -99,6 +100,12 @@ class DecisionRequest(BaseModel):
     decision: ApprovalDecisionType
     reviewer: str = "oncall-engineer@nirnay.ops"
     notes: str = ""
+
+
+class OutcomeRequest(BaseModel):
+    result: OutcomeResult
+    reported_by: str = Field(default="", max_length=120)
+    notes: str = Field(default="", max_length=1000)
 
 
 class EvalRunRequest(BaseModel):
@@ -405,6 +412,17 @@ def decide_incident(incident_id: str, req: DecisionRequest) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
+@app.post("/api/incidents/{incident_id}/outcome", dependencies=[Depends(require_api_auth)])
+def record_fix_outcome(incident_id: str, req: OutcomeRequest) -> dict[str, Any]:
+    """After an approved fix was applied by engineers: did it work? Recorded only; nothing is executed."""
+    try:
+        return store.record_outcome(incident_id, req.result, req.reported_by, req.notes).model_dump()
+    except PermissionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @app.get("/api/incidents/{incident_id}/report.pdf")
 def incident_report_pdf(incident_id: str):
     from fastapi.responses import Response
@@ -511,6 +529,10 @@ def export_approval_package(
             "Steps:", *bullets(res.rollback.steps),
             "Prerequisites:", *bullets(res.rollback.prerequisites),
             "Roll back if:", *bullets(res.rollback.trigger_conditions),
+            "",
+            "## Fix Outcome (reported by engineers)",
+            *([f"- **{o.result.replace('_', ' ').lower()}** by {o.reported_by} at {o.timestamp}" + (f": {o.notes}" if o.notes else "") for o in inc.outcomes]
+              or ["- not reported yet"]),
             "",
             "## Independent Review",
             res.review.reasoning or "",

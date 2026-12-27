@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from backend.main import app
 from backend.models import ApprovalDecisionType
-from backend.orchestrator.resolution import _recommend, counterfactual_check  # noqa: F401
+
 
 client = TestClient(app)
 
@@ -50,3 +50,76 @@ def test_decision_memory_returns_earlier_human_decisions_on_the_same_class() -> 
     past = second["resolution"]["past_decisions"]
     assert any(p["incident_id"] == first["incident_id"] and p["decision"] == "REJECT" and p["reviewer"] == "sre-lead" for p in past)
     assert all(p["incident_id"] != second["incident_id"] for p in past)
+
+
+def test_outcome_needs_an_approval_and_reaches_later_investigations() -> None:
+    first = _run()
+    url = f"/api/incidents/{first['incident_id']}/outcome"
+    body = {"result": "NOT_RESOLVED", "reported_by": "sre-lead", "notes": "lag came back"}
+    assert client.post(url, json=body).status_code == 409  # nobody approved it yet
+    client.post(f"/api/incidents/{first['incident_id']}/decision", json={"decision": "APPROVE", "reviewer": "sre-lead", "notes": "ok"})
+    done = client.post(url, json=body)
+    assert done.status_code == 200
+    assert done.json()["outcomes"][-1]["result"] == "NOT_RESOLVED"
+    assert done.json()["approval_package"]["outcome_history"][-1]["notes"] == "lag came back"
+    assert client.post(url, json={"result": "GREAT"}).status_code == 422
+    plan = _run()["resolution"]
+    assert any(p["incident_id"] == first["incident_id"] and p["outcome"] == "NOT_RESOLVED" for p in plan["past_decisions"])
+    assert any(first["incident_id"] in c for c in plan["recommendation"]["conditions"])  # a failed fix is a warning, not just history
+
+
+def test_one_designer_call_fills_four_sections_and_the_reviewer_is_separate() -> None:
+    from backend.models import IncidentRecord
+    from backend.orchestrator.resolution import design_resolution
+
+    inc = IncidentRecord.model_validate(_run())
+    calls: list[str] = []
+
+    def llm(stage: str, prompt: str, ctx: dict) -> dict:
+        calls.append(stage)
+        if stage == "review":
+            return {"verdict": "SUPPORTED", "reasoning": "Sound.", "objections": [{"concern": "x", "severity": "HIGH", "evidence_ids": ["EV-FAKE"]}]}
+        return {"impact": {"summary": "s", "components": [{"component": "made_up", "relationship": "downstream", "effect": "e"}]},
+                "risks": [{"risk": "r", "likelihood": "bogus", "severity": "HIGH", "mitigation": "m", "evidence_ids": ["EV-FAKE"]}],
+                "validation": {"pre_checks": ["p"]}}  # rollback missing
+
+    plan = design_resolution(incident=inc, rca=inc.rca, remediation=inc.remediation, deps=BUNDLE["metadata"]["dependencies"],
+                             call_llm=llm, emit=lambda *a: None, change_from_llm=True)
+    assert calls == ["resolution_design", "review"]
+    assert {s.stage: s.ok for s in plan.stages} == {"proposed_change": True, "impact": True, "risk": True, "validation": True, "rollback": False,
+                                                    "review": True, "recommendation": True}
+    assert next(c for c in plan.impacted_components if c.component == "made_up").source == "analysis"
+    assert plan.risks[0].evidence_ids == [] and plan.risks[0].likelihood == "MEDIUM"
+    assert plan.recommendation.action == "INVESTIGATE_FURTHER"  # an open high-severity objection blocks approval
+
+
+def test_per_minute_rate_limit_is_retried_but_a_used_up_key_is_not(monkeypatch) -> None:
+    import io
+    import time
+    import urllib.error
+    import urllib.request
+
+    import pytest
+
+    from backend.orchestrator import llm_client
+
+    monkeypatch.delenv("NIRNAY_LLM_NO_RETRY", raising=False)
+    waits: list[float] = []
+    monkeypatch.setattr(time, "sleep", waits.append)
+    text = '"message": "You exceeded your current quota, please check your plan and billing details."'
+    state = {"n": 0, "body": ""}
+
+    def fake(req, timeout=0):
+        state["n"] += 1
+        if state["n"] == 1 or "PerDay" in state["body"]:
+            raise urllib.error.HTTPError("u", 429, "x", {}, io.BytesIO(state["body"].encode()))  # type: ignore[arg-type]
+        return io.BytesIO(b'{"ok": 1}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    req = urllib.request.Request("https://x/models/m:generateContent")
+    state["body"] = "{" + text + ', "quotaId": "GenerateRequestsPerMinutePerProjectPerModel", "retryDelay": "7s"}'
+    assert llm_client._post_json(req) == {"ok": 1} and waits == [8.0]
+    state.update(n=0, body="{" + text + ', "quotaId": "GenerateRequestsPerDayPerProjectPerModel"}')
+    with pytest.raises(urllib.error.HTTPError):
+        llm_client._post_json(req)
+    assert state["n"] == 1
