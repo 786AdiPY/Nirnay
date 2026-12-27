@@ -10,6 +10,10 @@ os.environ.setdefault("NIRNAY_SEED_DEMO", "1")  # the API tests use the built-in
 for _var in ("DATABASE_URL", "POSTGRES_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_KEY"):
     os.environ[_var] = ""
 
+# Same for provider keys: importing the app during collection seeds demo incidents, which must not call (and bill) a real provider.
+for _var in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENAI_API_KEY"):
+    os.environ[_var] = ""
+
 import pytest
 
 from backend.orchestrator import llm_client
