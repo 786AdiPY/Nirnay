@@ -1,0 +1,792 @@
+{
+  "package_version": "2.0.0",
+  "incident_id": "INC-2027-015-52DC",
+  "generated_at": "2026-12-27T11:20:02.858541Z",
+  "human_gate_status": "PENDING_APPROVAL",
+  "auto_execution_allowed": false,
+  "one_screen_summary": {
+    "incident_id": "INC-2027-015-52DC",
+    "title": "Streaming data delayed",
+    "severity": "SEV2",
+    "failure_class": "GCP Service Degradation or Misconfiguration",
+    "what_broke": "Realtime dashboard is experiencing 55 minutes of data lag, caused by a growing Pub/Sub backlog.",
+    "first_affected_component": "dataflow_stream",
+    "why_it_broke": "Likely hypothesis, not yet verified: The Dataflow job is constrained to the us-central1-a zone, which is experiencing a capacity disruption (EV-004), resulting in a ZONE_RESOURCE_POOL_EXHAUSTED error (EV-003) that prevents the pipeline from scaling up to its required 20 workers (EV-001), causing the Pub/Sub backlog to accumulate (EV-002).",
+    "what_to_change": "Modify the Dataflow job configuration to remove zone-specific constraints (e.g., us-central1-a) and enable regional or multi-zone worker placement to bypass localized capacity exhaustion.",
+    "change_applied": false,
+    "recommendation": "APPROVE_WITH_CONDITIONS",
+    "confidence": 0.74,
+    "uncertainty_level": "MODERATE_CONFIDENCE",
+    "missing_evidence": [
+      "To verify: Check whether the Dataflow job is currently attempting to scale up in alternative zones",
+      "To verify: Check whether the Pub/Sub backlog is currently decreasing"
+    ],
+    "guardrails_status": {
+      "read_only": true,
+      "secrets_redacted": 0,
+      "prompt_injections_quarantined": 0,
+      "ungrounded_claims": 1
+    }
+  },
+  "detection_summary": {
+    "correlated_alerts_count": 1,
+    "is_real_incident": true,
+    "severity": "SEV2",
+    "severity_justification": "Impact: no financial/customer data affected; business decisions at risk; still ongoing (The dashboard is stale by 55 minutes, impacting real-time operational decision-making.); high/critical alerts: 1; SLA breach: 0; Downstream spread: 1 component(s).",
+    "failure_class_id": "gcp_service_degradation",
+    "failure_class_name": "GCP Service Degradation or Misconfiguration",
+    "classification_confidence": 0.85,
+    "first_affected_component": "dataflow_stream"
+  },
+  "rca": {
+    "summary_one_liner": "Dataflow pipeline lag due to GCP resource exhaustion in us-central1-a preventing worker autoscaling.",
+    "is_real_incident": true,
+    "symptom_description": "Realtime dashboard is experiencing 55 minutes of data lag, caused by a growing Pub/Sub backlog.",
+    "root_cause_description": "Likely hypothesis, not yet verified: The Dataflow job is constrained to the us-central1-a zone, which is experiencing a capacity disruption (EV-004), resulting in a ZONE_RESOURCE_POOL_EXHAUSTED error (EV-003) that prevents the pipeline from scaling up to its required 20 workers (EV-001), causing the Pub/Sub backlog to accumulate (EV-002).",
+    "symptom_vs_cause_separation": "SYMPTOM (realtime_dashboard): [realtime_dashboard] Dashboard lag 55 minutes | ROOT CAUSE (dataflow_stream): Leading hypothesis (not yet verified): GCP Resource Exhaustion causing Dataflow worker scaling failure. Observed: Dataflow workers are at 2 instead of 20 (EV-001); Pub/Sub oldest unacked message age is 3300s (EV-002); ZONE_RESOURCE_POOL_EXHAUSTED error occurred in us-central1-a (EV-003). Not yet verified: Check whether the Dataflow job is currently attempting to scale up in alternative zones.",
+    "first_affected_component": "dataflow_stream",
+    "root_cause_component": "dataflow_stream",
+    "failure_class_id": "gcp_service_degradation",
+    "failure_class_name": "GCP Service Degradation or Misconfiguration",
+    "confidence": 0.74,
+    "confidence_breakdown": {
+      "formula": "clamp(0.45*H_lead + 0.45*C_cov - 0.15*N_conf - 0.08*N_miss, 0.10, 0.95)",
+      "base_hypothesis_score": 0.333,
+      "evidence_coverage_term": 0.45,
+      "conflict_penalty": 0.0,
+      "missing_source_penalty": 0.0,
+      "cap_applied": null,
+      "final_confidence": 0.78
+    },
+    "uncertainty_level": "MODERATE_CONFIDENCE",
+    "evidence_coverage": 1.0,
+    "conflicting_evidence_count": 0,
+    "missing_evidence": [
+      "To verify: Check whether the Dataflow job is currently attempting to scale up in alternative zones",
+      "To verify: Check whether the Pub/Sub backlog is currently decreasing"
+    ],
+    "uncertainty_rationale": "It is not verified if the Dataflow job configuration explicitly restricts worker placement to us-central1-a or if it is configured for multi-zone/regional deployment. Verification requires checking the Dataflow job template/deployment configuration for zone affinity settings and confirming if the job is attempting to retry in other zones.",
+    "escalation_recommended": false,
+    "blast_radius_components": [
+      "realtime_dashboard"
+    ],
+    "dependency_trace": {
+      "traced_at_stage": "P0_DEPENDENCY_TRACE",
+      "upstream_components": [
+        "dataflow_stream",
+        "pubsub_sub"
+      ],
+      "downstream_components": [
+        "realtime_dashboard"
+      ],
+      "causal_paths": [
+        [
+          "dataflow_stream",
+          "realtime_dashboard"
+        ]
+      ],
+      "blast_radius_count": 1
+    },
+    "claim_checks": [
+      {
+        "claim": "Dataflow workers are at 2 instead of 20",
+        "cited_evidence_ids": [
+          "EV-001"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 2/4 supporting token matches."
+      },
+      {
+        "claim": "Pub/Sub oldest unacked message age is 3300s",
+        "cited_evidence_ids": [
+          "EV-002"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 3/6 supporting token matches."
+      },
+      {
+        "claim": "ZONE_RESOURCE_POOL_EXHAUSTED error occurred in us-central1-a",
+        "cited_evidence_ids": [
+          "EV-003"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 2/3 supporting token matches."
+      },
+      {
+        "claim": "GCP reported capacity disruption in us-central1",
+        "cited_evidence_ids": [
+          "EV-004"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 5/5 supporting token matches."
+      }
+    ],
+    "rejected_uncited_claims": [
+      "Symptom manifested on realtime_dashboard: [realtime_dashboard] Dashboard lag 55 minutes"
+    ],
+    "causal_nodes": [
+      {
+        "node_id": "pubsub_sub",
+        "label": "pubsub_sub",
+        "component_type": "pipeline",
+        "role": "UPSTREAM_CONTEXT",
+        "status": "no_failure_evidence",
+        "timestamp": "2027-02-01T08:30:00Z",
+        "evidence_ids": [
+          "EV-002",
+          "EV-005"
+        ],
+        "details": "pubsub_sub oldest_unacked_age_s 3300 vs 30 (baseline)"
+      },
+      {
+        "node_id": "dataflow_stream",
+        "label": "dataflow_stream",
+        "component_type": "pipeline",
+        "role": "ROOT_CAUSE",
+        "status": "root_fault",
+        "timestamp": "2027-02-01T08:30:00Z",
+        "evidence_ids": [
+          "EV-001",
+          "EV-003"
+        ],
+        "details": "dataflow_stream workers 2 vs 20 (baseline)"
+      },
+      {
+        "node_id": "realtime_dashboard",
+        "label": "realtime_dashboard",
+        "component_type": "pipeline",
+        "role": "SYMPTOM",
+        "status": "alerting",
+        "timestamp": null,
+        "evidence_ids": [],
+        "details": "Dashboard lag 55 minutes"
+      }
+    ],
+    "causal_edges": [
+      {
+        "source": "pubsub_sub",
+        "target": "dataflow_stream",
+        "relationship": "feeds",
+        "evidence_ids": [
+          "EV-002",
+          "EV-005"
+        ]
+      },
+      {
+        "source": "dataflow_stream",
+        "target": "realtime_dashboard",
+        "relationship": "feeds",
+        "evidence_ids": [
+          "EV-001",
+          "EV-005"
+        ]
+      }
+    ],
+    "counterfactual": {
+      "is_analytical_simulation": true,
+      "disclaimer": "ANALYTICAL SIMULATION \u2014 NOT PROOF OF CAUSATION. Derived from dependency graph topology and retrieved change timestamps.",
+      "counterfactual_question": "What if the suspected trigger at 'dataflow_stream' had not occurred before 2027-02-01T09:00:00Z?",
+      "simulated_outcome": "Analytical simulation indicates downstream cascade across 1 component(s) (realtime_dashboard) would likely not have breached SLAs, assuming normal baseline traffic and no concurrent faults.",
+      "prevented_components": [
+        "realtime_dashboard"
+      ],
+      "remaining_risks": [
+        "Concurrent unmonitored upstream drift or latent edge cases in source data remain possible."
+      ],
+      "confidence_note": "Simulated at confidence=0.74; analytical topology projection only."
+    }
+  },
+  "remediation": {
+    "status": "PROPOSED_NOT_APPLIED",
+    "applied": false,
+    "fix_type": "infrastructure",
+    "title": "Update Dataflow job to use regional or multi-zone placement",
+    "target_repository_or_system": "dataflow_stream",
+    "target_file_or_resource": "dataflow_job_config",
+    "minimal_change_description": "Modify the Dataflow job configuration to remove zone-specific constraints (e.g., us-central1-a) and enable regional or multi-zone worker placement to bypass localized capacity exhaustion.",
+    "proposed_diff": "",
+    "impacted_components": [
+      "realtime_dashboard",
+      "dataflow_stream"
+    ],
+    "risks": [
+      "MEDIUM: Job restart may cause temporary data processing interruption.",
+      "LOW: Increased cross-zone latency affecting throughput."
+    ],
+    "validation_steps": [
+      "Verify current Dataflow job configuration for explicit zone flags.",
+      "Confirm Pub/Sub backlog is still growing via EV-002.",
+      "Deploy configuration change to a non-production Dataflow job instance.",
+      "Verify worker count scales beyond 2 in the staging environment."
+    ],
+    "rollback_considerations": [
+      "Revert the Dataflow job configuration to the previous zone-specific setting.",
+      "Restart the Dataflow job to apply the original configuration."
+    ],
+    "evidence_ids": [
+      "EV-003",
+      "EV-004"
+    ]
+  },
+  "resolution": {
+    "plan_version": "1.0.0",
+    "status": "PROPOSED_NOT_APPLIED",
+    "applied": false,
+    "generated_at": "2026-12-27T11:20:02.858541Z",
+    "proposed_change": {
+      "title": "Update Dataflow job to use regional or multi-zone placement",
+      "fix_type": "infrastructure",
+      "target_system": "dataflow_stream",
+      "target_resource": "dataflow_job_config",
+      "description": "Modify the Dataflow job configuration to remove zone-specific constraints (e.g., us-central1-a) and enable regional or multi-zone worker placement to bypass localized capacity exhaustion.",
+      "proposed_diff": "",
+      "evidence_ids": [
+        "EV-003",
+        "EV-004"
+      ]
+    },
+    "impact_summary": "Modifying the Dataflow job configuration to remove zone-specific constraints will allow worker distribution across the us-central1 region, bypassing the capacity exhaustion in us-central1-a.",
+    "impacted_components": [
+      {
+        "component": "realtime_dashboard",
+        "relationship": "downstream",
+        "effect": "Expected to recover as Pub/Sub backlog is processed by additional workers.",
+        "source": "dependency_graph"
+      },
+      {
+        "component": "dataflow_stream",
+        "relationship": "same_system",
+        "effect": "Enables multi-zone worker allocation to resolve resource exhaustion.",
+        "source": "dependency_graph"
+      }
+    ],
+    "risks": [
+      {
+        "risk": "Job restart may cause temporary data processing interruption.",
+        "likelihood": "MEDIUM",
+        "severity": "MEDIUM",
+        "mitigation": "Perform a drain-and-restart or update-in-place if supported by the Dataflow runner.",
+        "evidence_ids": [
+          "EV-003"
+        ]
+      },
+      {
+        "risk": "Increased cross-zone latency affecting throughput.",
+        "likelihood": "LOW",
+        "severity": "LOW",
+        "mitigation": "Monitor worker throughput metrics post-deployment.",
+        "evidence_ids": [
+          "EV-004"
+        ]
+      }
+    ],
+    "validation": {
+      "pre_checks": [
+        "Verify current Dataflow job configuration for explicit zone flags.",
+        "Confirm Pub/Sub backlog is still growing via EV-002."
+      ],
+      "staging_tests": [
+        "Deploy configuration change to a non-production Dataflow job instance.",
+        "Verify worker count scales beyond 2 in the staging environment."
+      ],
+      "expected_results": [
+        "Dataflow job successfully requests workers in multiple zones.",
+        "Pub/Sub backlog age decreases in staging."
+      ],
+      "success_criteria": [
+        "Dataflow worker count reaches 20 as per EV-001.",
+        "Pub/Sub oldest_unacked_age_s returns to baseline of 30s as per EV-002."
+      ]
+    },
+    "rollback": {
+      "steps": [
+        "Revert the Dataflow job configuration to the previous zone-specific setting.",
+        "Restart the Dataflow job to apply the original configuration."
+      ],
+      "prerequisites": [
+        "Access to the previous known-good configuration file or git commit."
+      ],
+      "trigger_conditions": [
+        "Dataflow job fails to start in new zones.",
+        "Pub/Sub backlog continues to increase after 30 minutes of operation."
+      ],
+      "verification": [
+        "Confirm Dataflow job is running in us-central1-a.",
+        "Verify worker count is stable at the previous level."
+      ]
+    },
+    "review": {
+      "reviewer": "RemediationChallenger",
+      "verdict": "SUPPORTED_WITH_CONDITIONS",
+      "reasoning": "The root cause is highly likely given the explicit ZONE_RESOURCE_POOL_EXHAUSTED error in EV-003 and the regional capacity disruption in EV-004. The plan addresses the constraint directly, but requires verification that the job can be updated without a full pipeline drain if stateful processing is involved.",
+      "objections": [
+        {
+          "concern": "The plan does not explicitly verify if the Dataflow job is currently configured with a hard zone constraint or if it is defaulting to us-central1-a due to other factors.",
+          "severity": "MEDIUM",
+          "evidence_ids": [
+            "EV-003"
+          ],
+          "condition": "Confirm the presence of the --zone flag in the current Dataflow job deployment configuration before applying changes."
+        },
+        {
+          "concern": "The risk of data loss or duplication during a job restart is not fully addressed for stateful pipelines.",
+          "severity": "MEDIUM",
+          "evidence_ids": [],
+          "condition": "Verify if the pipeline uses stateful DoFns or windowing that requires a graceful drain rather than a hard restart."
+        }
+      ],
+      "required_conditions": [
+        "Verify the current Dataflow job configuration for explicit zone flags as requested in the plan's pre-checks.",
+        "Confirm that the pipeline supports regional placement without requiring a full job recreation that would lose current state."
+      ],
+      "counterfactual": {
+        "suspected_cause": "Likely hypothesis, not yet verified: The Dataflow job is constrained to the us-central1-a zone, which is experiencing a capacity disruption (EV-004), resulting in a ZONE_RESOURCE_POOL_EXHAUSTED error\u2026",
+        "cause_precedes_symptom": true,
+        "on_dependency_path": true,
+        "contradicting_evidence": 0,
+        "assessment": "PLAUSIBLE",
+        "notes": [
+          "Earliest event at dataflow_stream is before the first alert or metric anomaly."
+        ]
+      }
+    },
+    "recommendation": {
+      "action": "APPROVE_WITH_CONDITIONS",
+      "summary": "Approve with conditions: Update Dataflow job to use regional or multi-zone placement. The change is sound once the conditions below are met. Nothing has been applied.",
+      "conditions": [
+        "Confirm the presence of the --zone flag in the current Dataflow job deployment configuration before applying changes.",
+        "Verify if the pipeline uses stateful DoFns or windowing that requires a graceful drain rather than a hard restart.",
+        "Verify the current Dataflow job configuration for explicit zone flags as requested in the plan's pre-checks.",
+        "Confirm that the pipeline supports regional placement without requiring a full job recreation that would lose current state.",
+        "Verify first (read-only): Check whether the Dataflow job is currently attempting to scale up in alternative zones",
+        "Verify first (read-only): Check whether the Pub/Sub backlog is currently decreasing"
+      ],
+      "rationale": [
+        "Diagnosis confidence is 74% (moderate confidence).",
+        "Counterfactual check: the suspected cause is plausible. Earliest event at dataflow_stream is before the first alert or metric anomaly.",
+        "Independent review: supported with conditions. The root cause is highly likely given the explicit ZONE_RESOURCE_POOL_EXHAUSTED error in EV-003 and the regional capacity disruption in EV-004. The plan addresses the constraint directly, but requires verification that the job can be updated without a full pipeline drain if stateful processing is involved."
+      ],
+      "confidence_pct": 74
+    },
+    "past_decisions": [
+      {
+        "incident_id": "INC-2027-004-DB23",
+        "title": "Streaming data delayed",
+        "decision": "APPROVE",
+        "reviewer": "on-call engineer",
+        "notes": "Zone quota checked, go ahead",
+        "decided_at": "2026-12-27T11:19:43.650373Z",
+        "match": "same failure class (GCP Service Degradation or Misconfiguration); same root-cause component (dataflow_stream)",
+        "outcome": "RESOLVED",
+        "outcome_notes": "Test entry: lag back under 1 minute"
+      }
+    ],
+    "stages": [
+      {
+        "stage": "proposed_change",
+        "agent": "RemediationAgent",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "impact",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "risk",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "validation",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "rollback",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "review",
+        "agent": "RemediationChallenger",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "recommendation",
+        "agent": "FinalRecommendation",
+        "llm_used": false,
+        "ok": true,
+        "note": "Computed by code from the review, the counterfactual check and the diagnosis confidence."
+      }
+    ]
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-001",
+      "source_type": "metrics",
+      "source_ref": "metrics/dataflow_stream/workers#1",
+      "source_locator": {
+        "source_ref": "metrics/dataflow_stream/workers#1"
+      },
+      "timestamp": "2027-02-01T08:30:00Z",
+      "title": "dataflow_stream workers 2 vs 20 (baseline)",
+      "content": "workers=2 (baseline=20)",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "dataflow_stream",
+      "relevance_score": 0.88,
+      "sha256_prefix": "f621a3d2f88f",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-002",
+      "source_type": "metrics",
+      "source_ref": "metrics/pubsub_sub/oldest_unacked_age_s#2",
+      "source_locator": {
+        "source_ref": "metrics/pubsub_sub/oldest_unacked_age_s#2"
+      },
+      "timestamp": "2027-02-01T08:30:00Z",
+      "title": "pubsub_sub oldest_unacked_age_s 3300 vs 30 (baseline)",
+      "content": "oldest_unacked_age_s=3300 (baseline=30)",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "pubsub_sub",
+      "relevance_score": 0.88,
+      "sha256_prefix": "cfa8a855eeeb",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-003",
+      "source_type": "logs",
+      "source_ref": "logs/dataflow_stream#1",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 0
+      },
+      "timestamp": "2027-02-01T08:05:00Z",
+      "title": "[ERROR] dataflow_stream: ZONE_RESOURCE_POOL_EXHAUSTED: unable to create workers in us-central1-a",
+      "content": "ZONE_RESOURCE_POOL_EXHAUSTED: unable to create workers in us-central1-a",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "dataflow_stream",
+      "relevance_score": 0.92,
+      "sha256_prefix": "95d787984022",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-004",
+      "source_type": "logs",
+      "source_ref": "logs/gcp_status#2",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 1
+      },
+      "timestamp": "2027-02-01T08:00:00Z",
+      "title": "[WARN] gcp_status: Compute Engine capacity disruption reported in us-central1",
+      "content": "Compute Engine capacity disruption reported in us-central1",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "gcp_status",
+      "relevance_score": 0.78,
+      "sha256_prefix": "a434eec43248",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-005",
+      "source_type": "lineage",
+      "source_ref": "lineage/dag_topology",
+      "source_locator": {
+        "source_ref": "lineage/dag_topology"
+      },
+      "timestamp": "2026-12-27T11:19:46.034864Z",
+      "title": "Data platform dependency lineage (2 edges)",
+      "content": "pubsub_sub --[feeds]--> dataflow_stream; dataflow_stream --[feeds]--> realtime_dashboard",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "pubsub_sub",
+      "relevance_score": 0.85,
+      "sha256_prefix": "64c5e6f1f6f9",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-006",
+      "source_type": "git_diff",
+      "source_ref": "git/data-platform/README.md@0b5e9d14",
+      "source_locator": {
+        "source_ref": "git/data-platform/README.md@0b5e9d14"
+      },
+      "timestamp": "2027-01-31T14:00:00Z",
+      "title": "Git change 0b5e9d14 in README.md: Docs",
+      "content": "Commit 0b5e9d14 by unknown on data-platform/README.md: Docs\n+ add owner",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "dataflow_stream",
+      "relevance_score": 0.91,
+      "sha256_prefix": "ff6ba2e4627e",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    }
+  ],
+  "hypotheses_summary": [
+    {
+      "hypothesis_id": "H-1",
+      "title": "GCP Resource Exhaustion causing Dataflow worker scaling failure",
+      "description": "The Dataflow pipeline failed to scale up to meet demand due to a regional resource exhaustion in us-central1-a, leading to a backlog in Pub/Sub and subsequent dashboard lag.",
+      "suspected_component": "dataflow_stream",
+      "failure_class_id": "gcp_service_degradation",
+      "status": "SUPPORTED",
+      "confidence": 0.74,
+      "supporting_evidence_ids": [
+        "EV-001",
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "contradicting_evidence_ids": [],
+      "challenger_notes": [
+        "The temporal alignment between the resource exhaustion log (EV-003) and the worker count drop (EV-001) is strong. However, it is unclear if the pipeline has attempted to re-provision workers in a different zone or if the capacity issue has resolved."
+      ],
+      "verifier_notes": [
+        "Consistent with the retrieved evidence but NOT verified: Check whether the Dataflow job is currently attempting to scale up in alternative zones; Check whether the Pub/Sub backlog is currently decreasing"
+      ],
+      "created_at_loop": 2,
+      "observed_facts": [
+        "Dataflow workers are at 2 instead of 20 (EV-001)",
+        "Pub/Sub oldest unacked message age is 3300s (EV-002)",
+        "ZONE_RESOURCE_POOL_EXHAUSTED error occurred in us-central1-a (EV-003)",
+        "GCP reported capacity disruption in us-central1 (EV-004)"
+      ],
+      "unverified_assumptions": [
+        "Check whether the Dataflow job is currently attempting to scale up in alternative zones",
+        "Check whether the Pub/Sub backlog is currently decreasing"
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "logs",
+        "metrics"
+      ]
+    },
+    {
+      "hypothesis_id": "H-2",
+      "title": "Configuration change triggered pipeline instability",
+      "description": "A recent code change caused the Dataflow pipeline to misconfigure its worker pool, leading to an inability to scale.",
+      "suspected_component": "dataflow_stream",
+      "failure_class_id": "gcp_service_degradation",
+      "status": "REFUTED",
+      "confidence": 0.2,
+      "supporting_evidence_ids": [
+        "EV-006"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-003",
+        "EV-004"
+      ],
+      "challenger_notes": [
+        "The git change (EV-006) is documented as a README update and lacks functional code changes. The explicit error message regarding resource exhaustion (EV-003) strongly refutes a configuration-based root cause."
+      ],
+      "verifier_notes": [],
+      "created_at_loop": 2,
+      "observed_facts": [
+        "README.md was updated (EV-006)"
+      ],
+      "unverified_assumptions": [
+        "Check whether the deployment pipeline triggered a redeployment of the Dataflow job at the time of the README change"
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "git_diff",
+        "logs"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "timestamp": "2027-01-31T14:00:00Z",
+      "event_type": "CHANGE",
+      "component": "dataflow_stream",
+      "summary": "Git change 0b5e9d14 in README.md: Docs: Commit 0b5e9d14 by unknown on data-platform/README.md: Docs\n+ add owner",
+      "source_ref": "git/data-platform/README.md@0b5e9d14",
+      "evidence_id": "EV-006",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T08:00:00Z",
+      "event_type": "FAILURE",
+      "component": "gcp_status",
+      "summary": "[WARN] gcp_status: Compute Engine capacity disruption reported in us-central1: Compute Engine capacity disruption reported in us-central1",
+      "source_ref": "logs/gcp_status#2",
+      "evidence_id": "EV-004",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T08:05:00Z",
+      "event_type": "FAILURE",
+      "component": "dataflow_stream",
+      "summary": "[ERROR] dataflow_stream: ZONE_RESOURCE_POOL_EXHAUSTED: unable to create workers in us-central1-a: ZONE_RESOURCE_POOL_EXHAUSTED: unable to create workers in us-central1-a",
+      "source_ref": "logs/dataflow_stream#1",
+      "evidence_id": "EV-003",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T08:30:00Z",
+      "event_type": "METRIC_ANOMALY",
+      "component": "dataflow_stream",
+      "summary": "dataflow_stream workers 2 vs 20 (baseline): workers=2 (baseline=20)",
+      "source_ref": "metrics/dataflow_stream/workers#1",
+      "evidence_id": "EV-001",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T08:30:00Z",
+      "event_type": "METRIC_ANOMALY",
+      "component": "pubsub_sub",
+      "summary": "pubsub_sub oldest_unacked_age_s 3300 vs 30 (baseline): oldest_unacked_age_s=3300 (baseline=30)",
+      "source_ref": "metrics/pubsub_sub/oldest_unacked_age_s#2",
+      "evidence_id": "EV-002",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T09:00:00Z",
+      "event_type": "ALERT",
+      "component": "realtime_dashboard",
+      "summary": "Dashboard lag 55 minutes",
+      "source_ref": "alerts/AL-1",
+      "evidence_id": null,
+      "severity": "HIGH"
+    }
+  ],
+  "guardrails": {
+    "read_only_enforced": true,
+    "write_attempts_blocked": 0,
+    "secrets_redacted_count": 0,
+    "secret_types_masked": [],
+    "redacted_before_external_llm": true,
+    "prompt_injections_detected": 0,
+    "prompt_injection_details": [],
+    "ungrounded_claims_count": 1,
+    "rejected_uncited_claims_count": 1,
+    "human_gate_enforced": true
+  },
+  "reproducibility": {
+    "run_id": "RUN-9c3c571b",
+    "seed": 2027,
+    "engine_mode": "gemini_agentic",
+    "execution_mode": "live_llm",
+    "provider": "gemini",
+    "model_version": "gemini-3.1-flash-lite",
+    "playbook_id": "gcp_service_degradation",
+    "playbook_version": "1.1.0",
+    "prompt_version": "nirnay-prompts-v3.0",
+    "prompt_hash": "d0301798434ff188",
+    "started_at": "2026-12-27T11:19:44.660865Z",
+    "completed_at": "2026-12-27T11:20:02.858541Z",
+    "wall_clock_ms": 18199.49,
+    "llm_calls": 6,
+    "input_tokens": 9343,
+    "output_tokens": 2601,
+    "total_tokens": 11944,
+    "prompt_tokens": 9343,
+    "completion_tokens": 2601,
+    "token_measurement": "provider_reported",
+    "token_savings_note": "",
+    "tool_calls_count": 13,
+    "investigation_loops": 2,
+    "budget_max_seconds": 900,
+    "budget_max_tokens": 120000,
+    "budget_max_tool_calls": 40,
+    "budget_max_loops": 3,
+    "budget_stop_reason": null,
+    "evidence_per_loop": [
+      5,
+      1
+    ],
+    "llm_call_timings": [
+      {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.32,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 4.4,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.57,
+        "outcome": "ok"
+      },
+      {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.08,
+        "outcome": "ok"
+      },
+      {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.54,
+        "outcome": "ok"
+      },
+      {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 4.82,
+        "outcome": "ok"
+      }
+    ]
+  },
+  "decision_history": [],
+  "outcome_history": []
+}

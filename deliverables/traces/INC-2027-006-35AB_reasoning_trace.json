@@ -1,0 +1,935 @@
+{
+  "incident_id": "INC-2027-006-35AB",
+  "title": "Backfill fails",
+  "reproducibility": {
+    "run_id": "RUN-5dc62c07",
+    "seed": 2027,
+    "engine_mode": "gemini_agentic",
+    "execution_mode": "live_llm",
+    "provider": "gemini",
+    "model_version": "gemini-3.1-flash-lite",
+    "playbook_id": "infrastructure_config_changes",
+    "playbook_version": "1.1.0",
+    "prompt_version": "nirnay-prompts-v3.0",
+    "prompt_hash": "31f27eae5009e03c",
+    "started_at": "2026-12-27T11:15:55.322964Z",
+    "completed_at": "2026-12-27T11:16:05.390505Z",
+    "wall_clock_ms": 10066.87,
+    "llm_calls": 5,
+    "input_tokens": 7223,
+    "output_tokens": 1737,
+    "total_tokens": 8960,
+    "prompt_tokens": 7223,
+    "completion_tokens": 1737,
+    "token_measurement": "provider_reported",
+    "token_savings_note": "",
+    "tool_calls_count": 9,
+    "investigation_loops": 1,
+    "budget_max_seconds": 900,
+    "budget_max_tokens": 120000,
+    "budget_max_tool_calls": 40,
+    "budget_max_loops": 3,
+    "budget_stop_reason": null,
+    "evidence_per_loop": [
+      4
+    ],
+    "llm_call_timings": [
+      {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 0.96,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.25,
+        "outcome": "ok"
+      },
+      {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.05,
+        "outcome": "ok"
+      },
+      {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.99,
+        "outcome": "ok"
+      },
+      {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.75,
+        "outcome": "ok"
+      }
+    ]
+  },
+  "tool_calls": [
+    {
+      "call_id": "TC-001",
+      "timestamp": "2026-12-27T11:15:56.304753Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "query_logs",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "SUCCESS",
+      "latency_ms": 9.17,
+      "evidence_ids_returned": [
+        "EV-001",
+        "EV-002"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 2 evidence record(s) via read-only query_logs."
+    },
+    {
+      "call_id": "TC-002",
+      "timestamp": "2026-12-27T11:15:56.304753Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "fetch_metrics",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 8.51,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by fetch_metrics for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-003",
+      "timestamp": "2026-12-27T11:15:56.304753Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "inspect_pipeline_metadata",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 8.49,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by inspect_pipeline_metadata for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-004",
+      "timestamp": "2026-12-27T11:15:56.311255Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "fetch_config_history",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 8.44,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by fetch_config_history for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-005",
+      "timestamp": "2026-12-27T11:15:56.312810Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "trace_lineage",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "SUCCESS",
+      "latency_ms": 8.77,
+      "evidence_ids_returned": [
+        "EV-003"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 1 evidence record(s) via read-only trace_lineage."
+    },
+    {
+      "call_id": "TC-006",
+      "timestamp": "2026-12-27T11:15:56.313359Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "read_git_diff",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "SUCCESS",
+      "latency_ms": 8.87,
+      "evidence_ids_returned": [
+        "EV-004"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 1 evidence record(s) via read-only read_git_diff."
+    },
+    {
+      "call_id": "TC-007",
+      "timestamp": "2026-12-27T11:15:56.313359Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_prior_incidents",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 9.72,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by search_prior_incidents for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-008",
+      "timestamp": "2026-12-27T11:15:56.320892Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_evidence",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1,
+        "query": "Backfill fails Data Pipeline Failures ",
+        "filters": {
+          "component": "backfill_ledger"
+        },
+        "limit": 8
+      },
+      "status": "SUCCESS",
+      "latency_ms": 10.5,
+      "evidence_ids_returned": [
+        "EV-003",
+        "EV-001",
+        "EV-002",
+        "EV-004"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 4 evidence record(s) via read-only search_evidence."
+    },
+    {
+      "call_id": "TC-009",
+      "timestamp": "2026-12-27T11:15:56.324969Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_investigation_memory",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 10.95,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by search_investigation_memory for filter {'loop': 1}."
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "evidence_id": "EV-001",
+      "source_type": "logs",
+      "source_ref": "logs/backfill_ledger#1",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 0
+      },
+      "timestamp": "2027-02-01T06:00:00Z",
+      "title": "[ERROR] backfill_ledger: NotFound: gs://raw-ledger/2027-01-25/ no objects match",
+      "content": "NotFound: gs://raw-ledger/2027-01-25/ no objects match",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "backfill_ledger",
+      "relevance_score": 0.92,
+      "sha256_prefix": "2f6a7c4f0045",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-002",
+      "source_type": "logs",
+      "source_ref": "logs/backfill_ledger#2",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 1
+      },
+      "timestamp": "2027-02-01T06:00:01Z",
+      "title": "[WARN] backfill_ledger: retry 1 slow response",
+      "content": "retry 1 slow response",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "backfill_ledger",
+      "relevance_score": 0.78,
+      "sha256_prefix": "6bca46616c78",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-003",
+      "source_type": "lineage",
+      "source_ref": "lineage/dag_topology",
+      "source_locator": {
+        "source_ref": "lineage/dag_topology"
+      },
+      "timestamp": "2026-12-27T11:15:56.312179Z",
+      "title": "Data platform dependency lineage (2 edges)",
+      "content": "raw_bucket --[feeds]--> backfill_ledger; backfill_ledger --[feeds]--> ledger_history",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "raw_bucket",
+      "relevance_score": 0.85,
+      "sha256_prefix": "33179bf0b212",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-004",
+      "source_type": "git_diff",
+      "source_ref": "git/data-platform/infra/storage.tf@d3a7718c",
+      "source_locator": {
+        "source_ref": "git/data-platform/infra/storage.tf@d3a7718c"
+      },
+      "timestamp": "2027-01-29T10:00:00Z",
+      "title": "Git change d3a7718c in infra/storage.tf: Cut storage cost",
+      "content": "Commit d3a7718c by unknown on data-platform/infra/storage.tf: Cut storage cost\n+ lifecycle_rule { action { type = \"Delete\" } condition { age = 2 } }",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "raw_bucket",
+      "relevance_score": 0.91,
+      "sha256_prefix": "bcb7826cf2ec",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "H-1",
+      "title": "Upstream data deletion due to lifecycle policy",
+      "description": "The lifecycle rule introduced in EV-004 automatically deleted the raw data for 2027-01-25, causing the backfill process to fail with a NotFound error.",
+      "suspected_component": "raw_bucket",
+      "failure_class_id": "data_pipeline_failures",
+      "status": "SUPPORTED",
+      "confidence": 0.74,
+      "supporting_evidence_ids": [
+        "EV-001",
+        "EV-004"
+      ],
+      "contradicting_evidence_ids": [],
+      "challenger_notes": [
+        "The timing of the git change (Jan 29) precedes the backfill failure (Feb 1), consistent with a 2-day retention policy deleting data older than 48 hours."
+      ],
+      "verifier_notes": [
+        "Consistent with the retrieved evidence but NOT verified: Check whether the raw_bucket lifecycle policy is currently active and has purged the specific objects for 2027-01-25."
+      ],
+      "created_at_loop": 1,
+      "observed_facts": [
+        "EV-001: backfill_ledger reported NotFound for gs://raw-ledger/2027-01-25/",
+        "EV-004: infra/storage.tf change implemented a 2-day delete lifecycle rule on raw_bucket"
+      ],
+      "unverified_assumptions": [
+        "Check whether the raw_bucket lifecycle policy is currently active and has purged the specific objects for 2027-01-25."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "config",
+        "cloud_status"
+      ]
+    },
+    {
+      "hypothesis_id": "H-2",
+      "title": "Transient upstream ingestion failure",
+      "description": "The backfill failed because the upstream data was never successfully written to the raw_bucket, unrelated to the lifecycle policy change.",
+      "suspected_component": "raw_bucket",
+      "failure_class_id": "data_pipeline_failures",
+      "status": "CHALLENGED",
+      "confidence": 0.26,
+      "supporting_evidence_ids": [
+        "EV-001"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-004"
+      ],
+      "challenger_notes": [
+        "This hypothesis ignores the strong correlation between the lifecycle policy change and the missing data, but cannot be fully excluded without verifying the ingestion logs for the specific date."
+      ],
+      "verifier_notes": [],
+      "created_at_loop": 1,
+      "observed_facts": [
+        "EV-001: backfill_ledger reported NotFound for gs://raw-ledger/2027-01-25/"
+      ],
+      "unverified_assumptions": [
+        "Check whether ingestion logs for 2027-01-25 show a successful write operation to raw_bucket prior to the lifecycle policy enforcement."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "logs",
+        "source_data"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EVT-d1bd627c",
+      "timestamp": "2026-12-27T11:15:55.322964Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "DetectionAgent",
+      "phase": "DETECTION",
+      "event_type": "STAGE_STARTED",
+      "message": "Ingesting alerts, correlating affected components, and classifying failure domain.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-26df5ed8",
+      "timestamp": "2026-12-27T11:15:56.300217Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "Orchestrator",
+      "phase": "DETECTION",
+      "event_type": "LLM_CALL",
+      "message": "LLM detection: 1.0s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 0.96,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-613c51d6",
+      "timestamp": "2026-12-27T11:15:56.301981Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "DetectionAgent",
+      "phase": "DETECTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Correlated 1 alert(s) -> Data Pipeline Failures [SEV2], first affected: backfill_ledger.",
+      "loop_number": 1,
+      "details": {
+        "playbook": "data_pipeline_failures",
+        "severity": "SEV2",
+        "justification": "Business impact: Localized (internal pipeline/serving); SLA breach: 0; Downstream spread: 2 component(s), 0 failed run(s). LLM assessment (SEV3): Backfill failure indicates missing historical data in the ledger, impacting downstream reporting and data consistency.",
+        "is_false_alarm": false
+      }
+    },
+    {
+      "event_id": "EVT-855d0d7e",
+      "timestamp": "2026-12-27T11:15:56.303033Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Loop 1: Executing read-only investigation tools for Data Pipeline Failures.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-79ae83f8",
+      "timestamp": "2026-12-27T11:15:56.304753Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "query_logs (READ_ONLY) -> 2 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-001",
+        "tool_name": "query_logs",
+        "evidence_ids": [
+          "EV-001",
+          "EV-002"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-f23a2223",
+      "timestamp": "2026-12-27T11:15:56.304753Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-001: [ERROR] backfill_ledger: NotFound: gs://raw-ledger/2027-01-25/ no objects match",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-001",
+        "source_type": "logs",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-b329f0ad",
+      "timestamp": "2026-12-27T11:15:56.304753Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-002: [WARN] backfill_ledger: retry 1 slow response",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-002",
+        "source_type": "logs",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-41a39ba2",
+      "timestamp": "2026-12-27T11:15:56.304753Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "fetch_metrics (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-002",
+        "tool_name": "fetch_metrics",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-ffae9bed",
+      "timestamp": "2026-12-27T11:15:56.304753Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "inspect_pipeline_metadata (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-003",
+        "tool_name": "inspect_pipeline_metadata",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-c6abd391",
+      "timestamp": "2026-12-27T11:15:56.311613Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "fetch_config_history (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-004",
+        "tool_name": "fetch_config_history",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-04ffe83e",
+      "timestamp": "2026-12-27T11:15:56.313359Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "trace_lineage (READ_ONLY) -> 1 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-005",
+        "tool_name": "trace_lineage",
+        "evidence_ids": [
+          "EV-003"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-02714a69",
+      "timestamp": "2026-12-27T11:15:56.313359Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-003: Data platform dependency lineage (2 edges)",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-003",
+        "source_type": "lineage",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-ef301622",
+      "timestamp": "2026-12-27T11:15:56.313359Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "read_git_diff (READ_ONLY) -> 1 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-006",
+        "tool_name": "read_git_diff",
+        "evidence_ids": [
+          "EV-004"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-fc31a6c9",
+      "timestamp": "2026-12-27T11:15:56.313359Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-004: Git change d3a7718c in infra/storage.tf: Cut storage cost",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-004",
+        "source_type": "git_diff",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-07078f85",
+      "timestamp": "2026-12-27T11:15:56.313359Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_prior_incidents (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-007",
+        "tool_name": "search_prior_incidents",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-648f84ac",
+      "timestamp": "2026-12-27T11:15:56.321925Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_evidence (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-008",
+        "tool_name": "search_evidence",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-91a06945",
+      "timestamp": "2026-12-27T11:15:56.324969Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_investigation_memory (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-009",
+        "tool_name": "search_investigation_memory",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-5cf8700b",
+      "timestamp": "2026-12-27T11:15:56.324969Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Loop 1 gained 4 new evidence item(s); 4 total and 4 timeline events.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-e9ac4bea",
+      "timestamp": "2026-12-27T11:15:56.324969Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "HypothesisGenerator",
+      "phase": "HYPOTHESIS_GENERATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Synthesizing ranked root-cause hypotheses from retrieved evidence and playbook patterns.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-739b961b",
+      "timestamp": "2026-12-27T11:15:58.572911Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "Orchestrator",
+      "phase": "HYPOTHESES",
+      "event_type": "LLM_CALL",
+      "message": "LLM hypotheses: 2.2s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.25,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-7df050e2",
+      "timestamp": "2026-12-27T11:15:58.572911Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "HypothesisGenerator (LLM)",
+      "phase": "HYPOTHESIS_GENERATION",
+      "event_type": "HYPOTHESIS_UPDATE",
+      "message": "Generated 2 competing hypotheses.",
+      "loop_number": 1,
+      "details": {
+        "hypotheses": [
+          {
+            "id": "H-1",
+            "title": "Upstream data deletion due to lifecycle policy",
+            "confidence": 0.74
+          },
+          {
+            "id": "H-2",
+            "title": "Transient upstream ingestion failure",
+            "confidence": 0.26
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-b9638f30",
+      "timestamp": "2026-12-27T11:15:58.578053Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "ChallengerAgent (LLM)",
+      "phase": "ADVERSARIAL_CHALLENGE",
+      "event_type": "STAGE_STARTED",
+      "message": "Challenging hypotheses for temporal inversion, contradicting signals, and missing corroboration.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-df56699d",
+      "timestamp": "2026-12-27T11:15:58.579285Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "ChallengerAgent (LLM)",
+      "phase": "ADVERSARIAL_CHALLENGE",
+      "event_type": "CHALLENGE",
+      "message": "Completed adversarial challenge across all hypotheses.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-266d1d01",
+      "timestamp": "2026-12-27T11:15:58.579285Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "VerifierAgent",
+      "phase": "VERIFICATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Verifying evidence coverage, claim grounding, and uncertainty thresholds.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-04c0b24a",
+      "timestamp": "2026-12-27T11:15:58.579285Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "VerifierAgent",
+      "phase": "VERIFICATION",
+      "event_type": "VERIFICATION",
+      "message": "Confidence=74%, Evidence coverage=100%, Missing items=0.",
+      "loop_number": 1,
+      "details": {
+        "confidence": 0.74,
+        "coverage": 1.0,
+        "conflicting": 0,
+        "missing_evidence": [],
+        "should_loop": false
+      }
+    },
+    {
+      "event_id": "EVT-2b346ea1",
+      "timestamp": "2026-12-27T11:15:58.579285Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "RCAAgent",
+      "phase": "RCA",
+      "event_type": "STAGE_STARTED",
+      "message": "Synthesizing evidence-grounded RCA, symptom-vs-cause separation, causal graph, and uncertainty bounds.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-2803e85e",
+      "timestamp": "2026-12-27T11:16:00.638540Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "Orchestrator",
+      "phase": "RCA",
+      "event_type": "LLM_CALL",
+      "message": "LLM rca: 2.0s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.05,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-1bdbfa82",
+      "timestamp": "2026-12-27T11:16:00.642178Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "RCAAgent (LLM)",
+      "phase": "RCA",
+      "event_type": "STAGE_COMPLETED",
+      "message": "RCA complete: Backfill failure for 2027-01-25 caused by premature data deletion via storage lifecycle policy. (confidence 74%).",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-97b61b33",
+      "timestamp": "2026-12-27T11:16:00.642723Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "RemediationAgent (LLM)",
+      "phase": "REMEDIATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Formulating minimal proposed remediation (strictly read-only, NOT APPLIED).",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-d7412910",
+      "timestamp": "2026-12-27T11:16:00.642723Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "RemediationAgent (LLM)",
+      "phase": "REMEDIATION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Proposed remediation ready (infrastructure, STATUS: NOT APPLIED).",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-26da4f5f",
+      "timestamp": "2026-12-27T11:16:00.642723Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "ResolutionDesigner",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_STARTED",
+      "message": "ResolutionDesigner started.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-36ab1a08",
+      "timestamp": "2026-12-27T11:16:02.639530Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "Orchestrator",
+      "phase": "RESOLUTION_DESIGN",
+      "event_type": "LLM_CALL",
+      "message": "LLM resolution_design: 2.0s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.99,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-cd747bb4",
+      "timestamp": "2026-12-27T11:16:02.639530Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "ResolutionDesigner",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "ResolutionDesigner finished.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-0a57aec5",
+      "timestamp": "2026-12-27T11:16:02.639530Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "RemediationChallenger",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_STARTED",
+      "message": "RemediationChallenger started.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-ddba3e4c",
+      "timestamp": "2026-12-27T11:16:05.390505Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "Orchestrator",
+      "phase": "REVIEW",
+      "event_type": "LLM_CALL",
+      "message": "LLM review: 2.8s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.75,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-95683793",
+      "timestamp": "2026-12-27T11:16:05.390505Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "RemediationChallenger",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "RemediationChallenger finished.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-adda5201",
+      "timestamp": "2026-12-27T11:16:05.390505Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "FinalRecommendation",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Recommendation: approve with conditions (74%).",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-1fde8fe4",
+      "timestamp": "2026-12-27T11:16:05.405378Z",
+      "incident_id": "INC-2027-006-35AB",
+      "agent": "ApprovalAgent",
+      "phase": "APPROVAL_GATE",
+      "event_type": "PACKAGE_READY",
+      "message": "Approval package ready (JSON + Human summary). Stopped at mandatory human approval gate.",
+      "loop_number": 1,
+      "details": {
+        "run_id": "RUN-5dc62c07",
+        "confidence": 0.74
+      }
+    }
+  ],
+  "guardrails": {
+    "read_only_enforced": true,
+    "write_attempts_blocked": 0,
+    "secrets_redacted_count": 0,
+    "secret_types_masked": [],
+    "redacted_before_external_llm": true,
+    "prompt_injections_detected": 0,
+    "prompt_injection_details": [],
+    "ungrounded_claims_count": 0,
+    "rejected_uncited_claims_count": 0,
+    "human_gate_enforced": true
+  }
+}

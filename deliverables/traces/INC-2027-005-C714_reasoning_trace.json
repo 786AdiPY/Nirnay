@@ -1,0 +1,925 @@
+{
+  "incident_id": "INC-2027-005-C714",
+  "title": "CRM sync stopped",
+  "reproducibility": {
+    "run_id": "RUN-96795d39",
+    "seed": 2027,
+    "engine_mode": "gemini_agentic",
+    "execution_mode": "live_llm",
+    "provider": "gemini",
+    "model_version": "gemini-3.1-flash-lite",
+    "playbook_id": "auth_permissions_connectivity",
+    "playbook_version": "1.1.0",
+    "prompt_version": "nirnay-prompts-v3.0",
+    "prompt_hash": "910f678d2178d75a",
+    "started_at": "2026-12-27T11:15:45.914780Z",
+    "completed_at": "2026-12-27T11:15:55.300233Z",
+    "wall_clock_ms": 9384.79,
+    "llm_calls": 5,
+    "input_tokens": 7161,
+    "output_tokens": 1648,
+    "total_tokens": 8809,
+    "prompt_tokens": 7161,
+    "completion_tokens": 1648,
+    "token_measurement": "provider_reported",
+    "token_savings_note": "",
+    "tool_calls_count": 8,
+    "investigation_loops": 1,
+    "budget_max_seconds": 900,
+    "budget_max_tokens": 120000,
+    "budget_max_tool_calls": 40,
+    "budget_max_loops": 3,
+    "budget_stop_reason": null,
+    "evidence_per_loop": [
+      4
+    ],
+    "llm_call_timings": [
+      {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.55,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.85,
+        "outcome": "ok"
+      },
+      {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.87,
+        "outcome": "ok"
+      },
+      {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.83,
+        "outcome": "ok"
+      },
+      {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.22,
+        "outcome": "ok"
+      }
+    ]
+  },
+  "tool_calls": [
+    {
+      "call_id": "TC-001",
+      "timestamp": "2026-12-27T11:15:47.481864Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "query_logs",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "SUCCESS",
+      "latency_ms": 10.2,
+      "evidence_ids_returned": [
+        "EV-001",
+        "EV-002"
+      ],
+      "redactions_applied": 2,
+      "injection_flags": 0,
+      "summary": "Retrieved 2 evidence record(s) via read-only query_logs."
+    },
+    {
+      "call_id": "TC-002",
+      "timestamp": "2026-12-27T11:15:47.484541Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "check_cloud_status",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 8.58,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by check_cloud_status for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-003",
+      "timestamp": "2026-12-27T11:15:47.486598Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "fetch_config_history",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 8.57,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by fetch_config_history for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-004",
+      "timestamp": "2026-12-27T11:15:47.488613Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "read_git_diff",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "SUCCESS",
+      "latency_ms": 9.46,
+      "evidence_ids_returned": [
+        "EV-003"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 1 evidence record(s) via read-only read_git_diff."
+    },
+    {
+      "call_id": "TC-005",
+      "timestamp": "2026-12-27T11:15:47.491329Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "trace_lineage",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "SUCCESS",
+      "latency_ms": 9.61,
+      "evidence_ids_returned": [
+        "EV-004"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 1 evidence record(s) via read-only trace_lineage."
+    },
+    {
+      "call_id": "TC-006",
+      "timestamp": "2026-12-27T11:15:47.492992Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_prior_incidents",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 9.72,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by search_prior_incidents for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-007",
+      "timestamp": "2026-12-27T11:15:47.492992Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_evidence",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1,
+        "query": "CRM sync stopped Authentication, Permissions, Connectivity ",
+        "filters": {
+          "component": "crm_sync"
+        },
+        "limit": 8
+      },
+      "status": "SUCCESS",
+      "latency_ms": 9.91,
+      "evidence_ids_returned": [
+        "EV-001",
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "redactions_applied": 2,
+      "injection_flags": 0,
+      "summary": "Retrieved 4 evidence record(s) via read-only search_evidence."
+    },
+    {
+      "call_id": "TC-008",
+      "timestamp": "2026-12-27T11:15:47.499632Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_investigation_memory",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 10.25,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by search_investigation_memory for filter {'loop': 1}."
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "evidence_id": "EV-001",
+      "source_type": "logs",
+      "source_ref": "logs/crm_sync#1",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 0
+      },
+      "timestamp": "2027-02-01T00:05:00Z",
+      "title": "[ERROR] crm_sync: SSL: CERTIFICATE_VERIFY_FAILED: certificate has expired (crm-db.internal:5432)",
+      "content": "SSL: CERTIFICATE_VERIFY_FAILED: certificate has expired (crm-db.internal:5432)",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "crm_sync",
+      "relevance_score": 0.92,
+      "sha256_prefix": "6bd692fb72b6",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-002",
+      "source_type": "logs",
+      "source_ref": "logs/crm_sync#2",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 1
+      },
+      "timestamp": "2027-02-01T00:05:30Z",
+      "title": "[INFO] crm_sync: TCP connect to crm-db.internal:5432 ok, password=[REDACTED:CREDENTIAL]",
+      "content": "TCP connect to crm-db.internal:5432 ok, password=[REDACTED:CREDENTIAL]",
+      "redacted_count": 2,
+      "redacted_types": [
+        "KEY_VALUE_SECRET"
+      ],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "crm_sync",
+      "relevance_score": 0.55,
+      "sha256_prefix": "09cfee877429",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-003",
+      "source_type": "git_diff",
+      "source_ref": "git/data-platform/requirements.txt@6fa3c2b9",
+      "source_locator": {
+        "source_ref": "git/data-platform/requirements.txt@6fa3c2b9"
+      },
+      "timestamp": "2027-01-31T14:00:00Z",
+      "title": "Git change 6fa3c2b9 in requirements.txt: Bump logging lib",
+      "content": "Commit 6fa3c2b9 by unknown on data-platform/requirements.txt: Bump logging lib\n- structlog==24.1\n+ structlog==24.2",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "crm_sync",
+      "relevance_score": 0.91,
+      "sha256_prefix": "94de15726e2c",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-004",
+      "source_type": "lineage",
+      "source_ref": "lineage/dag_topology",
+      "source_locator": {
+        "source_ref": "lineage/dag_topology"
+      },
+      "timestamp": "2026-12-27T11:15:47.491329Z",
+      "title": "Data platform dependency lineage (2 edges)",
+      "content": "crm_db --[feeds]--> crm_sync; crm_sync --[feeds]--> crm_contacts",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "crm_db",
+      "relevance_score": 0.85,
+      "sha256_prefix": "c7b58c2ce6b9",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "H-1",
+      "title": "Expired SSL certificate on crm-db",
+      "description": "The crm_sync service is failing to establish a secure connection to crm_db due to an expired SSL certificate on the database server, preventing data synchronization.",
+      "suspected_component": "crm_db",
+      "failure_class_id": "auth_permissions_connectivity",
+      "status": "SUPPORTED",
+      "confidence": 0.74,
+      "supporting_evidence_ids": [
+        "EV-001"
+      ],
+      "contradicting_evidence_ids": [],
+      "challenger_notes": [
+        "The TCP connection success in EV-002 suggests the network path is open, but the SSL handshake failure in EV-001 is the specific blocker. Need to confirm if the certificate was indeed renewed or if the service is still presenting the expired one."
+      ],
+      "verifier_notes": [
+        "Rests on a single evidence item (EV-001).",
+        "Consistent with the retrieved evidence but NOT verified: Check whether the crm-db.internal:5432 endpoint is currently presenting an expired certificate."
+      ],
+      "created_at_loop": 1,
+      "observed_facts": [
+        "crm_sync logs report SSL certificate expiration for crm-db.internal:5432 (EV-001)",
+        "TCP connectivity to crm-db.internal:5432 is functional (EV-002)"
+      ],
+      "unverified_assumptions": [
+        "Check whether the crm-db.internal:5432 endpoint is currently presenting an expired certificate."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "logs",
+        "cloud_status"
+      ]
+    },
+    {
+      "hypothesis_id": "H-2",
+      "title": "Dependency regression from logging library update",
+      "description": "The update to structlog in requirements.txt introduced a breaking change in how SSL contexts are initialized or handled by the crm_sync service.",
+      "suspected_component": "crm_sync",
+      "failure_class_id": "auth_permissions_connectivity",
+      "status": "CHALLENGED",
+      "confidence": 0.4,
+      "supporting_evidence_ids": [
+        "EV-003"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-001"
+      ],
+      "challenger_notes": [
+        "While the timing of the git change (EV-003) is close to the incident, EV-001 explicitly identifies an expired certificate, which is a server-side issue rather than a client-side library issue. This hypothesis is likely a red herring."
+      ],
+      "verifier_notes": [],
+      "created_at_loop": 1,
+      "observed_facts": [
+        "requirements.txt was updated on 2027-01-31 (EV-003)"
+      ],
+      "unverified_assumptions": [
+        "Check whether the current version of structlog in the production environment is causing SSL handshake failures."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "git_diff",
+        "logs"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EVT-732a13e0",
+      "timestamp": "2026-12-27T11:15:45.914780Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "DetectionAgent",
+      "phase": "DETECTION",
+      "event_type": "STAGE_STARTED",
+      "message": "Ingesting alerts, correlating affected components, and classifying failure domain.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-d96dddd6",
+      "timestamp": "2026-12-27T11:15:47.475246Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "Orchestrator",
+      "phase": "DETECTION",
+      "event_type": "LLM_CALL",
+      "message": "LLM detection: 1.6s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.55,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-ccbf700f",
+      "timestamp": "2026-12-27T11:15:47.477301Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "DetectionAgent",
+      "phase": "DETECTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Correlated 1 alert(s) -> Authentication, Permissions, Connectivity [SEV2], first affected: crm_sync.",
+      "loop_number": 1,
+      "details": {
+        "playbook": "auth_permissions_connectivity",
+        "severity": "SEV2",
+        "justification": "Business impact: Localized (internal pipeline/serving); SLA breach: 0; Downstream spread: 2 component(s), 0 failed run(s). LLM assessment (SEV2): CRM sync is completely halted due to an expired SSL certificate, preventing data updates since midnight, impacting business operations and data freshness.",
+        "is_false_alarm": false
+      }
+    },
+    {
+      "event_id": "EVT-1140a64e",
+      "timestamp": "2026-12-27T11:15:47.477301Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Loop 1: Executing read-only investigation tools for Authentication, Permissions, Connectivity.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-8cf40e15",
+      "timestamp": "2026-12-27T11:15:47.481864Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "GuardrailEngine",
+      "phase": "GUARDRAILS",
+      "event_type": "GUARDRAIL_ALERT",
+      "message": "[REDACTION] {'source_ref': 'logs/crm_sync#2', 'count': 2, 'types': ['KEY_VALUE_SECRET']}",
+      "loop_number": 1,
+      "details": {
+        "source_ref": "logs/crm_sync#2",
+        "count": 2,
+        "types": [
+          "KEY_VALUE_SECRET"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-d8c20019",
+      "timestamp": "2026-12-27T11:15:47.482917Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "query_logs (READ_ONLY) -> 2 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-001",
+        "tool_name": "query_logs",
+        "evidence_ids": [
+          "EV-001",
+          "EV-002"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-e5ddd206",
+      "timestamp": "2026-12-27T11:15:47.482917Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-001: [ERROR] crm_sync: SSL: CERTIFICATE_VERIFY_FAILED: certificate has expired (crm-db.internal:5432)",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-001",
+        "source_type": "logs",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-a08bfe3e",
+      "timestamp": "2026-12-27T11:15:47.482917Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-002: [INFO] crm_sync: TCP connect to crm-db.internal:5432 ok, password=[REDACTED:CREDENTIAL]",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-002",
+        "source_type": "logs",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-8c60e69a",
+      "timestamp": "2026-12-27T11:15:47.484541Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "check_cloud_status (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-002",
+        "tool_name": "check_cloud_status",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-c20a4a8e",
+      "timestamp": "2026-12-27T11:15:47.486598Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "fetch_config_history (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-003",
+        "tool_name": "fetch_config_history",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-3f281d84",
+      "timestamp": "2026-12-27T11:15:47.488613Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "read_git_diff (READ_ONLY) -> 1 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-004",
+        "tool_name": "read_git_diff",
+        "evidence_ids": [
+          "EV-003"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-1f1e90d7",
+      "timestamp": "2026-12-27T11:15:47.488613Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-003: Git change 6fa3c2b9 in requirements.txt: Bump logging lib",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-003",
+        "source_type": "git_diff",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-0afd0ca6",
+      "timestamp": "2026-12-27T11:15:47.492992Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "trace_lineage (READ_ONLY) -> 1 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-005",
+        "tool_name": "trace_lineage",
+        "evidence_ids": [
+          "EV-004"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-28a1c59c",
+      "timestamp": "2026-12-27T11:15:47.492992Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-004: Data platform dependency lineage (2 edges)",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-004",
+        "source_type": "lineage",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-b73aff7d",
+      "timestamp": "2026-12-27T11:15:47.492992Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_prior_incidents (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-006",
+        "tool_name": "search_prior_incidents",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-11f6ae60",
+      "timestamp": "2026-12-27T11:15:47.492992Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_evidence (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-007",
+        "tool_name": "search_evidence",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-b366c7d0",
+      "timestamp": "2026-12-27T11:15:47.502245Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_investigation_memory (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-008",
+        "tool_name": "search_investigation_memory",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-9090825c",
+      "timestamp": "2026-12-27T11:15:47.502245Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Loop 1 gained 4 new evidence item(s); 4 total and 4 timeline events.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-d54343b8",
+      "timestamp": "2026-12-27T11:15:47.502880Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "HypothesisGenerator",
+      "phase": "HYPOTHESIS_GENERATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Synthesizing ranked root-cause hypotheses from retrieved evidence and playbook patterns.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-23d098a3",
+      "timestamp": "2026-12-27T11:15:50.353175Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "Orchestrator",
+      "phase": "HYPOTHESES",
+      "event_type": "LLM_CALL",
+      "message": "LLM hypotheses: 2.9s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.85,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-383292ff",
+      "timestamp": "2026-12-27T11:15:50.356336Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "HypothesisGenerator (LLM)",
+      "phase": "HYPOTHESIS_GENERATION",
+      "event_type": "HYPOTHESIS_UPDATE",
+      "message": "Generated 2 competing hypotheses.",
+      "loop_number": 1,
+      "details": {
+        "hypotheses": [
+          {
+            "id": "H-1",
+            "title": "Expired SSL certificate on crm-db",
+            "confidence": 0.74
+          },
+          {
+            "id": "H-2",
+            "title": "Dependency regression from logging library update",
+            "confidence": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-7b4876f7",
+      "timestamp": "2026-12-27T11:15:50.356336Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "ChallengerAgent (LLM)",
+      "phase": "ADVERSARIAL_CHALLENGE",
+      "event_type": "STAGE_STARTED",
+      "message": "Challenging hypotheses for temporal inversion, contradicting signals, and missing corroboration.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-b1ea003b",
+      "timestamp": "2026-12-27T11:15:50.356336Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "ChallengerAgent (LLM)",
+      "phase": "ADVERSARIAL_CHALLENGE",
+      "event_type": "CHALLENGE",
+      "message": "Completed adversarial challenge across all hypotheses.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-981a6a46",
+      "timestamp": "2026-12-27T11:15:50.356336Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "VerifierAgent",
+      "phase": "VERIFICATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Verifying evidence coverage, claim grounding, and uncertainty thresholds.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-1b2aaeb0",
+      "timestamp": "2026-12-27T11:15:50.356336Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "VerifierAgent",
+      "phase": "VERIFICATION",
+      "event_type": "VERIFICATION",
+      "message": "Confidence=74%, Evidence coverage=100%, Missing items=0.",
+      "loop_number": 1,
+      "details": {
+        "confidence": 0.74,
+        "coverage": 1.0,
+        "conflicting": 0,
+        "missing_evidence": [],
+        "should_loop": false
+      }
+    },
+    {
+      "event_id": "EVT-837766df",
+      "timestamp": "2026-12-27T11:15:50.356336Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "RCAAgent",
+      "phase": "RCA",
+      "event_type": "STAGE_STARTED",
+      "message": "Synthesizing evidence-grounded RCA, symptom-vs-cause separation, causal graph, and uncertainty bounds.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-be9b479c",
+      "timestamp": "2026-12-27T11:15:52.232796Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "Orchestrator",
+      "phase": "RCA",
+      "event_type": "LLM_CALL",
+      "message": "LLM rca: 1.9s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.87,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-80cdeaee",
+      "timestamp": "2026-12-27T11:15:52.237618Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "RCAAgent (LLM)",
+      "phase": "RCA",
+      "event_type": "STAGE_COMPLETED",
+      "message": "RCA complete: CRM sync pipeline failing due to expired SSL certificate on crm-db.internal. (confidence 74%).",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-d7c940c8",
+      "timestamp": "2026-12-27T11:15:52.237618Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "RemediationAgent (LLM)",
+      "phase": "REMEDIATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Formulating minimal proposed remediation (strictly read-only, NOT APPLIED).",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-f7991bc4",
+      "timestamp": "2026-12-27T11:15:52.237618Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "RemediationAgent (LLM)",
+      "phase": "REMEDIATION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Proposed remediation ready (infrastructure, STATUS: NOT APPLIED).",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-96cff8e8",
+      "timestamp": "2026-12-27T11:15:52.241900Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "ResolutionDesigner",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_STARTED",
+      "message": "ResolutionDesigner started.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-a8a95235",
+      "timestamp": "2026-12-27T11:15:54.076530Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "Orchestrator",
+      "phase": "RESOLUTION_DESIGN",
+      "event_type": "LLM_CALL",
+      "message": "LLM resolution_design: 1.8s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.83,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-f9bf35d0",
+      "timestamp": "2026-12-27T11:15:54.076530Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "ResolutionDesigner",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "ResolutionDesigner finished.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-4fcf6e2f",
+      "timestamp": "2026-12-27T11:15:54.076530Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "RemediationChallenger",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_STARTED",
+      "message": "RemediationChallenger started.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-a786f10a",
+      "timestamp": "2026-12-27T11:15:55.298170Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "Orchestrator",
+      "phase": "REVIEW",
+      "event_type": "LLM_CALL",
+      "message": "LLM review: 1.2s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.22,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-cb9b70da",
+      "timestamp": "2026-12-27T11:15:55.298170Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "RemediationChallenger",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "RemediationChallenger finished.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-56a7fe27",
+      "timestamp": "2026-12-27T11:15:55.298170Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "FinalRecommendation",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Recommendation: approve with conditions (69%).",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-33009629",
+      "timestamp": "2026-12-27T11:15:55.314402Z",
+      "incident_id": "INC-2027-005-C714",
+      "agent": "ApprovalAgent",
+      "phase": "APPROVAL_GATE",
+      "event_type": "PACKAGE_READY",
+      "message": "Approval package ready (JSON + Human summary). Stopped at mandatory human approval gate.",
+      "loop_number": 1,
+      "details": {
+        "run_id": "RUN-96795d39",
+        "confidence": 0.74
+      }
+    }
+  ],
+  "guardrails": {
+    "read_only_enforced": true,
+    "write_attempts_blocked": 0,
+    "secrets_redacted_count": 3,
+    "secret_types_masked": [
+      "KEY_VALUE_SECRET"
+    ],
+    "redacted_before_external_llm": true,
+    "prompt_injections_detected": 0,
+    "prompt_injection_details": [],
+    "ungrounded_claims_count": 0,
+    "rejected_uncited_claims_count": 0,
+    "human_gate_enforced": true
+  }
+}

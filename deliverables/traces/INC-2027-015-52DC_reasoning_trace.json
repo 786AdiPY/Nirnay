@@ -1,0 +1,1300 @@
+{
+  "incident_id": "INC-2027-015-52DC",
+  "title": "Streaming data delayed",
+  "reproducibility": {
+    "run_id": "RUN-9c3c571b",
+    "seed": 2027,
+    "engine_mode": "gemini_agentic",
+    "execution_mode": "live_llm",
+    "provider": "gemini",
+    "model_version": "gemini-3.1-flash-lite",
+    "playbook_id": "gcp_service_degradation",
+    "playbook_version": "1.1.0",
+    "prompt_version": "nirnay-prompts-v3.0",
+    "prompt_hash": "d0301798434ff188",
+    "started_at": "2026-12-27T11:19:44.660865Z",
+    "completed_at": "2026-12-27T11:20:02.858541Z",
+    "wall_clock_ms": 18199.49,
+    "llm_calls": 6,
+    "input_tokens": 9343,
+    "output_tokens": 2601,
+    "total_tokens": 11944,
+    "prompt_tokens": 9343,
+    "completion_tokens": 2601,
+    "token_measurement": "provider_reported",
+    "token_savings_note": "",
+    "tool_calls_count": 13,
+    "investigation_loops": 2,
+    "budget_max_seconds": 900,
+    "budget_max_tokens": 120000,
+    "budget_max_tool_calls": 40,
+    "budget_max_loops": 3,
+    "budget_stop_reason": null,
+    "evidence_per_loop": [
+      5,
+      1
+    ],
+    "llm_call_timings": [
+      {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.32,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 4.4,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.57,
+        "outcome": "ok"
+      },
+      {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.08,
+        "outcome": "ok"
+      },
+      {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.54,
+        "outcome": "ok"
+      },
+      {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 4.82,
+        "outcome": "ok"
+      }
+    ]
+  },
+  "tool_calls": [
+    {
+      "call_id": "TC-001",
+      "timestamp": "2026-12-27T11:19:46.024574Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "check_cloud_status",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 9.3,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by check_cloud_status for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-002",
+      "timestamp": "2026-12-27T11:19:46.026141Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "fetch_metrics",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "SUCCESS",
+      "latency_ms": 9.6,
+      "evidence_ids_returned": [
+        "EV-001",
+        "EV-002"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 2 evidence record(s) via read-only fetch_metrics."
+    },
+    {
+      "call_id": "TC-003",
+      "timestamp": "2026-12-27T11:19:46.029575Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "query_logs",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "SUCCESS",
+      "latency_ms": 9.4,
+      "evidence_ids_returned": [
+        "EV-003",
+        "EV-004"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 2 evidence record(s) via read-only query_logs."
+    },
+    {
+      "call_id": "TC-004",
+      "timestamp": "2026-12-27T11:19:46.034864Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "fetch_config_history",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 8.87,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by fetch_config_history for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-005",
+      "timestamp": "2026-12-27T11:19:46.034864Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "trace_lineage",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "SUCCESS",
+      "latency_ms": 8.99,
+      "evidence_ids_returned": [
+        "EV-005"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 1 evidence record(s) via read-only trace_lineage."
+    },
+    {
+      "call_id": "TC-006",
+      "timestamp": "2026-12-27T11:19:46.039353Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_prior_incidents",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 11.41,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by search_prior_incidents for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-007",
+      "timestamp": "2026-12-27T11:19:46.375858Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_evidence",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1,
+        "query": "Streaming data delayed GCP Service Degradation or Misconfiguration ",
+        "filters": {
+          "component": "dataflow_stream"
+        },
+        "limit": 8
+      },
+      "status": "SUCCESS",
+      "latency_ms": 342.51,
+      "evidence_ids_returned": [
+        "EV-005",
+        "EV-001",
+        "EV-003",
+        "EV-002"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 4 evidence record(s) via read-only search_evidence."
+    },
+    {
+      "call_id": "TC-008",
+      "timestamp": "2026-12-27T11:19:46.386051Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_investigation_memory",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 15.01,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by search_investigation_memory for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-009",
+      "timestamp": "2026-12-27T11:19:50.799161Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_evidence",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 2,
+        "query": "dataflow_stream Missing: the change, configuration, provider status or source-data record that explains the trigger error failed changed rotation limit schema",
+        "filters": {
+          "component": "dataflow_stream"
+        },
+        "limit": 8
+      },
+      "status": "SUCCESS",
+      "latency_ms": 10.52,
+      "evidence_ids_returned": [
+        "EV-003",
+        "EV-001",
+        "EV-002",
+        "EV-005"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 4 evidence record(s) via read-only search_evidence."
+    },
+    {
+      "call_id": "TC-010",
+      "timestamp": "2026-12-27T11:19:50.802850Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "read_git_diff",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 2
+      },
+      "status": "SUCCESS",
+      "latency_ms": 8.9,
+      "evidence_ids_returned": [
+        "EV-006"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 1 evidence record(s) via read-only read_git_diff."
+    },
+    {
+      "call_id": "TC-011",
+      "timestamp": "2026-12-27T11:19:50.804931Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "inspect_source_data",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 2
+      },
+      "status": "EMPTY",
+      "latency_ms": 9.23,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by inspect_source_data for filter {'loop': 2}."
+    },
+    {
+      "call_id": "TC-012",
+      "timestamp": "2026-12-27T11:19:50.807052Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "inspect_pipeline_metadata",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 2
+      },
+      "status": "EMPTY",
+      "latency_ms": 9.35,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by inspect_pipeline_metadata for filter {'loop': 2}."
+    },
+    {
+      "call_id": "TC-013",
+      "timestamp": "2026-12-27T11:19:50.811087Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "inspect_tickets",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 2
+      },
+      "status": "EMPTY",
+      "latency_ms": 8.59,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by inspect_tickets for filter {'loop': 2}."
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "evidence_id": "EV-001",
+      "source_type": "metrics",
+      "source_ref": "metrics/dataflow_stream/workers#1",
+      "source_locator": {
+        "source_ref": "metrics/dataflow_stream/workers#1"
+      },
+      "timestamp": "2027-02-01T08:30:00Z",
+      "title": "dataflow_stream workers 2 vs 20 (baseline)",
+      "content": "workers=2 (baseline=20)",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "dataflow_stream",
+      "relevance_score": 0.88,
+      "sha256_prefix": "f621a3d2f88f",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-002",
+      "source_type": "metrics",
+      "source_ref": "metrics/pubsub_sub/oldest_unacked_age_s#2",
+      "source_locator": {
+        "source_ref": "metrics/pubsub_sub/oldest_unacked_age_s#2"
+      },
+      "timestamp": "2027-02-01T08:30:00Z",
+      "title": "pubsub_sub oldest_unacked_age_s 3300 vs 30 (baseline)",
+      "content": "oldest_unacked_age_s=3300 (baseline=30)",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "pubsub_sub",
+      "relevance_score": 0.88,
+      "sha256_prefix": "cfa8a855eeeb",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-003",
+      "source_type": "logs",
+      "source_ref": "logs/dataflow_stream#1",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 0
+      },
+      "timestamp": "2027-02-01T08:05:00Z",
+      "title": "[ERROR] dataflow_stream: ZONE_RESOURCE_POOL_EXHAUSTED: unable to create workers in us-central1-a",
+      "content": "ZONE_RESOURCE_POOL_EXHAUSTED: unable to create workers in us-central1-a",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "dataflow_stream",
+      "relevance_score": 0.92,
+      "sha256_prefix": "95d787984022",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-004",
+      "source_type": "logs",
+      "source_ref": "logs/gcp_status#2",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 1
+      },
+      "timestamp": "2027-02-01T08:00:00Z",
+      "title": "[WARN] gcp_status: Compute Engine capacity disruption reported in us-central1",
+      "content": "Compute Engine capacity disruption reported in us-central1",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "gcp_status",
+      "relevance_score": 0.78,
+      "sha256_prefix": "a434eec43248",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-005",
+      "source_type": "lineage",
+      "source_ref": "lineage/dag_topology",
+      "source_locator": {
+        "source_ref": "lineage/dag_topology"
+      },
+      "timestamp": "2026-12-27T11:19:46.034864Z",
+      "title": "Data platform dependency lineage (2 edges)",
+      "content": "pubsub_sub --[feeds]--> dataflow_stream; dataflow_stream --[feeds]--> realtime_dashboard",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "pubsub_sub",
+      "relevance_score": 0.85,
+      "sha256_prefix": "64c5e6f1f6f9",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-006",
+      "source_type": "git_diff",
+      "source_ref": "git/data-platform/README.md@0b5e9d14",
+      "source_locator": {
+        "source_ref": "git/data-platform/README.md@0b5e9d14"
+      },
+      "timestamp": "2027-01-31T14:00:00Z",
+      "title": "Git change 0b5e9d14 in README.md: Docs",
+      "content": "Commit 0b5e9d14 by unknown on data-platform/README.md: Docs\n+ add owner",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "dataflow_stream",
+      "relevance_score": 0.91,
+      "sha256_prefix": "ff6ba2e4627e",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "H-1",
+      "title": "GCP Resource Exhaustion causing Dataflow worker scaling failure",
+      "description": "The Dataflow pipeline failed to scale up to meet demand due to a regional resource exhaustion in us-central1-a, leading to a backlog in Pub/Sub and subsequent dashboard lag.",
+      "suspected_component": "dataflow_stream",
+      "failure_class_id": "gcp_service_degradation",
+      "status": "SUPPORTED",
+      "confidence": 0.74,
+      "supporting_evidence_ids": [
+        "EV-001",
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "contradicting_evidence_ids": [],
+      "challenger_notes": [
+        "The temporal alignment between the resource exhaustion log (EV-003) and the worker count drop (EV-001) is strong. However, it is unclear if the pipeline has attempted to re-provision workers in a different zone or if the capacity issue has resolved."
+      ],
+      "verifier_notes": [
+        "Consistent with the retrieved evidence but NOT verified: Check whether the Dataflow job is currently attempting to scale up in alternative zones; Check whether the Pub/Sub backlog is currently decreasing"
+      ],
+      "created_at_loop": 2,
+      "observed_facts": [
+        "Dataflow workers are at 2 instead of 20 (EV-001)",
+        "Pub/Sub oldest unacked message age is 3300s (EV-002)",
+        "ZONE_RESOURCE_POOL_EXHAUSTED error occurred in us-central1-a (EV-003)",
+        "GCP reported capacity disruption in us-central1 (EV-004)"
+      ],
+      "unverified_assumptions": [
+        "Check whether the Dataflow job is currently attempting to scale up in alternative zones",
+        "Check whether the Pub/Sub backlog is currently decreasing"
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "logs",
+        "metrics"
+      ]
+    },
+    {
+      "hypothesis_id": "H-2",
+      "title": "Configuration change triggered pipeline instability",
+      "description": "A recent code change caused the Dataflow pipeline to misconfigure its worker pool, leading to an inability to scale.",
+      "suspected_component": "dataflow_stream",
+      "failure_class_id": "gcp_service_degradation",
+      "status": "REFUTED",
+      "confidence": 0.2,
+      "supporting_evidence_ids": [
+        "EV-006"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-003",
+        "EV-004"
+      ],
+      "challenger_notes": [
+        "The git change (EV-006) is documented as a README update and lacks functional code changes. The explicit error message regarding resource exhaustion (EV-003) strongly refutes a configuration-based root cause."
+      ],
+      "verifier_notes": [],
+      "created_at_loop": 2,
+      "observed_facts": [
+        "README.md was updated (EV-006)"
+      ],
+      "unverified_assumptions": [
+        "Check whether the deployment pipeline triggered a redeployment of the Dataflow job at the time of the README change"
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "git_diff",
+        "logs"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EVT-c2dfd4ce",
+      "timestamp": "2026-12-27T11:19:44.664596Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "DetectionAgent",
+      "phase": "DETECTION",
+      "event_type": "STAGE_STARTED",
+      "message": "Ingesting alerts, correlating affected components, and classifying failure domain.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-1772cb52",
+      "timestamp": "2026-12-27T11:19:46.015751Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "Orchestrator",
+      "phase": "DETECTION",
+      "event_type": "LLM_CALL",
+      "message": "LLM detection: 1.3s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.32,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-2e6273bd",
+      "timestamp": "2026-12-27T11:19:46.021485Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "DetectionAgent",
+      "phase": "DETECTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Correlated 1 alert(s) -> GCP Service Degradation or Misconfiguration [SEV2], first affected: dataflow_stream.",
+      "loop_number": 1,
+      "details": {
+        "playbook": "gcp_service_degradation",
+        "severity": "SEV2",
+        "justification": "Business impact: High (business-facing reporting/revenue/customer table); SLA breach: 0; Downstream spread: 2 component(s), 0 failed run(s). LLM assessment (SEV2): 55-minute data lag indicates a significant breach of freshness SLAs for the realtime dashboard, impacting business decision-making capabilities.",
+        "is_false_alarm": false
+      }
+    },
+    {
+      "event_id": "EVT-b3a8ad1b",
+      "timestamp": "2026-12-27T11:19:46.021485Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Loop 1: Executing read-only investigation tools for GCP Service Degradation or Misconfiguration.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-e3c9f3d5",
+      "timestamp": "2026-12-27T11:19:46.026141Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "check_cloud_status (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-001",
+        "tool_name": "check_cloud_status",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-c777187a",
+      "timestamp": "2026-12-27T11:19:46.029575Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "fetch_metrics (READ_ONLY) -> 2 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-002",
+        "tool_name": "fetch_metrics",
+        "evidence_ids": [
+          "EV-001",
+          "EV-002"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-32434a84",
+      "timestamp": "2026-12-27T11:19:46.029575Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-001: dataflow_stream workers 2 vs 20 (baseline)",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-001",
+        "source_type": "metrics",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-645396f4",
+      "timestamp": "2026-12-27T11:19:46.029575Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-002: pubsub_sub oldest_unacked_age_s 3300 vs 30 (baseline)",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-002",
+        "source_type": "metrics",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-c1d9f84b",
+      "timestamp": "2026-12-27T11:19:46.029575Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "query_logs (READ_ONLY) -> 2 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-003",
+        "tool_name": "query_logs",
+        "evidence_ids": [
+          "EV-003",
+          "EV-004"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-f2bb724d",
+      "timestamp": "2026-12-27T11:19:46.029575Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-003: [ERROR] dataflow_stream: ZONE_RESOURCE_POOL_EXHAUSTED: unable to create workers in us-central1-a",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-003",
+        "source_type": "logs",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-f49e7a0f",
+      "timestamp": "2026-12-27T11:19:46.029575Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-004: [WARN] gcp_status: Compute Engine capacity disruption reported in us-central1",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-004",
+        "source_type": "logs",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-dcead0cc",
+      "timestamp": "2026-12-27T11:19:46.034864Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "fetch_config_history (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-004",
+        "tool_name": "fetch_config_history",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-86f332c4",
+      "timestamp": "2026-12-27T11:19:46.037765Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "trace_lineage (READ_ONLY) -> 1 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-005",
+        "tool_name": "trace_lineage",
+        "evidence_ids": [
+          "EV-005"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-e202cc51",
+      "timestamp": "2026-12-27T11:19:46.037765Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-005: Data platform dependency lineage (2 edges)",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-005",
+        "source_type": "lineage",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-24c9c35a",
+      "timestamp": "2026-12-27T11:19:46.039353Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_prior_incidents (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-006",
+        "tool_name": "search_prior_incidents",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-c3a3fec8",
+      "timestamp": "2026-12-27T11:19:46.375858Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_evidence (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-007",
+        "tool_name": "search_evidence",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-a3e23818",
+      "timestamp": "2026-12-27T11:19:46.386051Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_investigation_memory (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-008",
+        "tool_name": "search_investigation_memory",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-c0ea12f0",
+      "timestamp": "2026-12-27T11:19:46.388455Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Loop 1 gained 5 new evidence item(s); 5 total and 5 timeline events.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-25a9e41b",
+      "timestamp": "2026-12-27T11:19:46.388455Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "HypothesisGenerator",
+      "phase": "HYPOTHESIS_GENERATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Synthesizing ranked root-cause hypotheses from retrieved evidence and playbook patterns.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-3ce55b71",
+      "timestamp": "2026-12-27T11:19:50.787227Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "Orchestrator",
+      "phase": "HYPOTHESES",
+      "event_type": "LLM_CALL",
+      "message": "LLM hypotheses: 4.4s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 4.4,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-a6031717",
+      "timestamp": "2026-12-27T11:19:50.791438Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "HypothesisGenerator (LLM)",
+      "phase": "HYPOTHESIS_GENERATION",
+      "event_type": "HYPOTHESIS_UPDATE",
+      "message": "Generated 2 competing hypotheses.",
+      "loop_number": 1,
+      "details": {
+        "hypotheses": [
+          {
+            "id": "H-1",
+            "title": "Dataflow worker scaling failure due to regional resource exhaustion",
+            "confidence": 0.74
+          },
+          {
+            "id": "H-2",
+            "title": "Upstream Pub/Sub throughput surge causing Dataflow backpressure",
+            "confidence": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-764bc622",
+      "timestamp": "2026-12-27T11:19:50.791438Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "ChallengerAgent (LLM)",
+      "phase": "ADVERSARIAL_CHALLENGE",
+      "event_type": "STAGE_STARTED",
+      "message": "Challenging hypotheses for temporal inversion, contradicting signals, and missing corroboration.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-14907c27",
+      "timestamp": "2026-12-27T11:19:50.793526Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "ChallengerAgent (LLM)",
+      "phase": "ADVERSARIAL_CHALLENGE",
+      "event_type": "CHALLENGE",
+      "message": "Completed adversarial challenge across all hypotheses.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-cd971757",
+      "timestamp": "2026-12-27T11:19:50.794181Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "VerifierAgent",
+      "phase": "VERIFICATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Verifying evidence coverage, claim grounding, and uncertainty thresholds.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-5a4e3f13",
+      "timestamp": "2026-12-27T11:19:50.794732Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "VerifierAgent",
+      "phase": "VERIFICATION",
+      "event_type": "VERIFICATION",
+      "message": "Confidence=48%, Evidence coverage=75%, Missing items=1.",
+      "loop_number": 1,
+      "details": {
+        "confidence": 0.48,
+        "coverage": 0.75,
+        "conflicting": 0,
+        "missing_evidence": [
+          "Missing: the change, configuration, provider status or source-data record that explains the trigger"
+        ],
+        "should_loop": true
+      }
+    },
+    {
+      "event_id": "EVT-49631dd4",
+      "timestamp": "2026-12-27T11:19:50.794732Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "VerifierAgent",
+      "phase": "VERIFICATION",
+      "event_type": "LOOP_TRIGGERED",
+      "message": "Evidence thin or conflicting \u2014 looping back to InvestigationAgent (Loop 2).",
+      "loop_number": 2,
+      "details": {
+        "missing_evidence": [
+          "Missing: the change, configuration, provider status or source-data record that explains the trigger"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-417d7f07",
+      "timestamp": "2026-12-27T11:19:50.794732Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Loop 2: Executing read-only investigation tools for GCP Service Degradation or Misconfiguration.",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-c6918840",
+      "timestamp": "2026-12-27T11:19:50.799161Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_evidence (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 2,
+      "details": {
+        "call_id": "TC-009",
+        "tool_name": "search_evidence",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-9913b369",
+      "timestamp": "2026-12-27T11:19:50.803881Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "read_git_diff (READ_ONLY) -> 1 evidence item(s)",
+      "loop_number": 2,
+      "details": {
+        "call_id": "TC-010",
+        "tool_name": "read_git_diff",
+        "evidence_ids": [
+          "EV-006"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-a0a7692f",
+      "timestamp": "2026-12-27T11:19:50.803881Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-006: Git change 0b5e9d14 in README.md: Docs",
+      "loop_number": 2,
+      "details": {
+        "evidence_id": "EV-006",
+        "source_type": "git_diff",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-ea0634e7",
+      "timestamp": "2026-12-27T11:19:50.807052Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "inspect_source_data (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 2,
+      "details": {
+        "call_id": "TC-011",
+        "tool_name": "inspect_source_data",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-4b1bc605",
+      "timestamp": "2026-12-27T11:19:50.807052Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "inspect_pipeline_metadata (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 2,
+      "details": {
+        "call_id": "TC-012",
+        "tool_name": "inspect_pipeline_metadata",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-d092ecfc",
+      "timestamp": "2026-12-27T11:19:50.811087Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "inspect_tickets (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 2,
+      "details": {
+        "call_id": "TC-013",
+        "tool_name": "inspect_tickets",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-5c41bd44",
+      "timestamp": "2026-12-27T11:19:50.811087Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Loop 2 gained 1 new evidence item(s); 6 total and 6 timeline events.",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-aff19846",
+      "timestamp": "2026-12-27T11:19:50.811087Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "HypothesisGenerator",
+      "phase": "HYPOTHESIS_GENERATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Synthesizing ranked root-cause hypotheses from retrieved evidence and playbook patterns.",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-d4b96dd7",
+      "timestamp": "2026-12-27T11:19:53.385085Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "Orchestrator",
+      "phase": "HYPOTHESES",
+      "event_type": "LLM_CALL",
+      "message": "LLM hypotheses: 2.6s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 2,
+      "details": {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.57,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-a262d526",
+      "timestamp": "2026-12-27T11:19:53.388239Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "HypothesisGenerator (LLM)",
+      "phase": "HYPOTHESIS_GENERATION",
+      "event_type": "HYPOTHESIS_UPDATE",
+      "message": "Generated 2 competing hypotheses.",
+      "loop_number": 2,
+      "details": {
+        "hypotheses": [
+          {
+            "id": "H-1",
+            "title": "GCP Resource Exhaustion causing Dataflow worker scaling failure",
+            "confidence": 0.74
+          },
+          {
+            "id": "H-2",
+            "title": "Configuration change triggered pipeline instability",
+            "confidence": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-8584c352",
+      "timestamp": "2026-12-27T11:19:53.388239Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "ChallengerAgent (LLM)",
+      "phase": "ADVERSARIAL_CHALLENGE",
+      "event_type": "STAGE_STARTED",
+      "message": "Challenging hypotheses for temporal inversion, contradicting signals, and missing corroboration.",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-19bb0b48",
+      "timestamp": "2026-12-27T11:19:53.391324Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "ChallengerAgent (LLM)",
+      "phase": "ADVERSARIAL_CHALLENGE",
+      "event_type": "CHALLENGE",
+      "message": "Completed adversarial challenge across all hypotheses.",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-91ba5962",
+      "timestamp": "2026-12-27T11:19:53.391324Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "VerifierAgent",
+      "phase": "VERIFICATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Verifying evidence coverage, claim grounding, and uncertainty thresholds.",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-8d8cb6c9",
+      "timestamp": "2026-12-27T11:19:53.393862Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "VerifierAgent",
+      "phase": "VERIFICATION",
+      "event_type": "VERIFICATION",
+      "message": "Confidence=74%, Evidence coverage=100%, Missing items=0.",
+      "loop_number": 2,
+      "details": {
+        "confidence": 0.74,
+        "coverage": 1.0,
+        "conflicting": 0,
+        "missing_evidence": [],
+        "should_loop": false
+      }
+    },
+    {
+      "event_id": "EVT-f0cd3762",
+      "timestamp": "2026-12-27T11:19:53.393862Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "RCAAgent",
+      "phase": "RCA",
+      "event_type": "STAGE_STARTED",
+      "message": "Synthesizing evidence-grounded RCA, symptom-vs-cause separation, causal graph, and uncertainty bounds.",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-cbcf758d",
+      "timestamp": "2026-12-27T11:19:55.483981Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "Orchestrator",
+      "phase": "RCA",
+      "event_type": "LLM_CALL",
+      "message": "LLM rca: 2.1s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 2,
+      "details": {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.08,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-da9ff09e",
+      "timestamp": "2026-12-27T11:19:55.485832Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "RCAAgent (LLM)",
+      "phase": "RCA",
+      "event_type": "STAGE_COMPLETED",
+      "message": "RCA complete: Dataflow pipeline lag due to GCP resource exhaustion in us-central1-a preventing worker autoscaling. (confidence 74%).",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-954f0c30",
+      "timestamp": "2026-12-27T11:19:55.485832Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "RemediationAgent (LLM)",
+      "phase": "REMEDIATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Formulating minimal proposed remediation (strictly read-only, NOT APPLIED).",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-146d04d1",
+      "timestamp": "2026-12-27T11:19:55.485832Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "RemediationAgent (LLM)",
+      "phase": "REMEDIATION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Proposed remediation ready (infrastructure, STATUS: NOT APPLIED).",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-ba17e618",
+      "timestamp": "2026-12-27T11:19:55.485832Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "ResolutionDesigner",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_STARTED",
+      "message": "ResolutionDesigner started.",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-b0b0f5aa",
+      "timestamp": "2026-12-27T11:19:58.034587Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "Orchestrator",
+      "phase": "RESOLUTION_DESIGN",
+      "event_type": "LLM_CALL",
+      "message": "LLM resolution_design: 2.5s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 2,
+      "details": {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.54,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-35dfb1e9",
+      "timestamp": "2026-12-27T11:19:58.034587Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "ResolutionDesigner",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "ResolutionDesigner finished.",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-c7683593",
+      "timestamp": "2026-12-27T11:19:58.034587Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "RemediationChallenger",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_STARTED",
+      "message": "RemediationChallenger started.",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-5e0ee6c3",
+      "timestamp": "2026-12-27T11:20:02.858541Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "Orchestrator",
+      "phase": "REVIEW",
+      "event_type": "LLM_CALL",
+      "message": "LLM review: 4.8s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 2,
+      "details": {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 4.82,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-93203080",
+      "timestamp": "2026-12-27T11:20:02.858541Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "RemediationChallenger",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "RemediationChallenger finished.",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-0fab7054",
+      "timestamp": "2026-12-27T11:20:02.858541Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "FinalRecommendation",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Recommendation: approve with conditions (74%).",
+      "loop_number": 2,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-2363ca13",
+      "timestamp": "2026-12-27T11:20:02.894691Z",
+      "incident_id": "INC-2027-015-52DC",
+      "agent": "ApprovalAgent",
+      "phase": "APPROVAL_GATE",
+      "event_type": "PACKAGE_READY",
+      "message": "Approval package ready (JSON + Human summary). Stopped at mandatory human approval gate.",
+      "loop_number": 2,
+      "details": {
+        "run_id": "RUN-9c3c571b",
+        "confidence": 0.74
+      }
+    }
+  ],
+  "guardrails": {
+    "read_only_enforced": true,
+    "write_attempts_blocked": 0,
+    "secrets_redacted_count": 0,
+    "secret_types_masked": [],
+    "redacted_before_external_llm": true,
+    "prompt_injections_detected": 0,
+    "prompt_injection_details": [],
+    "ungrounded_claims_count": 1,
+    "rejected_uncited_claims_count": 1,
+    "human_gate_enforced": true
+  }
+}

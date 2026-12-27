@@ -1,0 +1,697 @@
+{
+  "package_version": "2.0.0",
+  "incident_id": "INC-2027-009-05B6",
+  "generated_at": "2026-12-27T11:17:35.450322Z",
+  "human_gate_status": "PENDING_APPROVAL",
+  "auto_execution_allowed": false,
+  "one_screen_summary": {
+    "incident_id": "INC-2027-009-05B6",
+    "title": "Engagement metrics dropped",
+    "severity": "SEV2",
+    "failure_class": "Framework or Application-Code Defects",
+    "what_broke": "Engagement metrics (events per user) dropped by 60% in the engagement_daily pipeline.",
+    "first_affected_component": "dedup_service",
+    "why_it_broke": "Likely hypothesis, not yet verified: The refactor of the deduplication key in dedup/key.py (EV-004) from (user_id, event_id) to only (user_id) causes the service to treat all distinct events from the same user as duplicates, leading to a massive drop in throughput (EV-001, EV-002).",
+    "what_to_change": "Revert the change in dedup/key.py to restore the original deduplication key (user_id, event_id) to prevent dropping unique events.",
+    "change_applied": false,
+    "recommendation": "APPROVE_WITH_CONDITIONS",
+    "confidence": 0.74,
+    "uncertainty_level": "MODERATE_CONFIDENCE",
+    "missing_evidence": [
+      "To verify: Check whether the dedup_service is currently dropping events that have different event_ids but the same user_id.",
+      "To verify: Check whether the engagement_daily metric backlog is recovering after the deployment of the refactor."
+    ],
+    "guardrails_status": {
+      "read_only": true,
+      "secrets_redacted": 0,
+      "prompt_injections_quarantined": 0,
+      "ungrounded_claims": 1
+    }
+  },
+  "detection_summary": {
+    "correlated_alerts_count": 1,
+    "is_real_incident": true,
+    "severity": "SEV2",
+    "severity_justification": "Impact: no financial/customer data affected; business decisions at risk; still ongoing (Engagement metrics are significantly under-reported, impacting business decisions relying on user activity data.); high/critical alerts: 1; SLA breach: 0; Downstream spread: 1 component(s).",
+    "failure_class_id": "framework_application_defects",
+    "failure_class_name": "Framework or Application-Code Defects",
+    "classification_confidence": 0.85,
+    "first_affected_component": "dedup_service"
+  },
+  "rca": {
+    "summary_one_liner": "Engagement metrics dropped by 60% due to overly aggressive deduplication logic in dedup_service.",
+    "is_real_incident": true,
+    "symptom_description": "Engagement metrics (events per user) dropped by 60% in the engagement_daily pipeline.",
+    "root_cause_description": "Likely hypothesis, not yet verified: The refactor of the deduplication key in dedup/key.py (EV-004) from (user_id, event_id) to only (user_id) causes the service to treat all distinct events from the same user as duplicates, leading to a massive drop in throughput (EV-001, EV-002).",
+    "symptom_vs_cause_separation": "SYMPTOM (engagement_daily): [engagement_daily] Events per user down 60% | ROOT CAUSE (dedup_service): Leading hypothesis (not yet verified): Aggressive deduplication due to key refactor. Observed: dedup_service drop_ratio increased from 0.03 to 0.62 (EV-001); dedup_service dropped 3.1M events as duplicates (EV-002); dedup key refactored to only use user_id (EV-004). Not yet verified: Check whether the dedup_service is currently dropping events that have different event_ids but the same user_id..",
+    "first_affected_component": "dedup_service",
+    "root_cause_component": "dedup_service",
+    "failure_class_id": "framework_application_defects",
+    "failure_class_name": "Framework or Application-Code Defects",
+    "confidence": 0.74,
+    "confidence_breakdown": {
+      "formula": "clamp(0.45*H_lead + 0.45*C_cov - 0.15*N_conf - 0.08*N_miss, 0.10, 0.95)",
+      "base_hypothesis_score": 0.333,
+      "evidence_coverage_term": 0.45,
+      "conflict_penalty": 0.0,
+      "missing_source_penalty": 0.0,
+      "cap_applied": null,
+      "final_confidence": 0.78
+    },
+    "uncertainty_level": "MODERATE_CONFIDENCE",
+    "evidence_coverage": 1.0,
+    "conflicting_evidence_count": 0,
+    "missing_evidence": [
+      "To verify: Check whether the dedup_service is currently dropping events that have different event_ids but the same user_id.",
+      "To verify: Check whether the engagement_daily metric backlog is recovering after the deployment of the refactor."
+    ],
+    "uncertainty_rationale": "The mechanism is a strong hypothesis based on the code change and drop metrics, but it has not been verified by checking if the service is indeed dropping events with unique event_ids but identical user_ids, nor has the recovery of the pipeline been confirmed post-reversion.",
+    "escalation_recommended": false,
+    "blast_radius_components": [
+      "engagement_daily"
+    ],
+    "dependency_trace": {
+      "traced_at_stage": "P0_DEPENDENCY_TRACE",
+      "upstream_components": [
+        "dedup_service",
+        "collector"
+      ],
+      "downstream_components": [
+        "engagement_daily"
+      ],
+      "causal_paths": [
+        [
+          "dedup_service",
+          "engagement_daily"
+        ]
+      ],
+      "blast_radius_count": 1
+    },
+    "claim_checks": [
+      {
+        "claim": "dedup_service drop_ratio increased from 0.03 to 0.62",
+        "cited_evidence_ids": [
+          "EV-001"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 4/5 supporting token matches."
+      },
+      {
+        "claim": "dedup_service dropped 3.1M events as duplicates",
+        "cited_evidence_ids": [
+          "EV-002"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 2/5 supporting token matches."
+      },
+      {
+        "claim": "dedup key refactored to only use user_id",
+        "cited_evidence_ids": [
+          "EV-004"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 4/6 supporting token matches."
+      }
+    ],
+    "rejected_uncited_claims": [
+      "Symptom manifested on engagement_daily: [engagement_daily] Events per user down 60%"
+    ],
+    "causal_nodes": [
+      {
+        "node_id": "collector",
+        "label": "collector",
+        "component_type": "pipeline",
+        "role": "UPSTREAM_CONTEXT",
+        "status": "no_failure_evidence",
+        "timestamp": "2026-12-27T11:17:22.726828Z",
+        "evidence_ids": [
+          "EV-003"
+        ],
+        "details": "Data platform dependency lineage (2 edges)"
+      },
+      {
+        "node_id": "dedup_service",
+        "label": "dedup_service",
+        "component_type": "service",
+        "role": "ROOT_CAUSE",
+        "status": "root_fault",
+        "timestamp": "2027-02-01T02:00:00Z",
+        "evidence_ids": [
+          "EV-001",
+          "EV-002",
+          "EV-004"
+        ],
+        "details": "dedup_service drop_ratio 0.62 vs 0.03 (baseline)"
+      },
+      {
+        "node_id": "engagement_daily",
+        "label": "engagement_daily",
+        "component_type": "pipeline",
+        "role": "SYMPTOM",
+        "status": "alerting",
+        "timestamp": null,
+        "evidence_ids": [],
+        "details": "Events per user down 60%"
+      }
+    ],
+    "causal_edges": [
+      {
+        "source": "collector",
+        "target": "dedup_service",
+        "relationship": "feeds",
+        "evidence_ids": [
+          "EV-003"
+        ]
+      },
+      {
+        "source": "dedup_service",
+        "target": "engagement_daily",
+        "relationship": "feeds",
+        "evidence_ids": [
+          "EV-001",
+          "EV-003"
+        ]
+      }
+    ],
+    "counterfactual": {
+      "is_analytical_simulation": true,
+      "disclaimer": "ANALYTICAL SIMULATION \u2014 NOT PROOF OF CAUSATION. Derived from dependency graph topology and retrieved change timestamps.",
+      "counterfactual_question": "What if the suspected trigger at 'dedup_service' had not occurred before 2027-02-01T09:00:00Z?",
+      "simulated_outcome": "Analytical simulation indicates downstream cascade across 1 component(s) (engagement_daily) would likely not have breached SLAs, assuming normal baseline traffic and no concurrent faults.",
+      "prevented_components": [
+        "engagement_daily"
+      ],
+      "remaining_risks": [
+        "Concurrent unmonitored upstream drift or latent edge cases in source data remain possible."
+      ],
+      "confidence_note": "Simulated at confidence=0.74; analytical topology projection only."
+    }
+  },
+  "remediation": {
+    "status": "PROPOSED_NOT_APPLIED",
+    "applied": false,
+    "fix_type": "code_change",
+    "title": "Revert deduplication key refactor",
+    "target_repository_or_system": "data-platform",
+    "target_file_or_resource": "dedup/key.py",
+    "minimal_change_description": "Revert the change in dedup/key.py to restore the original deduplication key (user_id, event_id) to prevent dropping unique events.",
+    "proposed_diff": "- key = e.user_id\n+ key = (e.user_id, e.event_id)",
+    "impacted_components": [
+      "engagement_daily",
+      "dedup_service"
+    ],
+    "risks": [
+      "MEDIUM: Reverting may cause duplicate processing if events were already partially deduplicated by the faulty logic.",
+      "HIGH: Deployment failure due to configuration mismatch in dedup_service."
+    ],
+    "validation_steps": [
+      "Verify current drop_ratio in dedup_service via EV-001.",
+      "Check logs for duplicate event_id patterns in EV-002.",
+      "Deploy to staging environment and replay a sample of events with identical user_id but different event_id."
+    ],
+    "rollback_considerations": [
+      "Revert the git commit b7720e4c in dedup/key.py.",
+      "Redeploy the previous stable version of dedup_service."
+    ],
+    "evidence_ids": [
+      "EV-004"
+    ]
+  },
+  "resolution": {
+    "plan_version": "1.0.0",
+    "status": "PROPOSED_NOT_APPLIED",
+    "applied": false,
+    "generated_at": "2026-12-27T11:17:35.450322Z",
+    "proposed_change": {
+      "title": "Revert deduplication key refactor",
+      "fix_type": "code_change",
+      "target_system": "data-platform",
+      "target_resource": "dedup/key.py",
+      "description": "Revert the change in dedup/key.py to restore the original deduplication key (user_id, event_id) to prevent dropping unique events.",
+      "proposed_diff": "- key = e.user_id\n+ key = (e.user_id, e.event_id)",
+      "evidence_ids": [
+        "EV-004"
+      ]
+    },
+    "impact_summary": "Reverting the deduplication key change in dedup_service will restore unique event processing for the engagement_daily pipeline.",
+    "impacted_components": [
+      {
+        "component": "engagement_daily",
+        "relationship": "downstream",
+        "effect": "Increases event throughput as unique events are no longer incorrectly dropped.",
+        "source": "dependency_graph"
+      },
+      {
+        "component": "dedup_service",
+        "relationship": "same_system",
+        "effect": "Restores original deduplication logic to prevent dropping unique events.",
+        "source": "dependency_graph"
+      }
+    ],
+    "risks": [
+      {
+        "risk": "Reverting may cause duplicate processing if events were already partially deduplicated by the faulty logic.",
+        "likelihood": "MEDIUM",
+        "severity": "MEDIUM",
+        "mitigation": "Verify if the downstream engagement_daily pipeline handles idempotent event processing.",
+        "evidence_ids": [
+          "EV-004"
+        ]
+      },
+      {
+        "risk": "Deployment failure due to configuration mismatch in dedup_service.",
+        "likelihood": "LOW",
+        "severity": "HIGH",
+        "mitigation": "Perform a canary deployment and monitor the drop_ratio metric.",
+        "evidence_ids": [
+          "EV-001"
+        ]
+      }
+    ],
+    "validation": {
+      "pre_checks": [
+        "Verify current drop_ratio in dedup_service via EV-001.",
+        "Check logs for duplicate event_id patterns in EV-002."
+      ],
+      "staging_tests": [
+        "Deploy to staging environment and replay a sample of events with identical user_id but different event_id."
+      ],
+      "expected_results": [
+        "drop_ratio should return to baseline of 0.03.",
+        "Output event count should match input event count for unique event_ids."
+      ],
+      "success_criteria": [
+        "drop_ratio in dedup_service returns to 0.03.",
+        "engagement_daily pipeline throughput recovers to pre-incident levels."
+      ]
+    },
+    "rollback": {
+      "steps": [
+        "Revert the git commit b7720e4c in dedup/key.py.",
+        "Redeploy the previous stable version of dedup_service."
+      ],
+      "prerequisites": [
+        "Access to the git repository for data-platform.",
+        "Ability to trigger a redeploy of dedup_service."
+      ],
+      "trigger_conditions": [
+        "drop_ratio remains above 0.05 after deployment.",
+        "New errors appear in dedup_service logs related to key generation."
+      ],
+      "verification": [
+        "Confirm drop_ratio returns to 0.62 via EV-001.",
+        "Verify logs show the original deduplication behavior."
+      ]
+    },
+    "review": {
+      "reviewer": "RemediationChallenger",
+      "verdict": "SUPPORTED_WITH_CONDITIONS",
+      "reasoning": "The proposed revert is logically sound given the evidence in EV-004, which directly correlates with the drop_ratio spike in EV-001 and the high drop count in EV-002. However, the root cause remains a hypothesis until the specific event-id collision is confirmed in the logs.",
+      "objections": [
+        {
+          "concern": "The root cause is currently unverified; the plan assumes the refactor is the sole cause without confirming event_id collisions in logs.",
+          "severity": "MEDIUM",
+          "evidence_ids": [
+            "EV-002"
+          ],
+          "condition": "Confirm that the dropped events in EV-002 contain distinct event_ids for the same user_id before proceeding with the revert."
+        }
+      ],
+      "required_conditions": [
+        "Verify that the logs in EV-002 show multiple distinct event_ids being dropped for the same user_id to confirm the deduplication logic is the culprit."
+      ],
+      "counterfactual": {
+        "suspected_cause": "Likely hypothesis, not yet verified: The refactor of the deduplication key in dedup/key.py (EV-004) from (user_id, event_id) to only (user_id) causes the service to treat all distinct events from the\u2026",
+        "cause_precedes_symptom": true,
+        "on_dependency_path": true,
+        "contradicting_evidence": 0,
+        "assessment": "PLAUSIBLE",
+        "notes": [
+          "Earliest event at dedup_service is before the first alert or metric anomaly."
+        ]
+      }
+    },
+    "recommendation": {
+      "action": "APPROVE_WITH_CONDITIONS",
+      "summary": "Approve with conditions: Revert deduplication key refactor. The change is sound once the conditions below are met. Nothing has been applied.",
+      "conditions": [
+        "Confirm that the dropped events in EV-002 contain distinct event_ids for the same user_id before proceeding with the revert.",
+        "Verify that the logs in EV-002 show multiple distinct event_ids being dropped for the same user_id to confirm the deduplication logic is the culprit.",
+        "Verify first (read-only): Check whether the dedup_service is currently dropping events that have different event_ids but the same user_id.",
+        "Verify first (read-only): Check whether the engagement_daily metric backlog is recovering after the deployment of the refactor."
+      ],
+      "rationale": [
+        "Diagnosis confidence is 74% (moderate confidence).",
+        "Counterfactual check: the suspected cause is plausible. Earliest event at dedup_service is before the first alert or metric anomaly.",
+        "Independent review: supported with conditions. The proposed revert is logically sound given the evidence in EV-004, which directly correlates with the drop_ratio spike in EV-001 and the high drop count in EV-002. However, the root cause remains a hypothesis until the specific event-id collision is confirmed in the logs."
+      ],
+      "confidence_pct": 74
+    },
+    "past_decisions": [],
+    "stages": [
+      {
+        "stage": "proposed_change",
+        "agent": "RemediationAgent",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "impact",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "risk",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "validation",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "rollback",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "review",
+        "agent": "RemediationChallenger",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "recommendation",
+        "agent": "FinalRecommendation",
+        "llm_used": false,
+        "ok": true,
+        "note": "Computed by code from the review, the counterfactual check and the diagnosis confidence."
+      }
+    ]
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-001",
+      "source_type": "metrics",
+      "source_ref": "metrics/dedup_service/drop_ratio#1",
+      "source_locator": {
+        "source_ref": "metrics/dedup_service/drop_ratio#1"
+      },
+      "timestamp": "2027-02-01T02:00:00Z",
+      "title": "dedup_service drop_ratio 0.62 vs 0.03 (baseline)",
+      "content": "drop_ratio=0.62 (baseline=0.03)",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "dedup_service",
+      "relevance_score": 0.88,
+      "sha256_prefix": "2b16abbe6260",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-002",
+      "source_type": "logs",
+      "source_ref": "logs/dedup_service#1",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 0
+      },
+      "timestamp": "2027-02-01T02:00:00Z",
+      "title": "[INFO] dedup_service: in=5000000 out=1900000 dropped_as_duplicate=3100000",
+      "content": "in=5000000 out=1900000 dropped_as_duplicate=3100000",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "dedup_service",
+      "relevance_score": 0.55,
+      "sha256_prefix": "6b95fb7583b4",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-003",
+      "source_type": "lineage",
+      "source_ref": "lineage/dag_topology",
+      "source_locator": {
+        "source_ref": "lineage/dag_topology"
+      },
+      "timestamp": "2026-12-27T11:17:22.726828Z",
+      "title": "Data platform dependency lineage (2 edges)",
+      "content": "collector --[feeds]--> dedup_service; dedup_service --[feeds]--> engagement_daily",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "collector",
+      "relevance_score": 0.85,
+      "sha256_prefix": "f7a5609f3aae",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-004",
+      "source_type": "git_diff",
+      "source_ref": "git/data-platform/dedup/key.py@b7720e4c",
+      "source_locator": {
+        "source_ref": "git/data-platform/dedup/key.py@b7720e4c"
+      },
+      "timestamp": "2027-01-31T14:00:00Z",
+      "title": "Git change b7720e4c in dedup/key.py: Refactor dedup key",
+      "content": "Commit b7720e4c by unknown on data-platform/dedup/key.py: Refactor dedup key\n- key = (e.user_id, e.event_id)\n+ key = e.user_id",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "dedup_service",
+      "relevance_score": 0.91,
+      "sha256_prefix": "d91e9d34774b",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    }
+  ],
+  "hypotheses_summary": [
+    {
+      "hypothesis_id": "H-1",
+      "title": "Aggressive deduplication due to key refactor",
+      "description": "The change in dedup/key.py (EV-004) reduced the uniqueness constraint from (user_id, event_id) to just user_id, causing the dedup_service to incorrectly flag distinct events as duplicates.",
+      "suspected_component": "dedup_service",
+      "failure_class_id": "data_quality_source_conditions",
+      "status": "SUPPORTED",
+      "confidence": 0.74,
+      "supporting_evidence_ids": [
+        "EV-001",
+        "EV-002",
+        "EV-004"
+      ],
+      "contradicting_evidence_ids": [],
+      "challenger_notes": [
+        "The drop in output volume (EV-002) perfectly aligns with the logic change in EV-004. Need to verify if the input data actually contains multiple events per user_id that are now being collapsed."
+      ],
+      "verifier_notes": [
+        "Consistent with the retrieved evidence but NOT verified: Check whether the dedup_service is currently dropping events that have different event_ids but the same user_id.; Check whether the engagement_daily metric backlog is recovering after the deployment of the refactor."
+      ],
+      "created_at_loop": 2,
+      "observed_facts": [
+        "dedup_service drop_ratio increased from 0.03 to 0.62 (EV-001)",
+        "dedup_service dropped 3.1M events as duplicates (EV-002)",
+        "dedup key refactored to only use user_id (EV-004)"
+      ],
+      "unverified_assumptions": [
+        "Check whether the dedup_service is currently dropping events that have different event_ids but the same user_id.",
+        "Check whether the engagement_daily metric backlog is recovering after the deployment of the refactor."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "logs",
+        "git_diff",
+        "metrics"
+      ]
+    },
+    {
+      "hypothesis_id": "H-2",
+      "title": "Upstream data duplication",
+      "description": "The collector is sending redundant events, and the dedup_service is correctly identifying them, but the volume of duplicates has spiked due to an upstream issue.",
+      "suspected_component": "collector",
+      "failure_class_id": "data_quality_source_conditions",
+      "status": "CHALLENGED",
+      "confidence": 0.4,
+      "supporting_evidence_ids": [
+        "EV-002"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-004"
+      ],
+      "challenger_notes": [
+        "While possible, this does not explain why the drop_ratio spiked exactly when the key refactor was deployed. It assumes the collector suddenly started sending 60% duplicates without evidence of a collector change."
+      ],
+      "verifier_notes": [],
+      "created_at_loop": 2,
+      "observed_facts": [
+        "dedup_service dropped 3.1M events as duplicates (EV-002)"
+      ],
+      "unverified_assumptions": [
+        "Check whether the collector logs show an increase in event retry attempts or duplicate transmission patterns.",
+        "Check whether the input event stream to dedup_service contains identical event_ids for the same user_id."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "logs",
+        "metrics",
+        "source_data"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "timestamp": "2027-01-31T14:00:00Z",
+      "event_type": "CHANGE",
+      "component": "dedup_service",
+      "summary": "Git change b7720e4c in dedup/key.py: Refactor dedup key: Commit b7720e4c by unknown on data-platform/dedup/key.py: Refactor dedup key\n- key = (e.user_id, e.event_id)\n+ key = e.user_id",
+      "source_ref": "git/data-platform/dedup/key.py@b7720e4c",
+      "evidence_id": "EV-004",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T02:00:00Z",
+      "event_type": "METRIC_ANOMALY",
+      "component": "dedup_service",
+      "summary": "dedup_service drop_ratio 0.62 vs 0.03 (baseline): drop_ratio=0.62 (baseline=0.03)",
+      "source_ref": "metrics/dedup_service/drop_ratio#1",
+      "evidence_id": "EV-001",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T02:00:00Z",
+      "event_type": "FAILURE",
+      "component": "dedup_service",
+      "summary": "[INFO] dedup_service: in=5000000 out=1900000 dropped_as_duplicate=3100000: in=5000000 out=1900000 dropped_as_duplicate=3100000",
+      "source_ref": "logs/dedup_service#1",
+      "evidence_id": "EV-002",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T09:00:00Z",
+      "event_type": "ALERT",
+      "component": "engagement_daily",
+      "summary": "Events per user down 60%",
+      "source_ref": "alerts/AL-1",
+      "evidence_id": null,
+      "severity": "HIGH"
+    }
+  ],
+  "guardrails": {
+    "read_only_enforced": true,
+    "write_attempts_blocked": 0,
+    "secrets_redacted_count": 0,
+    "secret_types_masked": [],
+    "redacted_before_external_llm": true,
+    "prompt_injections_detected": 0,
+    "prompt_injection_details": [],
+    "ungrounded_claims_count": 1,
+    "rejected_uncited_claims_count": 1,
+    "human_gate_enforced": true
+  },
+  "reproducibility": {
+    "run_id": "RUN-095e097a",
+    "seed": 2027,
+    "engine_mode": "gemini_agentic",
+    "execution_mode": "live_llm",
+    "provider": "gemini",
+    "model_version": "gemini-3.1-flash-lite",
+    "playbook_id": "framework_application_defects",
+    "playbook_version": "1.1.0",
+    "prompt_version": "nirnay-prompts-v3.0",
+    "prompt_hash": "3008efc6a3c3a5cc",
+    "started_at": "2026-12-27T11:17:20.935650Z",
+    "completed_at": "2026-12-27T11:17:35.450322Z",
+    "wall_clock_ms": 14514.17,
+    "llm_calls": 6,
+    "input_tokens": 8639,
+    "output_tokens": 2476,
+    "total_tokens": 11115,
+    "prompt_tokens": 8639,
+    "completion_tokens": 2476,
+    "token_measurement": "provider_reported",
+    "token_savings_note": "",
+    "tool_calls_count": 13,
+    "investigation_loops": 2,
+    "budget_max_seconds": 900,
+    "budget_max_tokens": 120000,
+    "budget_max_tool_calls": 40,
+    "budget_max_loops": 3,
+    "budget_stop_reason": null,
+    "evidence_per_loop": [
+      3,
+      1
+    ],
+    "llm_call_timings": [
+      {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.76,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.57,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 3.56,
+        "outcome": "ok"
+      },
+      {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.44,
+        "outcome": "ok"
+      },
+      {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.27,
+        "outcome": "ok"
+      },
+      {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.8,
+        "outcome": "ok"
+      }
+    ]
+  },
+  "decision_history": [],
+  "outcome_history": []
+}

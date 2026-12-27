@@ -19,7 +19,7 @@
 [![Live demo](https://img.shields.io/badge/▶_Live_demo-open_NIRNAY-1f5fe0?style=for-the-badge&logo=vercel&logoColor=white)](https://frontend-sigma-eight-44.vercel.app/)
 [![Pitch deck](https://img.shields.io/badge/Pitch_deck-14_slides-0a0a0a?style=for-the-badge)](https://frontend-sigma-eight-44.vercel.app/pitch)
 
-**[Quickstart](#-quickstart)** · **[CLI](#-command-line)** · **[Architecture](#-architecture)** · **[Guardrails](#-guardrails)** · **[API](#-http-api)** · **[Limits](#-known-limits)** · **[Design doc](deliverables/NIRNAY_Level1_Design_Document.pdf)**
+**[Quickstart](#-quickstart)** · **[CLI](#-command-line)** · **[Architecture](#-architecture)** · **[Guardrails](#-guardrails)** · **[API](#-http-api)** · **[Limits](#-known-limits)** · **[Design doc](deliverables/NIRNAY_Level2_Design_Document.pdf)**
 
 </div>
 
@@ -277,8 +277,8 @@ python -m pytest        # 65 tests, no API key needed
 backend/        FastAPI app, CLI, agent engine, tools, guardrails, playbooks
 frontend/       React 19 + Vite console, landing page and /pitch deck
 tests/          pytest suite
-deliverables/   Design doc, usage declaration, and the approval packages + reasoning
-                traces of the 9 live Gemini runs it declares (nirnay export-deliverables)
+deliverables/   Design docs (Level 1 and 2), usage declaration, and the approval packages +
+                reasoning traces of the 15 live Gemini runs it declares (nirnay export-deliverables)
 docs/readme/    Images for this page (python docs/readme/generate.py)
 ```
 

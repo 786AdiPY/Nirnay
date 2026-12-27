@@ -1,0 +1,225 @@
+{
+  "incident_id": "INC-2027-014-E935",
+  "title": "Transient Self-Recovered Network Blip (False-Alarm Candidate)",
+  "reproducibility": {
+    "run_id": "RUN-2afa0bcf",
+    "seed": 2027,
+    "engine_mode": "gemini_agentic",
+    "execution_mode": "live_llm",
+    "provider": "gemini",
+    "model_version": "gemini-3.1-flash-lite",
+    "playbook_id": "api_rate_limits_dependencies",
+    "playbook_version": "1.1.0",
+    "prompt_version": "nirnay-prompts-v3.0",
+    "prompt_hash": "8b845a1128a9b479",
+    "started_at": "2026-12-27T11:19:11.984522Z",
+    "completed_at": "2026-12-27T11:19:13.349901Z",
+    "wall_clock_ms": 1364.19,
+    "llm_calls": 1,
+    "input_tokens": 1330,
+    "output_tokens": 109,
+    "total_tokens": 1439,
+    "prompt_tokens": 1330,
+    "completion_tokens": 109,
+    "token_measurement": "provider_reported",
+    "token_savings_note": "",
+    "tool_calls_count": 3,
+    "investigation_loops": 1,
+    "budget_max_seconds": 900,
+    "budget_max_tokens": 120000,
+    "budget_max_tool_calls": 40,
+    "budget_max_loops": 3,
+    "budget_stop_reason": "False-alarm early exit engaged by DetectionAgent",
+    "evidence_per_loop": [],
+    "llm_call_timings": []
+  },
+  "tool_calls": [
+    {
+      "call_id": "TC-001",
+      "timestamp": "2026-12-27T11:19:13.349901Z",
+      "agent": "DetectionAgent",
+      "tool_name": "query_logs",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "mode": "false_alarm_check"
+      },
+      "status": "SUCCESS",
+      "latency_ms": 9.03,
+      "evidence_ids_returned": [
+        "EV-001"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 1 evidence record(s) via read-only query_logs."
+    },
+    {
+      "call_id": "TC-002",
+      "timestamp": "2026-12-27T11:19:13.349901Z",
+      "agent": "DetectionAgent",
+      "tool_name": "fetch_metrics",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "mode": "false_alarm_check"
+      },
+      "status": "SUCCESS",
+      "latency_ms": 8.68,
+      "evidence_ids_returned": [
+        "EV-002"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 1 evidence record(s) via read-only fetch_metrics."
+    },
+    {
+      "call_id": "TC-003",
+      "timestamp": "2026-12-27T11:19:13.349901Z",
+      "agent": "DetectionAgent",
+      "tool_name": "trace_lineage",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "mode": "false_alarm_check"
+      },
+      "status": "SUCCESS",
+      "latency_ms": 8.85,
+      "evidence_ids_returned": [
+        "EV-003"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 1 evidence record(s) via read-only trace_lineage."
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "evidence_id": "EV-001",
+      "source_type": "logs",
+      "source_ref": "logs/analytics_cache_proxy#1",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 0
+      },
+      "timestamp": "2026-12-22T11:00:05Z",
+      "title": "[INFO] analytics_cache_proxy: Health check status=OK; 0 errors observed.",
+      "content": "Health check status=OK; 0 errors observed.",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "analytics_cache_proxy",
+      "relevance_score": 0.55,
+      "sha256_prefix": "6cb8723ce03a",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-002",
+      "source_type": "metrics",
+      "source_ref": "metrics/analytics_cache_proxy/error_rate#1",
+      "source_locator": {
+        "source_ref": "metrics/analytics_cache_proxy/error_rate#1"
+      },
+      "timestamp": "2026-12-22T11:00:10Z",
+      "title": "analytics_cache_proxy error_rate 0 vs 0 ratio (baseline)",
+      "content": "Normal baseline maintained.",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "analytics_cache_proxy",
+      "relevance_score": 0.6,
+      "sha256_prefix": "1bd586b74602",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-003",
+      "source_type": "lineage",
+      "source_ref": "lineage/dag_topology",
+      "source_locator": {
+        "source_ref": "lineage/dag_topology"
+      },
+      "timestamp": "2026-12-27T11:19:13.349901Z",
+      "title": "Data platform dependency lineage (1 edges)",
+      "content": "analytics_cache_proxy --[serves]--> ad_hoc_query_ui",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "analytics_cache_proxy",
+      "relevance_score": 0.85,
+      "sha256_prefix": "d726f50cbd2d",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    }
+  ],
+  "hypotheses": [],
+  "events": [
+    {
+      "event_id": "EVT-c802f17a",
+      "timestamp": "2026-12-27T11:19:11.984522Z",
+      "incident_id": "INC-2027-014-E935",
+      "agent": "DetectionAgent",
+      "phase": "DETECTION",
+      "event_type": "STAGE_STARTED",
+      "message": "Ingesting alerts, correlating affected components, and classifying failure domain.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-a7b87b13",
+      "timestamp": "2026-12-27T11:19:13.344964Z",
+      "incident_id": "INC-2027-014-E935",
+      "agent": "Orchestrator",
+      "phase": "DETECTION",
+      "event_type": "LLM_CALL",
+      "message": "LLM detection: 1.4s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.35,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-d12d70cb",
+      "timestamp": "2026-12-27T11:19:13.347002Z",
+      "incident_id": "INC-2027-014-E935",
+      "agent": "DetectionAgent",
+      "phase": "DETECTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "False alarm confirmed \u2014 early exit engaged (Business impact: None (self-recovered); SLA breach: 0; Downstream spread: 1 node(s) unaffected. LLM assessment (SEV4): Transient issue resolved automatically within 15 seconds with no SLA breach or impact to downstream services.).",
+      "loop_number": 1,
+      "details": {
+        "playbook": "api_rate_limits_dependencies",
+        "severity": "SEV4",
+        "justification": "Business impact: None (self-recovered); SLA breach: 0; Downstream spread: 1 node(s) unaffected. LLM assessment (SEV4): Transient issue resolved automatically within 15 seconds with no SLA breach or impact to downstream services.",
+        "is_false_alarm": true
+      }
+    },
+    {
+      "event_id": "EVT-af7c7f7b",
+      "timestamp": "2026-12-27T11:19:13.349901Z",
+      "incident_id": "INC-2027-014-E935",
+      "agent": "ApprovalAgent",
+      "phase": "APPROVAL_GATE",
+      "event_type": "PACKAGE_READY",
+      "message": "False-alarm early exit completed; wait-and-monitor closure package ready.",
+      "loop_number": 1,
+      "details": {}
+    }
+  ],
+  "guardrails": {
+    "read_only_enforced": true,
+    "write_attempts_blocked": 0,
+    "secrets_redacted_count": 0,
+    "secret_types_masked": [],
+    "redacted_before_external_llm": true,
+    "prompt_injections_detected": 0,
+    "prompt_injection_details": [],
+    "ungrounded_claims_count": 0,
+    "rejected_uncited_claims_count": 0,
+    "human_gate_enforced": true
+  }
+}

@@ -1,0 +1,974 @@
+{
+  "incident_id": "INC-2027-001-C561",
+  "title": "Marketing mart not built",
+  "reproducibility": {
+    "run_id": "RUN-b0d97029",
+    "seed": 2027,
+    "engine_mode": "gemini_agentic",
+    "execution_mode": "live_llm",
+    "provider": "gemini",
+    "model_version": "gemini-3.1-flash-lite",
+    "playbook_id": "sql_transformation_errors",
+    "playbook_version": "1.1.0",
+    "prompt_version": "nirnay-prompts-v3.0",
+    "prompt_hash": "c8b8c67f49cecda2",
+    "started_at": "2026-12-27T11:14:37.632820Z",
+    "completed_at": "2026-12-27T11:15:08.612789Z",
+    "wall_clock_ms": 30974.56,
+    "llm_calls": 5,
+    "input_tokens": 7877,
+    "output_tokens": 1870,
+    "total_tokens": 9747,
+    "prompt_tokens": 7877,
+    "completion_tokens": 1870,
+    "token_measurement": "provider_reported",
+    "token_savings_note": "",
+    "tool_calls_count": 9,
+    "investigation_loops": 1,
+    "budget_max_seconds": 900,
+    "budget_max_tokens": 120000,
+    "budget_max_tool_calls": 40,
+    "budget_max_loops": 3,
+    "budget_stop_reason": null,
+    "evidence_per_loop": [
+      5
+    ],
+    "llm_call_timings": [
+      {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.45,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 5.35,
+        "outcome": "ok"
+      },
+      {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 6.19,
+        "outcome": "ok"
+      },
+      {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 8.35,
+        "outcome": "ok"
+      },
+      {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 9.15,
+        "outcome": "ok"
+      }
+    ]
+  },
+  "tool_calls": [
+    {
+      "call_id": "TC-001",
+      "timestamp": "2026-12-27T11:14:39.121944Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "query_logs",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "SUCCESS",
+      "latency_ms": 9.89,
+      "evidence_ids_returned": [
+        "EV-001",
+        "EV-002"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 2 evidence record(s) via read-only query_logs."
+    },
+    {
+      "call_id": "TC-002",
+      "timestamp": "2026-12-27T11:14:39.126434Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "fetch_metrics",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 8.67,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by fetch_metrics for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-003",
+      "timestamp": "2026-12-27T11:14:39.127587Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "inspect_pipeline_metadata",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 8.57,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by inspect_pipeline_metadata for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-004",
+      "timestamp": "2026-12-27T11:14:39.129754Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "fetch_config_history",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 8.54,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by fetch_config_history for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-005",
+      "timestamp": "2026-12-27T11:14:39.131997Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "trace_lineage",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "SUCCESS",
+      "latency_ms": 9.23,
+      "evidence_ids_returned": [
+        "EV-003"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 1 evidence record(s) via read-only trace_lineage."
+    },
+    {
+      "call_id": "TC-006",
+      "timestamp": "2026-12-27T11:14:39.134968Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "read_git_diff",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "SUCCESS",
+      "latency_ms": 9.16,
+      "evidence_ids_returned": [
+        "EV-004",
+        "EV-005"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 2 evidence record(s) via read-only read_git_diff."
+    },
+    {
+      "call_id": "TC-007",
+      "timestamp": "2026-12-27T11:14:39.138284Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_prior_incidents",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 9.91,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by search_prior_incidents for filter {'loop': 1}."
+    },
+    {
+      "call_id": "TC-008",
+      "timestamp": "2026-12-27T11:14:39.515293Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_evidence",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1,
+        "query": "Marketing mart not built Data Pipeline Failures ",
+        "filters": {
+          "component": "mart_marketing"
+        },
+        "limit": 8
+      },
+      "status": "SUCCESS",
+      "latency_ms": 386.26,
+      "evidence_ids_returned": [
+        "EV-003",
+        "EV-001",
+        "EV-005",
+        "EV-002",
+        "EV-004"
+      ],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "Retrieved 5 evidence record(s) via read-only search_evidence."
+    },
+    {
+      "call_id": "TC-009",
+      "timestamp": "2026-12-27T11:14:39.515293Z",
+      "agent": "InvestigationAgent",
+      "tool_name": "search_investigation_memory",
+      "access_mode": "READ_ONLY",
+      "arguments": {
+        "loop": 1
+      },
+      "status": "EMPTY",
+      "latency_ms": 8.84,
+      "evidence_ids_returned": [],
+      "redactions_applied": 0,
+      "injection_flags": 0,
+      "summary": "No records returned by search_investigation_memory for filter {'loop': 1}."
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "evidence_id": "EV-001",
+      "source_type": "logs",
+      "source_ref": "logs/build_mart#1",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 0
+      },
+      "timestamp": "2027-02-01T04:00:00Z",
+      "title": "[ERROR] build_mart: Sensor wait_for_ingest timed out after 7200s waiting for ingest_ads run at 01:00",
+      "content": "Sensor wait_for_ingest timed out after 7200s waiting for ingest_ads run at 01:00",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "build_mart",
+      "relevance_score": 0.92,
+      "sha256_prefix": "fa62d54767be",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-002",
+      "source_type": "logs",
+      "source_ref": "logs/ingest_ads#2",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 1
+      },
+      "timestamp": "2027-02-01T03:20:00Z",
+      "title": "[INFO] ingest_ads: Run scheduled 03:00 succeeded, 91000 rows",
+      "content": "Run scheduled 03:00 succeeded, 91000 rows",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "ingest_ads",
+      "relevance_score": 0.55,
+      "sha256_prefix": "a2e77bf37b37",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-003",
+      "source_type": "lineage",
+      "source_ref": "lineage/dag_topology",
+      "source_locator": {
+        "source_ref": "lineage/dag_topology"
+      },
+      "timestamp": "2026-12-27T11:14:39.131480Z",
+      "title": "Data platform dependency lineage (2 edges)",
+      "content": "ingest_ads --[feeds]--> build_mart; build_mart --[feeds]--> mart_marketing",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "ingest_ads",
+      "relevance_score": 0.85,
+      "sha256_prefix": "6e473aa99346",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-004",
+      "source_type": "git_diff",
+      "source_ref": "git/data-platform/dags/ingest_ads.py@a1f09c3e",
+      "source_locator": {
+        "source_ref": "git/data-platform/dags/ingest_ads.py@a1f09c3e"
+      },
+      "timestamp": "2027-01-31T14:00:00Z",
+      "title": "Git change a1f09c3e in dags/ingest_ads.py: Shift schedule",
+      "content": "Commit a1f09c3e by unknown on data-platform/dags/ingest_ads.py: Shift schedule\n- schedule='0 1 * * *'\n+ schedule='0 3 * * *'",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "ingest_ads",
+      "relevance_score": 0.91,
+      "sha256_prefix": "50f41223f9f8",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-005",
+      "source_type": "git_diff",
+      "source_ref": "git/data-platform/dags/build_mart.py@77bd01aa",
+      "source_locator": {
+        "source_ref": "git/data-platform/dags/build_mart.py@77bd01aa"
+      },
+      "timestamp": "2027-01-31T14:00:00Z",
+      "title": "Git change 77bd01aa in dags/build_mart.py: Rename task label",
+      "content": "Commit 77bd01aa by unknown on data-platform/dags/build_mart.py: Rename task label\n- label='load'\n+ label='load_marts'",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "build_mart",
+      "relevance_score": 0.91,
+      "sha256_prefix": "6e0d0bd5419b",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "H-1",
+      "title": "Upstream schedule mismatch causing sensor timeout",
+      "description": "The build_mart sensor is hardcoded to wait for the 01:00 ingest_ads run, but the ingest_ads schedule was shifted to 03:00, causing the sensor to time out waiting for a partition that never arrives.",
+      "suspected_component": "build_mart",
+      "failure_class_id": "data_pipeline_failures",
+      "status": "SUPPORTED",
+      "confidence": 0.74,
+      "supporting_evidence_ids": [
+        "EV-001",
+        "EV-004"
+      ],
+      "contradicting_evidence_ids": [],
+      "challenger_notes": [
+        "The sensor timeout occurred at 04:00, which is consistent with waiting for a 01:00 run that never happened. However, we must verify if the sensor logic is indeed hardcoded to the 01:00 execution date or if it dynamically resolves the expected partition."
+      ],
+      "verifier_notes": [
+        "Consistent with the retrieved evidence but NOT verified: Check whether the build_mart sensor configuration is statically looking for the 01:00 execution date instead of the latest available partition."
+      ],
+      "created_at_loop": 1,
+      "observed_facts": [
+        "EV-001: build_mart sensor timed out waiting for ingest_ads run at 01:00",
+        "EV-004: ingest_ads schedule changed from 01:00 to 03:00"
+      ],
+      "unverified_assumptions": [
+        "Check whether the build_mart sensor configuration is statically looking for the 01:00 execution date instead of the latest available partition."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "logs",
+        "config"
+      ]
+    },
+    {
+      "hypothesis_id": "H-2",
+      "title": "Transient ingest failure",
+      "description": "The ingest_ads process failed to produce the expected data for the 01:00 window, and the 03:00 success is unrelated to the missing partition.",
+      "suspected_component": "ingest_ads",
+      "failure_class_id": "data_pipeline_failures",
+      "status": "CHALLENGED",
+      "confidence": 0.3,
+      "supporting_evidence_ids": [
+        "EV-001"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-002"
+      ],
+      "challenger_notes": [
+        "EV-002 shows a successful run at 03:00, but the sensor was specifically waiting for the 01:00 run. This hypothesis is challenged by the fact that the schedule change in EV-004 provides a more direct explanation for the missing 01:00 data."
+      ],
+      "verifier_notes": [],
+      "created_at_loop": 1,
+      "observed_facts": [
+        "EV-001: build_mart sensor timed out waiting for ingest_ads run at 01:00",
+        "EV-002: ingest_ads run at 03:00 succeeded"
+      ],
+      "unverified_assumptions": [
+        "Check whether the ingest_ads logs show any execution attempt or failure for the 01:00 window."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "logs",
+        "metrics"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EVT-32c2b9e8",
+      "timestamp": "2026-12-27T11:14:37.640406Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "DetectionAgent",
+      "phase": "DETECTION",
+      "event_type": "STAGE_STARTED",
+      "message": "Ingesting alerts, correlating affected components, and classifying failure domain.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-9069781a",
+      "timestamp": "2026-12-27T11:14:39.115941Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "Orchestrator",
+      "phase": "DETECTION",
+      "event_type": "LLM_CALL",
+      "message": "LLM detection: 1.4s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.45,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-99f6875e",
+      "timestamp": "2026-12-27T11:14:39.117752Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "DetectionAgent",
+      "phase": "DETECTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Correlated 1 alert(s) -> Data Pipeline Failures [SEV2], first affected: mart_marketing.",
+      "loop_number": 1,
+      "details": {
+        "playbook": "data_pipeline_failures",
+        "severity": "SEV2",
+        "justification": "Business impact: Localized (internal pipeline/serving); SLA breach: 0; Downstream spread: 2 component(s), 0 failed run(s). LLM assessment (SEV2): Missing marketing mart partition impacts downstream reporting and business intelligence dashboards, causing data freshness SLA breach.",
+        "is_false_alarm": false
+      }
+    },
+    {
+      "event_id": "EVT-c3d6c46a",
+      "timestamp": "2026-12-27T11:14:39.117752Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Loop 1: Executing read-only investigation tools for Data Pipeline Failures.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-9e8b68ad",
+      "timestamp": "2026-12-27T11:14:39.124151Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "query_logs (READ_ONLY) -> 2 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-001",
+        "tool_name": "query_logs",
+        "evidence_ids": [
+          "EV-001",
+          "EV-002"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-3443ade2",
+      "timestamp": "2026-12-27T11:14:39.125260Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-001: [ERROR] build_mart: Sensor wait_for_ingest timed out after 7200s waiting for ingest_ads run at 01:00",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-001",
+        "source_type": "logs",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-8dc46ca8",
+      "timestamp": "2026-12-27T11:14:39.125260Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-002: [INFO] ingest_ads: Run scheduled 03:00 succeeded, 91000 rows",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-002",
+        "source_type": "logs",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-b31c2cf5",
+      "timestamp": "2026-12-27T11:14:39.127041Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "fetch_metrics (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-002",
+        "tool_name": "fetch_metrics",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-b7095b63",
+      "timestamp": "2026-12-27T11:14:39.128676Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "inspect_pipeline_metadata (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-003",
+        "tool_name": "inspect_pipeline_metadata",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-62db24b0",
+      "timestamp": "2026-12-27T11:14:39.130333Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "fetch_config_history (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-004",
+        "tool_name": "fetch_config_history",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-bed75ca0",
+      "timestamp": "2026-12-27T11:14:39.132781Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "trace_lineage (READ_ONLY) -> 1 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-005",
+        "tool_name": "trace_lineage",
+        "evidence_ids": [
+          "EV-003"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-f1819172",
+      "timestamp": "2026-12-27T11:14:39.133373Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-003: Data platform dependency lineage (2 edges)",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-003",
+        "source_type": "lineage",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-59107bb4",
+      "timestamp": "2026-12-27T11:14:39.135522Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "read_git_diff (READ_ONLY) -> 2 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-006",
+        "tool_name": "read_git_diff",
+        "evidence_ids": [
+          "EV-004",
+          "EV-005"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-9dd7f0a9",
+      "timestamp": "2026-12-27T11:14:39.135522Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-004: Git change a1f09c3e in dags/ingest_ads.py: Shift schedule",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-004",
+        "source_type": "git_diff",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-1374a15c",
+      "timestamp": "2026-12-27T11:14:39.136056Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "EVIDENCE_FOUND",
+      "message": "EV-005: Git change 77bd01aa in dags/build_mart.py: Rename task label",
+      "loop_number": 1,
+      "details": {
+        "evidence_id": "EV-005",
+        "source_type": "git_diff",
+        "injection": false
+      }
+    },
+    {
+      "event_id": "EVT-b7c58905",
+      "timestamp": "2026-12-27T11:14:39.139190Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_prior_incidents (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-007",
+        "tool_name": "search_prior_incidents",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-493c18f9",
+      "timestamp": "2026-12-27T11:14:39.515293Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_evidence (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-008",
+        "tool_name": "search_evidence",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-a8be93ef",
+      "timestamp": "2026-12-27T11:14:39.515293Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "TOOL_CALL",
+      "message": "search_investigation_memory (READ_ONLY) -> 0 evidence item(s)",
+      "loop_number": 1,
+      "details": {
+        "call_id": "TC-009",
+        "tool_name": "search_investigation_memory",
+        "evidence_ids": []
+      }
+    },
+    {
+      "event_id": "EVT-40bea7d5",
+      "timestamp": "2026-12-27T11:14:39.515293Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "InvestigationAgent",
+      "phase": "INVESTIGATION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Loop 1 gained 5 new evidence item(s); 5 total and 5 timeline events.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-3446b887",
+      "timestamp": "2026-12-27T11:14:39.515293Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "HypothesisGenerator",
+      "phase": "HYPOTHESIS_GENERATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Synthesizing ranked root-cause hypotheses from retrieved evidence and playbook patterns.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-3f51a1e3",
+      "timestamp": "2026-12-27T11:14:44.876855Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "Orchestrator",
+      "phase": "HYPOTHESES",
+      "event_type": "LLM_CALL",
+      "message": "LLM hypotheses: 5.3s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 5.35,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-2778a10b",
+      "timestamp": "2026-12-27T11:14:44.882628Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "HypothesisGenerator (LLM)",
+      "phase": "HYPOTHESIS_GENERATION",
+      "event_type": "HYPOTHESIS_UPDATE",
+      "message": "Generated 2 competing hypotheses.",
+      "loop_number": 1,
+      "details": {
+        "hypotheses": [
+          {
+            "id": "H-1",
+            "title": "Upstream schedule mismatch causing sensor timeout",
+            "confidence": 0.74
+          },
+          {
+            "id": "H-2",
+            "title": "Transient ingest failure",
+            "confidence": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "EVT-bae178c3",
+      "timestamp": "2026-12-27T11:14:44.883853Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "ChallengerAgent (LLM)",
+      "phase": "ADVERSARIAL_CHALLENGE",
+      "event_type": "STAGE_STARTED",
+      "message": "Challenging hypotheses for temporal inversion, contradicting signals, and missing corroboration.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-ad0c1eff",
+      "timestamp": "2026-12-27T11:14:44.884365Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "ChallengerAgent (LLM)",
+      "phase": "ADVERSARIAL_CHALLENGE",
+      "event_type": "CHALLENGE",
+      "message": "Completed adversarial challenge across all hypotheses.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-41189b99",
+      "timestamp": "2026-12-27T11:14:44.886408Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "VerifierAgent",
+      "phase": "VERIFICATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Verifying evidence coverage, claim grounding, and uncertainty thresholds.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-275150ee",
+      "timestamp": "2026-12-27T11:14:44.887742Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "VerifierAgent",
+      "phase": "VERIFICATION",
+      "event_type": "VERIFICATION",
+      "message": "Confidence=74%, Evidence coverage=100%, Missing items=0.",
+      "loop_number": 1,
+      "details": {
+        "confidence": 0.74,
+        "coverage": 1.0,
+        "conflicting": 0,
+        "missing_evidence": [],
+        "should_loop": false
+      }
+    },
+    {
+      "event_id": "EVT-5dba372d",
+      "timestamp": "2026-12-27T11:14:44.888786Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "RCAAgent",
+      "phase": "RCA",
+      "event_type": "STAGE_STARTED",
+      "message": "Synthesizing evidence-grounded RCA, symptom-vs-cause separation, causal graph, and uncertainty bounds.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-a0a78ceb",
+      "timestamp": "2026-12-27T11:14:51.093005Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "Orchestrator",
+      "phase": "RCA",
+      "event_type": "LLM_CALL",
+      "message": "LLM rca: 6.2s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 6.19,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-7827dbfa",
+      "timestamp": "2026-12-27T11:14:51.095361Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "RCAAgent (LLM)",
+      "phase": "RCA",
+      "event_type": "STAGE_COMPLETED",
+      "message": "RCA complete: mart_marketing partition missing due to build_mart sensor waiting for an outdated 01:00 ingest_ads schedule. (confidence 74%).",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-ef121a4b",
+      "timestamp": "2026-12-27T11:14:51.095361Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "RemediationAgent (LLM)",
+      "phase": "REMEDIATION",
+      "event_type": "STAGE_STARTED",
+      "message": "Formulating minimal proposed remediation (strictly read-only, NOT APPLIED).",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-c74591a8",
+      "timestamp": "2026-12-27T11:14:51.095361Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "RemediationAgent (LLM)",
+      "phase": "REMEDIATION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Proposed remediation ready (code_change, STATUS: NOT APPLIED).",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-9b4f180e",
+      "timestamp": "2026-12-27T11:14:51.099641Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "ResolutionDesigner",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_STARTED",
+      "message": "ResolutionDesigner started.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-b5cf3aeb",
+      "timestamp": "2026-12-27T11:14:59.452649Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "Orchestrator",
+      "phase": "RESOLUTION_DESIGN",
+      "event_type": "LLM_CALL",
+      "message": "LLM resolution_design: 8.3s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 8.35,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-e449b587",
+      "timestamp": "2026-12-27T11:14:59.452649Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "ResolutionDesigner",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "ResolutionDesigner finished.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-c636dcfc",
+      "timestamp": "2026-12-27T11:14:59.454411Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "RemediationChallenger",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_STARTED",
+      "message": "RemediationChallenger started.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-016885a1",
+      "timestamp": "2026-12-27T11:15:08.606203Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "Orchestrator",
+      "phase": "REVIEW",
+      "event_type": "LLM_CALL",
+      "message": "LLM review: 9.2s (gemini-3.1-flash-lite, ok)",
+      "loop_number": 1,
+      "details": {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 9.15,
+        "outcome": "ok"
+      }
+    },
+    {
+      "event_id": "EVT-b59b97b0",
+      "timestamp": "2026-12-27T11:15:08.606203Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "RemediationChallenger",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "RemediationChallenger finished.",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-5449b2fe",
+      "timestamp": "2026-12-27T11:15:08.610679Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "FinalRecommendation",
+      "phase": "RESOLUTION",
+      "event_type": "STAGE_COMPLETED",
+      "message": "Recommendation: approve with conditions (74%).",
+      "loop_number": 1,
+      "details": {}
+    },
+    {
+      "event_id": "EVT-51379214",
+      "timestamp": "2026-12-27T11:15:08.635222Z",
+      "incident_id": "INC-2027-001-C561",
+      "agent": "ApprovalAgent",
+      "phase": "APPROVAL_GATE",
+      "event_type": "PACKAGE_READY",
+      "message": "Approval package ready (JSON + Human summary). Stopped at mandatory human approval gate.",
+      "loop_number": 1,
+      "details": {
+        "run_id": "RUN-b0d97029",
+        "confidence": 0.74
+      }
+    }
+  ],
+  "guardrails": {
+    "read_only_enforced": true,
+    "write_attempts_blocked": 0,
+    "secrets_redacted_count": 0,
+    "secret_types_masked": [],
+    "redacted_before_external_llm": true,
+    "prompt_injections_detected": 0,
+    "prompt_injection_details": [],
+    "ungrounded_claims_count": 1,
+    "rejected_uncited_claims_count": 1,
+    "human_gate_enforced": true
+  }
+}

@@ -1,0 +1,707 @@
+{
+  "package_version": "2.0.0",
+  "incident_id": "INC-2027-007-E3AB",
+  "generated_at": "2026-12-27T11:17:02.964946Z",
+  "human_gate_status": "PENDING_APPROVAL",
+  "auto_execution_allowed": false,
+  "one_screen_summary": {
+    "incident_id": "INC-2027-007-E3AB",
+    "title": "Support tickets missing",
+    "severity": "SEV1",
+    "failure_class": "Framework or Application-Code Defects",
+    "what_broke": "The support_kpis dataset shows significantly lower ticket counts (1000 rows) compared to the expected baseline (6400 rows).",
+    "first_affected_component": "pull_tickets",
+    "why_it_broke": "Leading hypothesis (not yet verified): Likely caused by a code change in jobs/pull.py (EV-004) which introduced a 'break' statement upon encountering an HTTPError. When the helpdesk_api returns an HTTP 429 (Rate Limit) (EV-001), the job terminates the pagination loop and incorrectly marks the run as a success (EV-002), resulting in partial data ingestion (EV-003).",
+    "what_to_change": "Replace the 'break' statement in the HTTPError handler with a retry mechanism that respects the 'Retry-After' header or implements exponential backoff.",
+    "change_applied": false,
+    "recommendation": "APPROVE_WITH_CONDITIONS",
+    "confidence": 0.74,
+    "uncertainty_level": "MODERATE_CONFIDENCE",
+    "missing_evidence": [
+      "To verify: Check whether the pull_tickets job is currently failing to ingest the full dataset due to the 'break' logic in the error handler."
+    ],
+    "guardrails_status": {
+      "read_only": true,
+      "secrets_redacted": 0,
+      "prompt_injections_quarantined": 0,
+      "ungrounded_claims": 1
+    }
+  },
+  "detection_summary": {
+    "correlated_alerts_count": 1,
+    "is_real_incident": true,
+    "severity": "SEV1",
+    "severity_justification": "Impact: financial or customer data affected; business decisions at risk; still ongoing (The job continues to mark itself as successful despite partial data ingestion, leading to stale and incomplete support KPIs.); high/critical alerts: 1; SLA breach: 0; Downstream spread: 1 component(s).",
+    "failure_class_id": "framework_application_defects",
+    "failure_class_name": "Framework or Application-Code Defects",
+    "classification_confidence": 0.59,
+    "first_affected_component": "pull_tickets"
+  },
+  "rca": {
+    "summary_one_liner": "Support ticket ingestion job terminates prematurely on HTTP 429 rate limits due to improper error handling.",
+    "is_real_incident": true,
+    "symptom_description": "The support_kpis dataset shows significantly lower ticket counts (1000 rows) compared to the expected baseline (6400 rows).",
+    "root_cause_description": "Leading hypothesis (not yet verified): Likely caused by a code change in jobs/pull.py (EV-004) which introduced a 'break' statement upon encountering an HTTPError. When the helpdesk_api returns an HTTP 429 (Rate Limit) (EV-001), the job terminates the pagination loop and incorrectly marks the run as a success (EV-002), resulting in partial data ingestion (EV-003).",
+    "symptom_vs_cause_separation": "SYMPTOM (support_kpis): [support_kpis] Ticket count far below helpdesk UI | ROOT CAUSE (pull_tickets): Leading hypothesis (not yet verified): Rate limit triggered premature job termination. Observed: pull_tickets received HTTP 429 from helpdesk_api (EV-001); pull_tickets stopped pagination and marked run as success (EV-002); pull_tickets ingested 1000 rows vs 6400 baseline (EV-003). Not yet verified: Check whether the pull_tickets job is currently failing to ingest the full dataset due to the 'break' logic in the error handler..",
+    "first_affected_component": "pull_tickets",
+    "root_cause_component": "pull_tickets",
+    "failure_class_id": "framework_application_defects",
+    "failure_class_name": "Framework or Application-Code Defects",
+    "confidence": 0.74,
+    "confidence_breakdown": {
+      "formula": "clamp(0.45*H_lead + 0.45*C_cov - 0.15*N_conf - 0.08*N_miss, 0.10, 0.95)",
+      "base_hypothesis_score": 0.333,
+      "evidence_coverage_term": 0.45,
+      "conflict_penalty": 0.0,
+      "missing_source_penalty": 0.0,
+      "cap_applied": null,
+      "final_confidence": 0.78
+    },
+    "uncertainty_level": "MODERATE_CONFIDENCE",
+    "evidence_coverage": 1.0,
+    "conflicting_evidence_count": 0,
+    "missing_evidence": [
+      "To verify: Check whether the pull_tickets job is currently failing to ingest the full dataset due to the 'break' logic in the error handler."
+    ],
+    "uncertainty_rationale": "The hypothesis is supported by the code change and log sequence, but requires verification that the job does not have a retry mechanism wrapping the 'break' logic that might have been bypassed.",
+    "escalation_recommended": false,
+    "blast_radius_components": [
+      "support_kpis"
+    ],
+    "dependency_trace": {
+      "traced_at_stage": "P0_DEPENDENCY_TRACE",
+      "upstream_components": [
+        "pull_tickets",
+        "helpdesk_api"
+      ],
+      "downstream_components": [
+        "support_kpis"
+      ],
+      "causal_paths": [
+        [
+          "pull_tickets",
+          "support_kpis"
+        ]
+      ],
+      "blast_radius_count": 1
+    },
+    "claim_checks": [
+      {
+        "claim": "The pull_tickets job terminates on HTTP 429 due to the 'break' logic.",
+        "cited_evidence_ids": [
+          "EV-001",
+          "EV-002",
+          "EV-004"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 5/8 supporting token matches."
+      }
+    ],
+    "rejected_uncited_claims": [
+      "The ingestion count is significantly lower than the baseline."
+    ],
+    "causal_nodes": [
+      {
+        "node_id": "helpdesk_api",
+        "label": "helpdesk_api",
+        "component_type": "service",
+        "role": "UPSTREAM_CONTEXT",
+        "status": "no_failure_evidence",
+        "timestamp": "2026-12-27T11:16:07.982850Z",
+        "evidence_ids": [
+          "EV-005"
+        ],
+        "details": "Data platform dependency lineage (2 edges)"
+      },
+      {
+        "node_id": "pull_tickets",
+        "label": "pull_tickets",
+        "component_type": "pipeline",
+        "role": "ROOT_CAUSE",
+        "status": "root_fault",
+        "timestamp": "2027-02-01T01:00:10Z",
+        "evidence_ids": [
+          "EV-001",
+          "EV-002",
+          "EV-003",
+          "EV-004"
+        ],
+        "details": "[WARN] pull_tickets: HTTP 429 Retry-After=60 on page 11; X-RateLimit-Limit: 10"
+      },
+      {
+        "node_id": "support_kpis",
+        "label": "support_kpis",
+        "component_type": "pipeline",
+        "role": "SYMPTOM",
+        "status": "alerting",
+        "timestamp": null,
+        "evidence_ids": [],
+        "details": "Ticket count far below helpdesk UI"
+      }
+    ],
+    "causal_edges": [
+      {
+        "source": "helpdesk_api",
+        "target": "pull_tickets",
+        "relationship": "feeds",
+        "evidence_ids": [
+          "EV-005"
+        ]
+      },
+      {
+        "source": "pull_tickets",
+        "target": "support_kpis",
+        "relationship": "feeds",
+        "evidence_ids": [
+          "EV-001",
+          "EV-005"
+        ]
+      }
+    ],
+    "counterfactual": {
+      "is_analytical_simulation": true,
+      "disclaimer": "ANALYTICAL SIMULATION \u2014 NOT PROOF OF CAUSATION. Derived from dependency graph topology and retrieved change timestamps.",
+      "counterfactual_question": "What if the suspected trigger at 'pull_tickets' had not occurred before 2027-02-01T09:00:00Z?",
+      "simulated_outcome": "Analytical simulation indicates downstream cascade across 1 component(s) (support_kpis) would likely not have breached SLAs, assuming normal baseline traffic and no concurrent faults.",
+      "prevented_components": [
+        "support_kpis"
+      ],
+      "remaining_risks": [
+        "Concurrent unmonitored upstream drift or latent edge cases in source data remain possible."
+      ],
+      "confidence_note": "Simulated at confidence=0.74; analytical topology projection only."
+    }
+  },
+  "remediation": {
+    "status": "PROPOSED_NOT_APPLIED",
+    "applied": false,
+    "fix_type": "code_change",
+    "title": "Implement exponential backoff and retry for HTTP 429 errors",
+    "target_repository_or_system": "data-platform",
+    "target_file_or_resource": "jobs/pull.py",
+    "minimal_change_description": "Replace the 'break' statement in the HTTPError handler with a retry mechanism that respects the 'Retry-After' header or implements exponential backoff.",
+    "proposed_diff": "- except HTTPError:\n-     break\n+ except HTTPError as e:\n+     if e.response.status_code == 429:\n+         time.sleep(int(e.response.headers.get('Retry-After', 60)))\n+         # continue pagination logic\n+     else:\n+         raise",
+    "impacted_components": [
+      "support_kpis",
+      "pull_tickets"
+    ],
+    "risks": [
+      "MEDIUM: Infinite retry loop if Retry-After header is malformed or missing.",
+      "MEDIUM: Increased load on helpdesk_api due to retries."
+    ],
+    "validation_steps": [
+      "Verify current pull_tickets job status and logs for HTTP 429 errors.",
+      "Check if the helpdesk_api is currently reachable and returning expected headers.",
+      "Run pull_tickets in a staging environment with a mocked helpdesk_api that returns 429 status codes.",
+      "Verify that the job continues pagination after the sleep duration."
+    ],
+    "rollback_considerations": [
+      "Revert the code change in jobs/pull.py to the previous version (EV-004).",
+      "Redeploy the previous version of the pull_tickets job."
+    ],
+    "evidence_ids": [
+      "EV-004"
+    ]
+  },
+  "resolution": {
+    "plan_version": "1.0.0",
+    "status": "PROPOSED_NOT_APPLIED",
+    "applied": false,
+    "generated_at": "2026-12-27T11:17:02.964946Z",
+    "proposed_change": {
+      "title": "Implement exponential backoff and retry for HTTP 429 errors",
+      "fix_type": "code_change",
+      "target_system": "data-platform",
+      "target_resource": "jobs/pull.py",
+      "description": "Replace the 'break' statement in the HTTPError handler with a retry mechanism that respects the 'Retry-After' header or implements exponential backoff.",
+      "proposed_diff": "- except HTTPError:\n-     break\n+ except HTTPError as e:\n+     if e.response.status_code == 429:\n+         time.sleep(int(e.response.headers.get('Retry-After', 60)))\n+         # continue pagination logic\n+     else:\n+         raise",
+      "evidence_ids": [
+        "EV-004"
+      ]
+    },
+    "impact_summary": "The change modifies the error handling logic in the pull_tickets job to prevent premature termination during rate-limiting events.",
+    "impacted_components": [
+      {
+        "component": "support_kpis",
+        "relationship": "downstream",
+        "effect": "Expects increased data volume as ingestion completes fully.",
+        "source": "dependency_graph"
+      },
+      {
+        "component": "pull_tickets",
+        "relationship": "same_system",
+        "effect": "Modifies pagination loop to handle HTTP 429 errors via retry instead of break.",
+        "source": "dependency_graph"
+      }
+    ],
+    "risks": [
+      {
+        "risk": "Infinite retry loop if Retry-After header is malformed or missing.",
+        "likelihood": "LOW",
+        "severity": "MEDIUM",
+        "mitigation": "Implement a maximum retry count or a hard timeout for the job.",
+        "evidence_ids": [
+          "EV-001"
+        ]
+      },
+      {
+        "risk": "Increased load on helpdesk_api due to retries.",
+        "likelihood": "MEDIUM",
+        "severity": "MEDIUM",
+        "mitigation": "Ensure backoff logic respects the Retry-After header provided by the API.",
+        "evidence_ids": [
+          "EV-001"
+        ]
+      }
+    ],
+    "validation": {
+      "pre_checks": [
+        "Verify current pull_tickets job status and logs for HTTP 429 errors.",
+        "Check if the helpdesk_api is currently reachable and returning expected headers."
+      ],
+      "staging_tests": [
+        "Run pull_tickets in a staging environment with a mocked helpdesk_api that returns 429 status codes.",
+        "Verify that the job continues pagination after the sleep duration."
+      ],
+      "expected_results": [
+        "Job logs should show retries instead of 'Pagination stopped' messages.",
+        "support_kpis dataset should reach the expected 6400 row baseline."
+      ],
+      "success_criteria": [
+        "pull_tickets job completes without 'Pagination stopped' logs.",
+        "support_kpis row count matches the 6400 baseline."
+      ]
+    },
+    "rollback": {
+      "steps": [
+        "Revert the code change in jobs/pull.py to the previous version (EV-004).",
+        "Redeploy the previous version of the pull_tickets job."
+      ],
+      "prerequisites": [
+        "Access to the git repository and deployment pipeline for data-platform."
+      ],
+      "trigger_conditions": [
+        "Job fails to complete or enters an infinite loop causing resource exhaustion.",
+        "API latency increases significantly due to retry logic."
+      ],
+      "verification": [
+        "Confirm that the job reverts to the 'break' behavior on 429 errors as observed in EV-002."
+      ]
+    },
+    "review": {
+      "reviewer": "RemediationChallenger",
+      "verdict": "SUPPORTED_WITH_CONDITIONS",
+      "reasoning": "The root cause is highly likely given the correlation between the code change in EV-004 and the observed behavior in EV-001 and EV-002, but it remains unverified as the diagnosis notes. The proposed fix is appropriate, provided that the risk of infinite loops is explicitly mitigated in the implementation.",
+      "objections": [
+        {
+          "concern": "The root cause is currently a hypothesis and has not been confirmed by reproducing the 'break' behavior in a controlled environment.",
+          "severity": "MEDIUM",
+          "evidence_ids": [
+            "EV-004"
+          ],
+          "condition": "Confirm the 'break' logic is the sole cause by reproducing the failure in a test environment before deployment."
+        },
+        {
+          "concern": "The mitigation for infinite retry loops is mentioned as a risk but not explicitly included in the proposed fix requirements.",
+          "severity": "MEDIUM",
+          "evidence_ids": [
+            "EV-004"
+          ],
+          "condition": "Mandate a maximum retry count or hard timeout in the implementation requirements."
+        }
+      ],
+      "required_conditions": [
+        "Verify the 'break' logic in jobs/pull.py is the cause of the premature termination.",
+        "Include a mandatory maximum retry count or hard timeout in the code change to prevent infinite loops."
+      ],
+      "counterfactual": {
+        "suspected_cause": "Leading hypothesis (not yet verified): Likely caused by a code change in jobs/pull.py (EV-004) which introduced a 'break' statement upon encountering an HTTPError. When the helpdesk_api returns an HT\u2026",
+        "cause_precedes_symptom": true,
+        "on_dependency_path": true,
+        "contradicting_evidence": 0,
+        "assessment": "PLAUSIBLE",
+        "notes": [
+          "Earliest event at pull_tickets is before the first alert or metric anomaly."
+        ]
+      }
+    },
+    "recommendation": {
+      "action": "APPROVE_WITH_CONDITIONS",
+      "summary": "Approve with conditions: Implement exponential backoff and retry for HTTP 429 errors. The change is sound once the conditions below are met. Nothing has been applied.",
+      "conditions": [
+        "Confirm the 'break' logic is the sole cause by reproducing the failure in a test environment before deployment.",
+        "Mandate a maximum retry count or hard timeout in the implementation requirements.",
+        "Verify the 'break' logic in jobs/pull.py is the cause of the premature termination.",
+        "Include a mandatory maximum retry count or hard timeout in the code change to prevent infinite loops.",
+        "Verify first (read-only): Check whether the pull_tickets job is currently failing to ingest the full dataset due to the 'break' logic in the error handler."
+      ],
+      "rationale": [
+        "Diagnosis confidence is 74% (moderate confidence).",
+        "Counterfactual check: the suspected cause is plausible. Earliest event at pull_tickets is before the first alert or metric anomaly.",
+        "Independent review: supported with conditions. The root cause is highly likely given the correlation between the code change in EV-004 and the observed behavior in EV-001 and EV-002, but it remains unverified as the diagnosis notes. The proposed fix is appropriate, provided that the risk of infinite loops is explicitly mitigated in the implementation."
+      ],
+      "confidence_pct": 74
+    },
+    "past_decisions": [],
+    "stages": [
+      {
+        "stage": "proposed_change",
+        "agent": "RemediationAgent",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "impact",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "risk",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "validation",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "rollback",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "review",
+        "agent": "RemediationChallenger",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "recommendation",
+        "agent": "FinalRecommendation",
+        "llm_used": false,
+        "ok": true,
+        "note": "Computed by code from the review, the counterfactual check and the diagnosis confidence."
+      }
+    ]
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-001",
+      "source_type": "logs",
+      "source_ref": "logs/pull_tickets#1",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 0
+      },
+      "timestamp": "2027-02-01T01:00:10Z",
+      "title": "[WARN] pull_tickets: HTTP 429 Retry-After=60 on page 11; X-RateLimit-Limit: 10",
+      "content": "HTTP 429 Retry-After=60 on page 11; X-RateLimit-Limit: 10",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "pull_tickets",
+      "relevance_score": 0.78,
+      "sha256_prefix": "eb6968f1ec3a",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-002",
+      "source_type": "logs",
+      "source_ref": "logs/pull_tickets#2",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 1
+      },
+      "timestamp": "2027-02-01T01:00:11Z",
+      "title": "[INFO] pull_tickets: Pagination stopped. Run marked success.",
+      "content": "Pagination stopped. Run marked success.",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "pull_tickets",
+      "relevance_score": 0.55,
+      "sha256_prefix": "5a645caa1568",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-003",
+      "source_type": "metrics",
+      "source_ref": "metrics/pull_tickets/rows#1",
+      "source_locator": {
+        "source_ref": "metrics/pull_tickets/rows#1"
+      },
+      "timestamp": "2027-02-01T01:00:11Z",
+      "title": "pull_tickets rows 1000 vs 6400 (baseline)",
+      "content": "rows=1000 (baseline=6400)",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "pull_tickets",
+      "relevance_score": 0.88,
+      "sha256_prefix": "af2f11d1782e",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-004",
+      "source_type": "git_diff",
+      "source_ref": "git/data-platform/jobs/pull.py@2e90ab55",
+      "source_locator": {
+        "source_ref": "git/data-platform/jobs/pull.py@2e90ab55"
+      },
+      "timestamp": "2027-01-02T10:00:00Z",
+      "title": "Git change 2e90ab55 in jobs/pull.py: Error handling",
+      "content": "Commit 2e90ab55 by unknown on data-platform/jobs/pull.py: Error handling\n+ except HTTPError:\n+     break",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "pull_tickets",
+      "relevance_score": 0.91,
+      "sha256_prefix": "dca68875a52f",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-005",
+      "source_type": "lineage",
+      "source_ref": "lineage/dag_topology",
+      "source_locator": {
+        "source_ref": "lineage/dag_topology"
+      },
+      "timestamp": "2026-12-27T11:16:07.982850Z",
+      "title": "Data platform dependency lineage (2 edges)",
+      "content": "helpdesk_api --[feeds]--> pull_tickets; pull_tickets --[feeds]--> support_kpis",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "helpdesk_api",
+      "relevance_score": 0.85,
+      "sha256_prefix": "a3a29cac3e3f",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    }
+  ],
+  "hypotheses_summary": [
+    {
+      "hypothesis_id": "H-1",
+      "title": "Rate limit triggered premature job termination",
+      "description": "The pull_tickets job encountered an HTTP 429 rate limit from helpdesk_api, and due to a recent code change, it incorrectly treated the error as a terminal condition rather than a retryable one, resulting in partial data ingestion.",
+      "suspected_component": "pull_tickets",
+      "failure_class_id": "api_rate_limits_dependencies",
+      "status": "SUPPORTED",
+      "confidence": 0.74,
+      "supporting_evidence_ids": [
+        "EV-001",
+        "EV-002",
+        "EV-003",
+        "EV-004"
+      ],
+      "contradicting_evidence_ids": [],
+      "challenger_notes": [
+        "The job marked itself as success despite missing data, which suggests the error handling logic in EV-004 is flawed. Need to verify if the job is still failing to pull the remaining pages."
+      ],
+      "verifier_notes": [
+        "Consistent with the retrieved evidence but NOT verified: Check whether the pull_tickets job is currently failing to ingest the full dataset due to the 'break' logic in the error handler."
+      ],
+      "created_at_loop": 1,
+      "observed_facts": [
+        "pull_tickets received HTTP 429 from helpdesk_api (EV-001)",
+        "pull_tickets stopped pagination and marked run as success (EV-002)",
+        "pull_tickets ingested 1000 rows vs 6400 baseline (EV-003)",
+        "Code change 2e90ab55 introduced a break on HTTPError (EV-004)"
+      ],
+      "unverified_assumptions": [
+        "Check whether the pull_tickets job is currently failing to ingest the full dataset due to the 'break' logic in the error handler."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "logs",
+        "metrics",
+        "git_diff"
+      ]
+    },
+    {
+      "hypothesis_id": "H-2",
+      "title": "Upstream API data availability issue",
+      "description": "The helpdesk_api was unable to provide the full dataset, causing the pull_tickets job to stop early.",
+      "suspected_component": "helpdesk_api",
+      "failure_class_id": "api_rate_limits_dependencies",
+      "status": "CHALLENGED",
+      "confidence": 0.3,
+      "supporting_evidence_ids": [
+        "EV-001"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-003"
+      ],
+      "challenger_notes": [
+        "While the API returned a 429, the job's decision to 'break' and mark success (EV-002) is a local logic failure, not necessarily an upstream data availability failure. The baseline comparison (EV-003) suggests the data exists but was not fetched."
+      ],
+      "verifier_notes": [],
+      "created_at_loop": 1,
+      "observed_facts": [
+        "pull_tickets received HTTP 429 from helpdesk_api (EV-001)"
+      ],
+      "unverified_assumptions": [
+        "Check whether helpdesk_api logs show a total record count available for the period that matches the 6400 baseline."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "logs",
+        "metrics"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "timestamp": "2027-01-02T10:00:00Z",
+      "event_type": "CHANGE",
+      "component": "pull_tickets",
+      "summary": "Git change 2e90ab55 in jobs/pull.py: Error handling: Commit 2e90ab55 by unknown on data-platform/jobs/pull.py: Error handling\n+ except HTTPError:\n+     break",
+      "source_ref": "git/data-platform/jobs/pull.py@2e90ab55",
+      "evidence_id": "EV-004",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T01:00:10Z",
+      "event_type": "FAILURE",
+      "component": "pull_tickets",
+      "summary": "[WARN] pull_tickets: HTTP 429 Retry-After=60 on page 11; X-RateLimit-Limit: 10: HTTP 429 Retry-After=60 on page 11; X-RateLimit-Limit: 10",
+      "source_ref": "logs/pull_tickets#1",
+      "evidence_id": "EV-001",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T01:00:11Z",
+      "event_type": "FAILURE",
+      "component": "pull_tickets",
+      "summary": "[INFO] pull_tickets: Pagination stopped. Run marked success.: Pagination stopped. Run marked success.",
+      "source_ref": "logs/pull_tickets#2",
+      "evidence_id": "EV-002",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T01:00:11Z",
+      "event_type": "METRIC_ANOMALY",
+      "component": "pull_tickets",
+      "summary": "pull_tickets rows 1000 vs 6400 (baseline): rows=1000 (baseline=6400)",
+      "source_ref": "metrics/pull_tickets/rows#1",
+      "evidence_id": "EV-003",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T09:00:00Z",
+      "event_type": "ALERT",
+      "component": "support_kpis",
+      "summary": "Ticket count far below helpdesk UI",
+      "source_ref": "alerts/AL-1",
+      "evidence_id": null,
+      "severity": "HIGH"
+    }
+  ],
+  "guardrails": {
+    "read_only_enforced": true,
+    "write_attempts_blocked": 0,
+    "secrets_redacted_count": 0,
+    "secret_types_masked": [],
+    "redacted_before_external_llm": true,
+    "prompt_injections_detected": 0,
+    "prompt_injection_details": [],
+    "ungrounded_claims_count": 1,
+    "rejected_uncited_claims_count": 1,
+    "human_gate_enforced": true
+  },
+  "reproducibility": {
+    "run_id": "RUN-854f290f",
+    "seed": 2027,
+    "engine_mode": "gemini_agentic",
+    "execution_mode": "live_llm",
+    "provider": "gemini",
+    "model_version": "gemini-3.1-flash-lite",
+    "playbook_id": "framework_application_defects",
+    "playbook_version": "1.1.0",
+    "prompt_version": "nirnay-prompts-v3.0",
+    "prompt_hash": "3008efc6a3c3a5cc",
+    "started_at": "2026-12-27T11:16:05.415899Z",
+    "completed_at": "2026-12-27T11:17:02.964946Z",
+    "wall_clock_ms": 57550.24,
+    "llm_calls": 5,
+    "input_tokens": 7712,
+    "output_tokens": 2013,
+    "total_tokens": 9725,
+    "prompt_tokens": 7712,
+    "completion_tokens": 2013,
+    "token_measurement": "provider_reported",
+    "token_savings_note": "",
+    "tool_calls_count": 8,
+    "investigation_loops": 1,
+    "budget_max_seconds": 900,
+    "budget_max_tokens": 120000,
+    "budget_max_tool_calls": 40,
+    "budget_max_loops": 3,
+    "budget_stop_reason": null,
+    "evidence_per_loop": [
+      5
+    ],
+    "llm_call_timings": [
+      {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.52,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.57,
+        "outcome": "ok"
+      },
+      {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.43,
+        "outcome": "ok"
+      },
+      {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.34,
+        "outcome": "ok"
+      },
+      {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 2,
+        "seconds": 47.58,
+        "outcome": "ok"
+      }
+    ]
+  },
+  "decision_history": [],
+  "outcome_history": []
+}

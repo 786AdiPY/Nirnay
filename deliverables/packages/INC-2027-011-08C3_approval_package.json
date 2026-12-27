@@ -1,0 +1,801 @@
+{
+  "package_version": "2.0.0",
+  "incident_id": "INC-2027-011-08C3",
+  "generated_at": "2026-12-27T11:18:10.674676Z",
+  "human_gate_status": "PENDING_APPROVAL",
+  "auto_execution_allowed": false,
+  "one_screen_summary": {
+    "incident_id": "INC-2027-011-08C3",
+    "title": "Daily sales totals about 20% low, all jobs green",
+    "severity": "SEV1",
+    "failure_class": "Schema or Data-Contract Changes",
+    "what_broke": "The sales_daily_report shows a 21% decrease in daily sales totals compared to the 7-day average, despite pipeline jobs reporting success.",
+    "first_affected_component": "sales_daily_report",
+    "why_it_broke": "Likely hypothesis, not yet verified: The change in EV-006 modified the event_ts serialization to local IST time without an offset. The downstream load_sales_daily job likely uses a time-based filter or partition logic that expects UTC-compliant ISO timestamps; records serialized in local IST format are being incorrectly filtered out or dropped, resulting in the observed 21% data loss.",
+    "what_to_change": "Revert the serialization logic in export/serialize.py to use UTC ISO format with offsets to ensure compatibility with downstream ingestion filters.",
+    "change_applied": false,
+    "recommendation": "APPROVE_WITH_CONDITIONS",
+    "confidence": 0.74,
+    "uncertainty_level": "MODERATE_CONFIDENCE",
+    "missing_evidence": [
+      "To verify: Check whether the load_sales_daily job uses a time-based filter that excludes records serialized in local IST format without offset.",
+      "To verify: Check whether the missing ~21k rows correspond to records that would have been processed if UTC offsets were preserved."
+    ],
+    "guardrails_status": {
+      "read_only": true,
+      "secrets_redacted": 0,
+      "prompt_injections_quarantined": 0,
+      "ungrounded_claims": 1
+    }
+  },
+  "detection_summary": {
+    "correlated_alerts_count": 1,
+    "is_real_incident": true,
+    "severity": "SEV1",
+    "severity_justification": "Impact: financial or customer data affected; business decisions at risk; still ongoing (Sales totals are missing approximately 21% of daily volume, directly impacting financial reporting and business decision-making.); high/critical alerts: 1; SLA breach: 0; Downstream spread: 2 component(s).",
+    "failure_class_id": "schema_contract_changes",
+    "failure_class_name": "Schema or Data-Contract Changes",
+    "classification_confidence": 0.85,
+    "first_affected_component": "sales_daily_report"
+  },
+  "rca": {
+    "summary_one_liner": "Daily sales report underreporting by 21% due to timezone-naive timestamp serialization in POS export.",
+    "is_real_incident": true,
+    "symptom_description": "The sales_daily_report shows a 21% decrease in daily sales totals compared to the 7-day average, despite pipeline jobs reporting success.",
+    "root_cause_description": "Likely hypothesis, not yet verified: The change in EV-006 modified the event_ts serialization to local IST time without an offset. The downstream load_sales_daily job likely uses a time-based filter or partition logic that expects UTC-compliant ISO timestamps; records serialized in local IST format are being incorrectly filtered out or dropped, resulting in the observed 21% data loss.",
+    "symptom_vs_cause_separation": "SYMPTOM (sales_daily_report): [sales_daily_report] sales_daily_report total is 21% below 7-day average. | ROOT CAUSE (pos_export): Leading hypothesis (not yet verified): Timezone conversion error causing data truncation. Observed: EV-001: load_sales_daily loaded 78940 rows vs 100000 baseline.; EV-002: Pipeline run r-55 reported SUCCESS with 78940 rows.; EV-006: Git change 7c1de90a modified event_ts serialization to local IST time.. Not yet verified: Check whether the load_sales_daily job uses a time-based filter that excludes records serialized in local IST format without offset..",
+    "first_affected_component": "sales_daily_report",
+    "root_cause_component": "pos_export",
+    "failure_class_id": "schema_contract_changes",
+    "failure_class_name": "Schema or Data-Contract Changes",
+    "confidence": 0.74,
+    "confidence_breakdown": {
+      "formula": "clamp(0.45*H_lead + 0.45*C_cov - 0.15*N_conf - 0.08*N_miss, 0.10, 0.95)",
+      "base_hypothesis_score": 0.333,
+      "evidence_coverage_term": 0.45,
+      "conflict_penalty": 0.0,
+      "missing_source_penalty": 0.0,
+      "cap_applied": null,
+      "final_confidence": 0.78
+    },
+    "uncertainty_level": "MODERATE_CONFIDENCE",
+    "evidence_coverage": 1.0,
+    "conflicting_evidence_count": 0,
+    "missing_evidence": [
+      "To verify: Check whether the load_sales_daily job uses a time-based filter that excludes records serialized in local IST format without offset.",
+      "To verify: Check whether the missing ~21k rows correspond to records that would have been processed if UTC offsets were preserved."
+    ],
+    "uncertainty_rationale": "The mechanism is a hypothesis. Verification requires: 1) Confirming the load_sales_daily job's filter logic explicitly rejects non-ISO or non-UTC timestamps. 2) Inspecting raw export files to confirm the missing ~21k rows are present but contain the IST-formatted timestamps. 3) Verifying if the load_sales_daily job's date-partitioning logic fails to parse the new IST format.",
+    "escalation_recommended": false,
+    "blast_radius_components": [
+      "load_sales_daily",
+      "sales_daily_report"
+    ],
+    "dependency_trace": {
+      "traced_at_stage": "P0_DEPENDENCY_TRACE",
+      "upstream_components": [
+        "load_sales_daily",
+        "pos_export"
+      ],
+      "downstream_components": [
+        "load_sales_daily",
+        "sales_daily_report"
+      ],
+      "causal_paths": [
+        [
+          "pos_export",
+          "load_sales_daily",
+          "sales_daily_report"
+        ]
+      ],
+      "blast_radius_count": 2
+    },
+    "claim_checks": [
+      {
+        "claim": "Git change 7c1de90a modified event_ts serialization to local IST time without offset.",
+        "cited_evidence_ids": [
+          "EV-006"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 6/10 supporting token matches."
+      },
+      {
+        "claim": "load_sales_daily loaded 78940 rows vs 100000 baseline.",
+        "cited_evidence_ids": [
+          "EV-001"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 5/6 supporting token matches."
+      },
+      {
+        "claim": "pos_export now writes event_ts as local time Asia/Kolkata without offset.",
+        "cited_evidence_ids": [
+          "EV-004"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 7/9 supporting token matches."
+      }
+    ],
+    "rejected_uncited_claims": [
+      "Symptom manifested on sales_daily_report: [sales_daily_report] sales_daily_report total is 21% below 7-day average."
+    ],
+    "causal_nodes": [
+      {
+        "node_id": "pos_export",
+        "label": "pos_export",
+        "component_type": "pipeline",
+        "role": "ROOT_CAUSE",
+        "status": "root_fault",
+        "timestamp": "2026-12-20T01:30:00Z",
+        "evidence_ids": [
+          "EV-004",
+          "EV-006",
+          "EV-005"
+        ],
+        "details": "[INFO] pos_export: Export complete. event_ts written as local time Asia/Kolkata without offset."
+      },
+      {
+        "node_id": "load_sales_daily",
+        "label": "load_sales_daily",
+        "component_type": "pipeline",
+        "role": "INTERMEDIATE",
+        "status": "degraded",
+        "timestamp": "2026-12-20T02:01:00Z",
+        "evidence_ids": [
+          "EV-001",
+          "EV-002",
+          "EV-003"
+        ],
+        "details": "load_sales_daily rows_loaded 78940 vs 100000 rows (baseline)"
+      },
+      {
+        "node_id": "sales_daily_report",
+        "label": "sales_daily_report",
+        "component_type": "pipeline",
+        "role": "SYMPTOM",
+        "status": "alerting",
+        "timestamp": null,
+        "evidence_ids": [],
+        "details": "sales_daily_report total is 21% below 7-day average."
+      }
+    ],
+    "causal_edges": [
+      {
+        "source": "pos_export",
+        "target": "load_sales_daily",
+        "relationship": "feeds",
+        "evidence_ids": [
+          "EV-004",
+          "EV-005"
+        ]
+      },
+      {
+        "source": "load_sales_daily",
+        "target": "sales_daily_report",
+        "relationship": "feeds",
+        "evidence_ids": [
+          "EV-001",
+          "EV-005"
+        ]
+      }
+    ],
+    "counterfactual": {
+      "is_analytical_simulation": true,
+      "disclaimer": "ANALYTICAL SIMULATION \u2014 NOT PROOF OF CAUSATION. Derived from dependency graph topology and retrieved change timestamps.",
+      "counterfactual_question": "What if the suspected trigger at 'pos_export' had not occurred before 2026-12-20T07:00:00Z?",
+      "simulated_outcome": "Analytical simulation indicates downstream cascade across 2 component(s) (load_sales_daily, sales_daily_report) would likely not have breached SLAs, assuming normal baseline traffic and no concurrent faults.",
+      "prevented_components": [
+        "load_sales_daily",
+        "sales_daily_report"
+      ],
+      "remaining_risks": [
+        "Concurrent unmonitored upstream drift or latent edge cases in source data remain possible."
+      ],
+      "confidence_note": "Simulated at confidence=0.74; analytical topology projection only."
+    }
+  },
+  "remediation": {
+    "status": "PROPOSED_NOT_APPLIED",
+    "applied": false,
+    "fix_type": "code_change",
+    "title": "Revert event_ts serialization to UTC ISO format",
+    "target_repository_or_system": "pos-exporter",
+    "target_file_or_resource": "export/serialize.py",
+    "minimal_change_description": "Revert the serialization logic in export/serialize.py to use UTC ISO format with offsets to ensure compatibility with downstream ingestion filters.",
+    "proposed_diff": "- ts = event.ts.astimezone(IST).strftime('%Y-%m-%d %H:%M:%S')\n+ ts = event.ts.astimezone(UTC).isoformat()",
+    "impacted_components": [
+      "load_sales_daily",
+      "sales_daily_report",
+      "pos_export"
+    ],
+    "risks": [
+      "HIGH: Reverting serialization may cause schema mismatch if downstream jobs have already adapted to IST format."
+    ],
+    "validation_steps": [
+      "Verify load_sales_daily job configuration for time-based filtering logic.",
+      "Check if downstream tables have schema constraints enforcing IST format.",
+      "Run pos_export in staging with the reverted code and validate output format against UTC ISO standards.",
+      "Execute load_sales_daily in staging to confirm row count matches expected input volume."
+    ],
+    "rollback_considerations": [
+      "Revert the code change in export/serialize.py to the IST serialization format.",
+      "Redeploy the pos_export component."
+    ],
+    "evidence_ids": [
+      "EV-006"
+    ]
+  },
+  "resolution": {
+    "plan_version": "1.0.0",
+    "status": "PROPOSED_NOT_APPLIED",
+    "applied": false,
+    "generated_at": "2026-12-27T11:18:10.674676Z",
+    "proposed_change": {
+      "title": "Revert event_ts serialization to UTC ISO format",
+      "fix_type": "code_change",
+      "target_system": "pos-exporter",
+      "target_resource": "export/serialize.py",
+      "description": "Revert the serialization logic in export/serialize.py to use UTC ISO format with offsets to ensure compatibility with downstream ingestion filters.",
+      "proposed_diff": "- ts = event.ts.astimezone(IST).strftime('%Y-%m-%d %H:%M:%S')\n+ ts = event.ts.astimezone(UTC).isoformat()",
+      "evidence_ids": [
+        "EV-006"
+      ]
+    },
+    "impact_summary": "Reverting the serialization format in pos_export will restore UTC ISO compliance for downstream ingestion jobs.",
+    "impacted_components": [
+      {
+        "component": "load_sales_daily",
+        "relationship": "downstream",
+        "effect": "Ensures time-based filters correctly process all incoming event records.",
+        "source": "dependency_graph"
+      },
+      {
+        "component": "sales_daily_report",
+        "relationship": "downstream",
+        "effect": "Corrects the 21% data deficit in daily sales reporting.",
+        "source": "dependency_graph"
+      },
+      {
+        "component": "pos_export",
+        "relationship": "same_system",
+        "effect": "Restores original UTC ISO timestamp serialization format.",
+        "source": "dependency_graph"
+      }
+    ],
+    "risks": [
+      {
+        "risk": "Reverting serialization may cause schema mismatch if downstream jobs have already adapted to IST format.",
+        "likelihood": "MEDIUM",
+        "severity": "HIGH",
+        "mitigation": "Verify load_sales_daily filter logic before deployment to ensure it expects UTC ISO format.",
+        "evidence_ids": [
+          "EV-006",
+          "EV-004"
+        ]
+      }
+    ],
+    "validation": {
+      "pre_checks": [
+        "Verify load_sales_daily job configuration for time-based filtering logic.",
+        "Check if downstream tables have schema constraints enforcing IST format."
+      ],
+      "staging_tests": [
+        "Run pos_export in staging with the reverted code and validate output format against UTC ISO standards.",
+        "Execute load_sales_daily in staging to confirm row count matches expected input volume."
+      ],
+      "expected_results": [
+        "Serialized timestamps contain UTC offsets.",
+        "load_sales_daily processes 100% of expected rows without filtering errors."
+      ],
+      "success_criteria": [
+        "load_sales_daily rows_loaded metric returns to baseline of 100,000 rows.",
+        "sales_daily_report reflects accurate daily sales totals."
+      ]
+    },
+    "rollback": {
+      "steps": [
+        "Revert the code change in export/serialize.py to the IST serialization format.",
+        "Redeploy the pos_export component."
+      ],
+      "prerequisites": [
+        "Access to the previous commit hash 7c1de90a."
+      ],
+      "trigger_conditions": [
+        "load_sales_daily job fails due to schema validation errors.",
+        "Data loss in sales_daily_report persists or worsens."
+      ],
+      "verification": [
+        "Confirm pos_export logs show IST serialization format.",
+        "Verify load_sales_daily job status returns to previous state."
+      ]
+    },
+    "review": {
+      "reviewer": "RemediationChallenger",
+      "verdict": "SUPPORTED_WITH_CONDITIONS",
+      "reasoning": "The root cause is highly likely given the correlation between the serialization change in EV-006 and the data drop in EV-001, but it remains unverified as the downstream filter logic has not been inspected.",
+      "objections": [
+        {
+          "concern": "The root cause is currently a hypothesis; the plan lacks a specific step to confirm the downstream filter logic before applying the fix.",
+          "severity": "MEDIUM",
+          "evidence_ids": [
+            "EV-006",
+            "EV-004"
+          ],
+          "condition": "Verify the specific filter criteria in load_sales_daily that causes the row drop."
+        },
+        {
+          "concern": "The rollback plan relies on a specific commit hash without verifying if intermediate changes exist that could cause dependency conflicts.",
+          "severity": "LOW",
+          "evidence_ids": [
+            "EV-006"
+          ],
+          "condition": "Confirm no other changes were merged into export/serialize.py since the target commit."
+        }
+      ],
+      "required_conditions": [
+        "Perform a dry-run or log analysis on load_sales_daily to confirm that records with IST timestamps are explicitly rejected by the current filter logic."
+      ],
+      "counterfactual": {
+        "suspected_cause": "Likely hypothesis, not yet verified: The change in EV-006 modified the event_ts serialization to local IST time without an offset. The downstream load_sales_daily job likely uses a time-based filter\u2026",
+        "cause_precedes_symptom": true,
+        "on_dependency_path": true,
+        "contradicting_evidence": 0,
+        "assessment": "PLAUSIBLE",
+        "notes": [
+          "Earliest event at pos_export is before the first alert or metric anomaly.",
+          "sales_daily_report is downstream of pos_export in the dependency graph."
+        ]
+      }
+    },
+    "recommendation": {
+      "action": "APPROVE_WITH_CONDITIONS",
+      "summary": "Approve with conditions: Revert event_ts serialization to UTC ISO format. The change is sound once the conditions below are met. Nothing has been applied.",
+      "conditions": [
+        "Verify the specific filter criteria in load_sales_daily that causes the row drop.",
+        "Confirm no other changes were merged into export/serialize.py since the target commit.",
+        "Perform a dry-run or log analysis on load_sales_daily to confirm that records with IST timestamps are explicitly rejected by the current filter logic.",
+        "Verify first (read-only): Check whether the load_sales_daily job uses a time-based filter that excludes records serialized in local IST format without offset.",
+        "Verify first (read-only): Check whether the missing ~21k rows correspond to records that would have been processed if UTC offsets were preserved."
+      ],
+      "rationale": [
+        "Diagnosis confidence is 74% (moderate confidence).",
+        "Counterfactual check: the suspected cause is plausible. Earliest event at pos_export is before the first alert or metric anomaly. sales_daily_report is downstream of pos_export in the dependency graph.",
+        "Independent review: supported with conditions. The root cause is highly likely given the correlation between the serialization change in EV-006 and the data drop in EV-001, but it remains unverified as the downstream filter logic has not been inspected."
+      ],
+      "confidence_pct": 74
+    },
+    "past_decisions": [],
+    "stages": [
+      {
+        "stage": "proposed_change",
+        "agent": "RemediationAgent",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "impact",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "risk",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "validation",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "rollback",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "review",
+        "agent": "RemediationChallenger",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "recommendation",
+        "agent": "FinalRecommendation",
+        "llm_used": false,
+        "ok": true,
+        "note": "Computed by code from the review, the counterfactual check and the diagnosis confidence."
+      }
+    ]
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-001",
+      "source_type": "metrics",
+      "source_ref": "metrics/load_sales_daily/rows_loaded#1",
+      "source_locator": {
+        "source_ref": "metrics/load_sales_daily/rows_loaded#1"
+      },
+      "timestamp": "2026-12-20T02:01:00Z",
+      "title": "load_sales_daily rows_loaded 78940 vs 100000 rows (baseline)",
+      "content": "rows_loaded=78940rows (baseline=100000rows)",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "load_sales_daily",
+      "relevance_score": 0.6,
+      "sha256_prefix": "6c1fe67b30d0",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-002",
+      "source_type": "metadata",
+      "source_ref": "execution_history/load_sales_daily/r-55",
+      "source_locator": {
+        "source_ref": "execution_history/load_sales_daily/r-55"
+      },
+      "timestamp": "2026-12-20T02:00:00Z",
+      "title": "Pipeline run load_sales_daily (SUCCESS)",
+      "content": "Run r-55 status=SUCCESS, duration=?s, rows_read=?, rows_written=78940.",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "load_sales_daily",
+      "relevance_score": 0.62,
+      "sha256_prefix": "2243313ebda8",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-003",
+      "source_type": "logs",
+      "source_ref": "logs/load_sales_daily#1",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 0
+      },
+      "timestamp": "2026-12-20T02:00:40Z",
+      "title": "[INFO] load_sales_daily: Loaded 78940 rows for ds=2026-12-19. Status success.",
+      "content": "Loaded 78940 rows for ds=2026-12-19. Status success.",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "load_sales_daily",
+      "relevance_score": 0.55,
+      "sha256_prefix": "7670e1787557",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-004",
+      "source_type": "logs",
+      "source_ref": "logs/pos_export#2",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 1
+      },
+      "timestamp": "2026-12-20T01:30:00Z",
+      "title": "[INFO] pos_export: Export complete. event_ts written as local time Asia/Kolkata without offset.",
+      "content": "Export complete. event_ts written as local time Asia/Kolkata without offset.",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "pos_export",
+      "relevance_score": 0.55,
+      "sha256_prefix": "2ce91213b69d",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-005",
+      "source_type": "lineage",
+      "source_ref": "lineage/dag_topology",
+      "source_locator": {
+        "source_ref": "lineage/dag_topology"
+      },
+      "timestamp": "2026-12-27T11:17:55.856063Z",
+      "title": "Data platform dependency lineage (2 edges)",
+      "content": "pos_export --[feeds]--> load_sales_daily; load_sales_daily --[feeds]--> sales_daily_report",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "pos_export",
+      "relevance_score": 0.85,
+      "sha256_prefix": "c36fa0a18af4",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-006",
+      "source_type": "git_diff",
+      "source_ref": "git/pos-exporter/export/serialize.py@7c1de90a",
+      "source_locator": {
+        "source_ref": "git/pos-exporter/export/serialize.py@7c1de90a"
+      },
+      "timestamp": "2026-12-18T16:00:00Z",
+      "title": "Git change 7c1de90a in export/serialize.py: Serialize event_ts as local time",
+      "content": "Commit 7c1de90a by unknown on pos-exporter/export/serialize.py: Serialize event_ts as local time\n- ts = event.ts.astimezone(UTC).isoformat()\n+ ts = event.ts.astimezone(IST).strftime('%Y-%m-%d %H:%M:%S')",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "pos_export",
+      "relevance_score": 0.91,
+      "sha256_prefix": "c2b3acc77d6f",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-007",
+      "source_type": "git_diff",
+      "source_ref": "git/bi-dashboards/theme.json@11aa22bb",
+      "source_locator": {
+        "source_ref": "git/bi-dashboards/theme.json@11aa22bb"
+      },
+      "timestamp": "2026-12-19T11:00:00Z",
+      "title": "Git change 11aa22bb in theme.json: Change chart colours",
+      "content": "Commit 11aa22bb by unknown on bi-dashboards/theme.json: Change chart colours\n- blue\n+ teal",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "sales_daily_report",
+      "relevance_score": 0.91,
+      "sha256_prefix": "d1698d9e4fb8",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    }
+  ],
+  "hypotheses_summary": [
+    {
+      "hypothesis_id": "H-1",
+      "title": "Timezone conversion error causing data truncation",
+      "description": "The change in EV-006 to serialize event_ts as local IST time without offset causes the downstream load_sales_daily process to filter out or misinterpret records that fall outside the expected window, leading to a lower row count.",
+      "suspected_component": "pos_export",
+      "failure_class_id": "data_quality_source_conditions",
+      "status": "SUPPORTED",
+      "confidence": 0.74,
+      "supporting_evidence_ids": [
+        "EV-001",
+        "EV-002",
+        "EV-003",
+        "EV-004",
+        "EV-006"
+      ],
+      "contradicting_evidence_ids": [],
+      "challenger_notes": [
+        "The pipeline reports SUCCESS (EV-002), suggesting the system does not treat the missing rows as an error, but rather as a successful ingestion of a smaller dataset."
+      ],
+      "verifier_notes": [
+        "Consistent with the retrieved evidence but NOT verified: Check whether the load_sales_daily job uses a time-based filter that excludes records serialized in local IST format without offset.; Check whether the missing ~21k rows correspond to records that would have been processed if UTC offsets were preserved."
+      ],
+      "created_at_loop": 2,
+      "observed_facts": [
+        "EV-001: load_sales_daily loaded 78940 rows vs 100000 baseline.",
+        "EV-002: Pipeline run r-55 reported SUCCESS with 78940 rows.",
+        "EV-006: Git change 7c1de90a modified event_ts serialization to local IST time."
+      ],
+      "unverified_assumptions": [
+        "Check whether the load_sales_daily job uses a time-based filter that excludes records serialized in local IST format without offset.",
+        "Check whether the missing ~21k rows correspond to records that would have been processed if UTC offsets were preserved."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "logs",
+        "source_data"
+      ]
+    },
+    {
+      "hypothesis_id": "H-2",
+      "title": "Upstream data volume reduction",
+      "description": "The reduction in rows is due to an actual decrease in sales activity at the POS level, unrelated to the serialization change.",
+      "suspected_component": "pos_export",
+      "failure_class_id": "data_quality_source_conditions",
+      "status": "CHALLENGED",
+      "confidence": 0.3,
+      "supporting_evidence_ids": [
+        "EV-001",
+        "EV-002"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-006"
+      ],
+      "challenger_notes": [
+        "While possible, the coincidence of the row count drop immediately following the serialization change in EV-006 makes this less likely than a technical issue."
+      ],
+      "verifier_notes": [],
+      "created_at_loop": 2,
+      "observed_facts": [
+        "EV-001: load_sales_daily loaded 78940 rows vs 100000 baseline."
+      ],
+      "unverified_assumptions": [
+        "Check whether the raw POS export files contain the expected 100,000 records regardless of the serialization format."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "source_data"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "timestamp": "2026-12-18T16:00:00Z",
+      "event_type": "CHANGE",
+      "component": "pos_export",
+      "summary": "Git change 7c1de90a in export/serialize.py: Serialize event_ts as local time: Commit 7c1de90a by unknown on pos-exporter/export/serialize.py: Serialize event_ts as local time\n- ts = event.ts.astimezone(UTC).isoformat()",
+      "source_ref": "git/pos-exporter/export/serialize.py@7c1de90a",
+      "evidence_id": "EV-006",
+      "severity": null
+    },
+    {
+      "timestamp": "2026-12-19T11:00:00Z",
+      "event_type": "CHANGE",
+      "component": "sales_daily_report",
+      "summary": "Git change 11aa22bb in theme.json: Change chart colours: Commit 11aa22bb by unknown on bi-dashboards/theme.json: Change chart colours\n- blue\n+ teal",
+      "source_ref": "git/bi-dashboards/theme.json@11aa22bb",
+      "evidence_id": "EV-007",
+      "severity": null
+    },
+    {
+      "timestamp": "2026-12-20T01:30:00Z",
+      "event_type": "FAILURE",
+      "component": "pos_export",
+      "summary": "[INFO] pos_export: Export complete. event_ts written as local time Asia/Kolkata without offset.: Export complete. event_ts written as local time Asia/Kolkata without offset.",
+      "source_ref": "logs/pos_export#2",
+      "evidence_id": "EV-004",
+      "severity": null
+    },
+    {
+      "timestamp": "2026-12-20T02:00:00Z",
+      "event_type": "EXECUTION",
+      "component": "load_sales_daily",
+      "summary": "Pipeline run load_sales_daily (SUCCESS): Run r-55 status=SUCCESS, duration=?s, rows_read=?, rows_written=78940.",
+      "source_ref": "execution_history/load_sales_daily/r-55",
+      "evidence_id": "EV-002",
+      "severity": null
+    },
+    {
+      "timestamp": "2026-12-20T02:00:40Z",
+      "event_type": "FAILURE",
+      "component": "load_sales_daily",
+      "summary": "[INFO] load_sales_daily: Loaded 78940 rows for ds=2026-12-19. Status success.: Loaded 78940 rows for ds=2026-12-19. Status success.",
+      "source_ref": "logs/load_sales_daily#1",
+      "evidence_id": "EV-003",
+      "severity": null
+    },
+    {
+      "timestamp": "2026-12-20T02:01:00Z",
+      "event_type": "METRIC_ANOMALY",
+      "component": "load_sales_daily",
+      "summary": "load_sales_daily rows_loaded 78940 vs 100000 rows (baseline): rows_loaded=78940rows (baseline=100000rows)",
+      "source_ref": "metrics/load_sales_daily/rows_loaded#1",
+      "evidence_id": "EV-001",
+      "severity": null
+    },
+    {
+      "timestamp": "2026-12-20T07:00:00Z",
+      "event_type": "ALERT",
+      "component": "sales_daily_report",
+      "summary": "sales_daily_report total is 21% below 7-day average.",
+      "source_ref": "alerts/A1",
+      "evidence_id": null,
+      "severity": "HIGH"
+    }
+  ],
+  "guardrails": {
+    "read_only_enforced": true,
+    "write_attempts_blocked": 0,
+    "secrets_redacted_count": 0,
+    "secret_types_masked": [],
+    "redacted_before_external_llm": true,
+    "prompt_injections_detected": 0,
+    "prompt_injection_details": [],
+    "ungrounded_claims_count": 1,
+    "rejected_uncited_claims_count": 1,
+    "human_gate_enforced": true
+  },
+  "reproducibility": {
+    "run_id": "RUN-58651301",
+    "seed": 2027,
+    "engine_mode": "gemini_agentic",
+    "execution_mode": "live_llm",
+    "provider": "gemini",
+    "model_version": "gemini-3.1-flash-lite",
+    "playbook_id": "schema_contract_changes",
+    "playbook_version": "1.1.0",
+    "prompt_version": "nirnay-prompts-v3.0",
+    "prompt_hash": "7e47a5cc647032d9",
+    "started_at": "2026-12-27T11:17:53.536047Z",
+    "completed_at": "2026-12-27T11:18:10.674676Z",
+    "wall_clock_ms": 17140.68,
+    "llm_calls": 6,
+    "input_tokens": 10393,
+    "output_tokens": 2642,
+    "total_tokens": 13035,
+    "prompt_tokens": 10393,
+    "completion_tokens": 2642,
+    "token_measurement": "provider_reported",
+    "token_savings_note": "",
+    "tool_calls_count": 13,
+    "investigation_loops": 2,
+    "budget_max_seconds": 900,
+    "budget_max_tokens": 120000,
+    "budget_max_tool_calls": 40,
+    "budget_max_loops": 3,
+    "budget_stop_reason": null,
+    "evidence_per_loop": [
+      5,
+      2
+    ],
+    "llm_call_timings": [
+      {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.29,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.91,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 3.46,
+        "outcome": "ok"
+      },
+      {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 3.47,
+        "outcome": "ok"
+      },
+      {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.76,
+        "outcome": "ok"
+      },
+      {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.14,
+        "outcome": "ok"
+      }
+    ]
+  },
+  "decision_history": [],
+  "outcome_history": []
+}

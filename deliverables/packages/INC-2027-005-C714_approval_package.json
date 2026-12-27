@@ -1,0 +1,676 @@
+{
+  "package_version": "2.0.0",
+  "incident_id": "INC-2027-005-C714",
+  "generated_at": "2026-12-27T11:15:55.300233Z",
+  "human_gate_status": "PENDING_APPROVAL",
+  "auto_execution_allowed": false,
+  "one_screen_summary": {
+    "incident_id": "INC-2027-005-C714",
+    "title": "CRM sync stopped",
+    "severity": "SEV1",
+    "failure_class": "Authentication, Permissions, Connectivity",
+    "what_broke": "The crm_sync job is failing to update crm_contacts, with logs indicating SSL handshake failures since midnight.",
+    "first_affected_component": "crm_sync",
+    "why_it_broke": "Likely hypothesis, not yet verified: The SSL certificate on the crm-db.internal:5432 endpoint has expired, causing the crm_sync client to reject the connection during the TLS handshake, preventing data synchronization.",
+    "what_to_change": "Renew the SSL certificate for the crm-db.internal database endpoint and restart the database service to apply the new certificate.",
+    "change_applied": false,
+    "recommendation": "APPROVE_WITH_CONDITIONS",
+    "confidence": 0.74,
+    "uncertainty_level": "MODERATE_CONFIDENCE",
+    "missing_evidence": [
+      "To verify: Check whether the crm-db.internal:5432 endpoint is currently presenting an expired certificate."
+    ],
+    "guardrails_status": {
+      "read_only": true,
+      "secrets_redacted": 3,
+      "prompt_injections_quarantined": 0,
+      "ungrounded_claims": 0
+    }
+  },
+  "detection_summary": {
+    "correlated_alerts_count": 1,
+    "is_real_incident": true,
+    "severity": "SEV1",
+    "severity_justification": "Impact: financial or customer data affected; business decisions at risk; still ongoing (CRM data synchronization is halted, preventing updates to customer records used for business operations.); high/critical alerts: 1; SLA breach: 0; Downstream spread: 2 component(s).",
+    "failure_class_id": "auth_permissions_connectivity",
+    "failure_class_name": "Authentication, Permissions, Connectivity",
+    "classification_confidence": 0.66,
+    "first_affected_component": "crm_sync"
+  },
+  "rca": {
+    "summary_one_liner": "CRM sync pipeline failing due to expired SSL certificate on crm-db.internal.",
+    "is_real_incident": true,
+    "symptom_description": "The crm_sync job is failing to update crm_contacts, with logs indicating SSL handshake failures since midnight.",
+    "root_cause_description": "Likely hypothesis, not yet verified: The SSL certificate on the crm-db.internal:5432 endpoint has expired, causing the crm_sync client to reject the connection during the TLS handshake, preventing data synchronization.",
+    "symptom_vs_cause_separation": "SYMPTOM (crm_contacts): [crm_contacts] No CRM updates since midnight | ROOT CAUSE (crm_db): Leading hypothesis (not yet verified): Expired SSL certificate on crm-db. Observed: crm_sync logs report SSL certificate expiration for crm-db.internal:5432 (EV-001); TCP connectivity to crm-db.internal:5432 is functional (EV-002). Not yet verified: Check whether the crm-db.internal:5432 endpoint is currently presenting an expired certificate..",
+    "first_affected_component": "crm_sync",
+    "root_cause_component": "crm_db",
+    "failure_class_id": "auth_permissions_connectivity",
+    "failure_class_name": "Authentication, Permissions, Connectivity",
+    "confidence": 0.74,
+    "confidence_breakdown": {
+      "formula": "clamp(0.45*H_lead + 0.45*C_cov - 0.15*N_conf - 0.08*N_miss, 0.10, 0.95)",
+      "base_hypothesis_score": 0.333,
+      "evidence_coverage_term": 0.45,
+      "conflict_penalty": 0.0,
+      "missing_source_penalty": 0.0,
+      "cap_applied": null,
+      "final_confidence": 0.78
+    },
+    "uncertainty_level": "MODERATE_CONFIDENCE",
+    "evidence_coverage": 1.0,
+    "conflicting_evidence_count": 0,
+    "missing_evidence": [
+      "To verify: Check whether the crm-db.internal:5432 endpoint is currently presenting an expired certificate."
+    ],
+    "uncertainty_rationale": "The root cause is based on log evidence (EV-001) but requires verification by inspecting the actual certificate expiration date on the crm-db.internal:5432 endpoint to confirm it is indeed expired and not a client-side trust store issue.",
+    "escalation_recommended": false,
+    "blast_radius_components": [
+      "crm_sync",
+      "crm_contacts"
+    ],
+    "dependency_trace": {
+      "traced_at_stage": "P0_DEPENDENCY_TRACE",
+      "upstream_components": [
+        "crm_sync",
+        "crm_db"
+      ],
+      "downstream_components": [
+        "crm_sync",
+        "crm_contacts"
+      ],
+      "causal_paths": [
+        [
+          "crm_db",
+          "crm_sync",
+          "crm_contacts"
+        ]
+      ],
+      "blast_radius_count": 2
+    },
+    "claim_checks": [
+      {
+        "claim": "crm_sync logs report SSL certificate expiration for crm-db.internal:5432",
+        "cited_evidence_ids": [
+          "EV-001"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 6/8 supporting token matches."
+      },
+      {
+        "claim": "TCP connectivity to crm-db.internal:5432 is functional",
+        "cited_evidence_ids": [
+          "EV-002"
+        ],
+        "grounded": true,
+        "verification_status": "VERIFIED",
+        "support_level": "SUPPORTED",
+        "locator_resolved": true,
+        "support_rationale": "Verified locator & 3/5 supporting token matches."
+      }
+    ],
+    "rejected_uncited_claims": [],
+    "causal_nodes": [
+      {
+        "node_id": "crm_db",
+        "label": "crm_db",
+        "component_type": "pipeline",
+        "role": "ROOT_CAUSE",
+        "status": "root_fault",
+        "timestamp": "2026-12-27T11:15:47.491329Z",
+        "evidence_ids": [
+          "EV-004"
+        ],
+        "details": "Data platform dependency lineage (2 edges)"
+      },
+      {
+        "node_id": "crm_sync",
+        "label": "crm_sync",
+        "component_type": "pipeline",
+        "role": "INTERMEDIATE",
+        "status": "degraded",
+        "timestamp": "2027-02-01T00:05:00Z",
+        "evidence_ids": [
+          "EV-001",
+          "EV-002"
+        ],
+        "details": "[ERROR] crm_sync: SSL: CERTIFICATE_VERIFY_FAILED: certificate has expired (crm-db.internal:5432)"
+      },
+      {
+        "node_id": "crm_contacts",
+        "label": "crm_contacts",
+        "component_type": "pipeline",
+        "role": "SYMPTOM",
+        "status": "alerting",
+        "timestamp": null,
+        "evidence_ids": [],
+        "details": "No CRM updates since midnight"
+      }
+    ],
+    "causal_edges": [
+      {
+        "source": "crm_db",
+        "target": "crm_sync",
+        "relationship": "feeds",
+        "evidence_ids": [
+          "EV-004"
+        ]
+      },
+      {
+        "source": "crm_sync",
+        "target": "crm_contacts",
+        "relationship": "feeds",
+        "evidence_ids": [
+          "EV-001",
+          "EV-004"
+        ]
+      }
+    ],
+    "counterfactual": {
+      "is_analytical_simulation": true,
+      "disclaimer": "ANALYTICAL SIMULATION \u2014 NOT PROOF OF CAUSATION. Derived from dependency graph topology and retrieved change timestamps.",
+      "counterfactual_question": "What if the suspected trigger at 'crm_db' had not occurred before 2027-02-01T09:00:00Z?",
+      "simulated_outcome": "Analytical simulation indicates downstream cascade across 2 component(s) (crm_sync, crm_contacts) would likely not have breached SLAs, assuming normal baseline traffic and no concurrent faults.",
+      "prevented_components": [
+        "crm_sync",
+        "crm_contacts"
+      ],
+      "remaining_risks": [
+        "Concurrent unmonitored upstream drift or latent edge cases in source data remain possible."
+      ],
+      "confidence_note": "Simulated at confidence=0.74; analytical topology projection only."
+    }
+  },
+  "remediation": {
+    "status": "PROPOSED_NOT_APPLIED",
+    "applied": false,
+    "fix_type": "infrastructure",
+    "title": "Renew SSL certificate on crm-db",
+    "target_repository_or_system": "crm_db",
+    "target_file_or_resource": "crm-db.internal:5432",
+    "minimal_change_description": "Renew the SSL certificate for the crm-db.internal database endpoint and restart the database service to apply the new certificate.",
+    "proposed_diff": "",
+    "impacted_components": [
+      "crm_sync",
+      "crm_contacts",
+      "crm_db"
+    ],
+    "risks": [
+      "HIGH: Database service downtime during restart.",
+      "MEDIUM: Certificate mismatch if client trust store is not updated."
+    ],
+    "validation_steps": [
+      "Verify current certificate expiration date using openssl s_client -connect crm-db.internal:5432 -showcerts",
+      "Attempt connection to crm-db from a test client using the new certificate"
+    ],
+    "rollback_considerations": [
+      "Revert to the previous certificate file if the new one is invalid",
+      "Restart crm-db service"
+    ],
+    "evidence_ids": [
+      "EV-001"
+    ]
+  },
+  "resolution": {
+    "plan_version": "1.0.0",
+    "status": "PROPOSED_NOT_APPLIED",
+    "applied": false,
+    "generated_at": "2026-12-27T11:15:55.298170Z",
+    "proposed_change": {
+      "title": "Renew SSL certificate on crm-db",
+      "fix_type": "infrastructure",
+      "target_system": "crm_db",
+      "target_resource": "crm-db.internal:5432",
+      "description": "Renew the SSL certificate for the crm-db.internal database endpoint and restart the database service to apply the new certificate.",
+      "proposed_diff": "",
+      "evidence_ids": [
+        "EV-001"
+      ]
+    },
+    "impact_summary": "Renewing the SSL certificate on crm-db will restore connectivity for the crm_sync job and downstream crm_contacts updates.",
+    "impacted_components": [
+      {
+        "component": "crm_sync",
+        "relationship": "downstream",
+        "effect": "Will resume successful TLS handshakes with crm-db.",
+        "source": "dependency_graph"
+      },
+      {
+        "component": "crm_contacts",
+        "relationship": "downstream",
+        "effect": "Data synchronization will resume.",
+        "source": "dependency_graph"
+      },
+      {
+        "component": "crm_db",
+        "relationship": "same_system",
+        "effect": "Restart required to apply new certificate.",
+        "source": "dependency_graph"
+      }
+    ],
+    "risks": [
+      {
+        "risk": "Database service downtime during restart.",
+        "likelihood": "MEDIUM",
+        "severity": "HIGH",
+        "mitigation": "Perform restart during low-traffic window or verify high-availability failover status.",
+        "evidence_ids": [
+          "EV-004"
+        ]
+      },
+      {
+        "risk": "Certificate mismatch if client trust store is not updated.",
+        "likelihood": "LOW",
+        "severity": "MEDIUM",
+        "mitigation": "Verify the new certificate chain is compatible with existing crm_sync trust store.",
+        "evidence_ids": [
+          "EV-001"
+        ]
+      }
+    ],
+    "validation": {
+      "pre_checks": [
+        "Verify current certificate expiration date using openssl s_client -connect crm-db.internal:5432 -showcerts"
+      ],
+      "staging_tests": [
+        "Attempt connection to crm-db from a test client using the new certificate"
+      ],
+      "expected_results": [
+        "SSL handshake succeeds without CERTIFICATE_VERIFY_FAILED errors"
+      ],
+      "success_criteria": [
+        "crm_sync job logs show successful connection and data sync completion"
+      ]
+    },
+    "rollback": {
+      "steps": [
+        "Revert to the previous certificate file if the new one is invalid",
+        "Restart crm-db service"
+      ],
+      "prerequisites": [
+        "Backup of the existing expired certificate and configuration"
+      ],
+      "trigger_conditions": [
+        "crm_sync continues to report SSL handshake failures after certificate renewal"
+      ],
+      "verification": [
+        "Confirm crm_sync logs no longer contain EV-001 errors"
+      ]
+    },
+    "review": {
+      "reviewer": "RemediationChallenger",
+      "verdict": "SUPPORTED_WITH_CONDITIONS",
+      "reasoning": "The root cause is strongly supported by EV-001, which explicitly identifies an expired certificate as the source of the SSL handshake failure. The plan is sound, but requires verification of the certificate status before proceeding to avoid unnecessary service restarts.",
+      "objections": [
+        {
+          "concern": "The plan assumes the certificate is the sole cause without confirming the current expiration date via the proposed pre-check.",
+          "severity": "MEDIUM",
+          "evidence_ids": [
+            "EV-001"
+          ],
+          "condition": "Confirm the certificate expiration date using the specified openssl command before applying the fix."
+        }
+      ],
+      "required_conditions": [
+        "Execute the pre-check command: openssl s_client -connect crm-db.internal:5432 -showcerts to confirm the expiration date matches the incident timeline."
+      ],
+      "counterfactual": {
+        "suspected_cause": "Likely hypothesis, not yet verified: The SSL certificate on the crm-db.internal:5432 endpoint has expired, causing the crm_sync client to reject the connection during the TLS handshake, preventing da\u2026",
+        "cause_precedes_symptom": null,
+        "on_dependency_path": true,
+        "contradicting_evidence": 0,
+        "assessment": "WEAK",
+        "notes": [
+          "No timestamped event at the suspected cause could be compared with the first symptom.",
+          "crm_sync is downstream of crm_db in the dependency graph."
+        ]
+      }
+    },
+    "recommendation": {
+      "action": "APPROVE_WITH_CONDITIONS",
+      "summary": "Approve with conditions: Renew SSL certificate on crm-db. The change is sound once the conditions below are met. Nothing has been applied.",
+      "conditions": [
+        "Confirm the certificate expiration date using the specified openssl command before applying the fix.",
+        "Execute the pre-check command: openssl s_client -connect crm-db.internal:5432 -showcerts to confirm the expiration date matches the incident timeline.",
+        "Verify first (read-only): Check whether the crm-db.internal:5432 endpoint is currently presenting an expired certificate."
+      ],
+      "rationale": [
+        "Diagnosis confidence is 74% (moderate confidence).",
+        "Counterfactual check: the suspected cause is weak. No timestamped event at the suspected cause could be compared with the first symptom. crm_sync is downstream of crm_db in the dependency graph.",
+        "Independent review: supported with conditions. The root cause is strongly supported by EV-001, which explicitly identifies an expired certificate as the source of the SSL handshake failure. The plan is sound, but requires verification of the certificate status before proceeding to avoid unnecessary service restarts."
+      ],
+      "confidence_pct": 69
+    },
+    "past_decisions": [],
+    "stages": [
+      {
+        "stage": "proposed_change",
+        "agent": "RemediationAgent",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "impact",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "risk",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "validation",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "rollback",
+        "agent": "ResolutionDesigner",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "review",
+        "agent": "RemediationChallenger",
+        "llm_used": true,
+        "ok": true,
+        "note": ""
+      },
+      {
+        "stage": "recommendation",
+        "agent": "FinalRecommendation",
+        "llm_used": false,
+        "ok": true,
+        "note": "Computed by code from the review, the counterfactual check and the diagnosis confidence."
+      }
+    ]
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-001",
+      "source_type": "logs",
+      "source_ref": "logs/crm_sync#1",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 0
+      },
+      "timestamp": "2027-02-01T00:05:00Z",
+      "title": "[ERROR] crm_sync: SSL: CERTIFICATE_VERIFY_FAILED: certificate has expired (crm-db.internal:5432)",
+      "content": "SSL: CERTIFICATE_VERIFY_FAILED: certificate has expired (crm-db.internal:5432)",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "crm_sync",
+      "relevance_score": 0.92,
+      "sha256_prefix": "6bd692fb72b6",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-002",
+      "source_type": "logs",
+      "source_ref": "logs/crm_sync#2",
+      "source_locator": {
+        "section": "logs",
+        "record_index": 1
+      },
+      "timestamp": "2027-02-01T00:05:30Z",
+      "title": "[INFO] crm_sync: TCP connect to crm-db.internal:5432 ok, password=[REDACTED:CREDENTIAL]",
+      "content": "TCP connect to crm-db.internal:5432 ok, password=[REDACTED:CREDENTIAL]",
+      "redacted_count": 2,
+      "redacted_types": [
+        "KEY_VALUE_SECRET"
+      ],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "crm_sync",
+      "relevance_score": 0.55,
+      "sha256_prefix": "09cfee877429",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-003",
+      "source_type": "git_diff",
+      "source_ref": "git/data-platform/requirements.txt@6fa3c2b9",
+      "source_locator": {
+        "source_ref": "git/data-platform/requirements.txt@6fa3c2b9"
+      },
+      "timestamp": "2027-01-31T14:00:00Z",
+      "title": "Git change 6fa3c2b9 in requirements.txt: Bump logging lib",
+      "content": "Commit 6fa3c2b9 by unknown on data-platform/requirements.txt: Bump logging lib\n- structlog==24.1\n+ structlog==24.2",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "crm_sync",
+      "relevance_score": 0.91,
+      "sha256_prefix": "94de15726e2c",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    },
+    {
+      "evidence_id": "EV-004",
+      "source_type": "lineage",
+      "source_ref": "lineage/dag_topology",
+      "source_locator": {
+        "source_ref": "lineage/dag_topology"
+      },
+      "timestamp": "2026-12-27T11:15:47.491329Z",
+      "title": "Data platform dependency lineage (2 edges)",
+      "content": "crm_db --[feeds]--> crm_sync; crm_sync --[feeds]--> crm_contacts",
+      "redacted_count": 0,
+      "redacted_types": [],
+      "prompt_injection_detected": false,
+      "injection_notes": [],
+      "component": "crm_db",
+      "relevance_score": 0.85,
+      "sha256_prefix": "c7b58c2ce6b9",
+      "trust_level": "untrusted_external_data",
+      "occurrence_count": 1
+    }
+  ],
+  "hypotheses_summary": [
+    {
+      "hypothesis_id": "H-1",
+      "title": "Expired SSL certificate on crm-db",
+      "description": "The crm_sync service is failing to establish a secure connection to crm_db due to an expired SSL certificate on the database server, preventing data synchronization.",
+      "suspected_component": "crm_db",
+      "failure_class_id": "auth_permissions_connectivity",
+      "status": "SUPPORTED",
+      "confidence": 0.74,
+      "supporting_evidence_ids": [
+        "EV-001"
+      ],
+      "contradicting_evidence_ids": [],
+      "challenger_notes": [
+        "The TCP connection success in EV-002 suggests the network path is open, but the SSL handshake failure in EV-001 is the specific blocker. Need to confirm if the certificate was indeed renewed or if the service is still presenting the expired one."
+      ],
+      "verifier_notes": [
+        "Rests on a single evidence item (EV-001).",
+        "Consistent with the retrieved evidence but NOT verified: Check whether the crm-db.internal:5432 endpoint is currently presenting an expired certificate."
+      ],
+      "created_at_loop": 1,
+      "observed_facts": [
+        "crm_sync logs report SSL certificate expiration for crm-db.internal:5432 (EV-001)",
+        "TCP connectivity to crm-db.internal:5432 is functional (EV-002)"
+      ],
+      "unverified_assumptions": [
+        "Check whether the crm-db.internal:5432 endpoint is currently presenting an expired certificate."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "logs",
+        "cloud_status"
+      ]
+    },
+    {
+      "hypothesis_id": "H-2",
+      "title": "Dependency regression from logging library update",
+      "description": "The update to structlog in requirements.txt introduced a breaking change in how SSL contexts are initialized or handled by the crm_sync service.",
+      "suspected_component": "crm_sync",
+      "failure_class_id": "auth_permissions_connectivity",
+      "status": "CHALLENGED",
+      "confidence": 0.4,
+      "supporting_evidence_ids": [
+        "EV-003"
+      ],
+      "contradicting_evidence_ids": [
+        "EV-001"
+      ],
+      "challenger_notes": [
+        "While the timing of the git change (EV-003) is close to the incident, EV-001 explicitly identifies an expired certificate, which is a server-side issue rather than a client-side library issue. This hypothesis is likely a red herring."
+      ],
+      "verifier_notes": [],
+      "created_at_loop": 1,
+      "observed_facts": [
+        "requirements.txt was updated on 2027-01-31 (EV-003)"
+      ],
+      "unverified_assumptions": [
+        "Check whether the current version of structlog in the production environment is causing SSL handshake failures."
+      ],
+      "requires_verification": true,
+      "evidence_kinds_expected": [
+        "git_diff",
+        "logs"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "timestamp": "2027-01-31T14:00:00Z",
+      "event_type": "CHANGE",
+      "component": "crm_sync",
+      "summary": "Git change 6fa3c2b9 in requirements.txt: Bump logging lib: Commit 6fa3c2b9 by unknown on data-platform/requirements.txt: Bump logging lib\n- structlog==24.1\n+ structlog==24.2",
+      "source_ref": "git/data-platform/requirements.txt@6fa3c2b9",
+      "evidence_id": "EV-003",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T00:05:00Z",
+      "event_type": "FAILURE",
+      "component": "crm_sync",
+      "summary": "[ERROR] crm_sync: SSL: CERTIFICATE_VERIFY_FAILED: certificate has expired (crm-db.internal:5432): SSL: CERTIFICATE_VERIFY_FAILED: certificate has expired (crm-db.internal:5432)",
+      "source_ref": "logs/crm_sync#1",
+      "evidence_id": "EV-001",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T00:05:30Z",
+      "event_type": "FAILURE",
+      "component": "crm_sync",
+      "summary": "[INFO] crm_sync: TCP connect to crm-db.internal:5432 ok, password=[REDACTED:CREDENTIAL]: TCP connect to crm-db.internal:5432 ok, password=[REDACTED:CREDENTIAL]",
+      "source_ref": "logs/crm_sync#2",
+      "evidence_id": "EV-002",
+      "severity": null
+    },
+    {
+      "timestamp": "2027-02-01T09:00:00Z",
+      "event_type": "ALERT",
+      "component": "crm_contacts",
+      "summary": "No CRM updates since midnight",
+      "source_ref": "alerts/AL-1",
+      "evidence_id": null,
+      "severity": "HIGH"
+    }
+  ],
+  "guardrails": {
+    "read_only_enforced": true,
+    "write_attempts_blocked": 0,
+    "secrets_redacted_count": 3,
+    "secret_types_masked": [
+      "KEY_VALUE_SECRET"
+    ],
+    "redacted_before_external_llm": true,
+    "prompt_injections_detected": 0,
+    "prompt_injection_details": [],
+    "ungrounded_claims_count": 0,
+    "rejected_uncited_claims_count": 0,
+    "human_gate_enforced": true
+  },
+  "reproducibility": {
+    "run_id": "RUN-96795d39",
+    "seed": 2027,
+    "engine_mode": "gemini_agentic",
+    "execution_mode": "live_llm",
+    "provider": "gemini",
+    "model_version": "gemini-3.1-flash-lite",
+    "playbook_id": "auth_permissions_connectivity",
+    "playbook_version": "1.1.0",
+    "prompt_version": "nirnay-prompts-v3.0",
+    "prompt_hash": "910f678d2178d75a",
+    "started_at": "2026-12-27T11:15:45.914780Z",
+    "completed_at": "2026-12-27T11:15:55.300233Z",
+    "wall_clock_ms": 9384.79,
+    "llm_calls": 5,
+    "input_tokens": 7161,
+    "output_tokens": 1648,
+    "total_tokens": 8809,
+    "prompt_tokens": 7161,
+    "completion_tokens": 1648,
+    "token_measurement": "provider_reported",
+    "token_savings_note": "",
+    "tool_calls_count": 8,
+    "investigation_loops": 1,
+    "budget_max_seconds": 900,
+    "budget_max_tokens": 120000,
+    "budget_max_tool_calls": 40,
+    "budget_max_loops": 3,
+    "budget_stop_reason": null,
+    "evidence_per_loop": [
+      4
+    ],
+    "llm_call_timings": [
+      {
+        "stage": "detection",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.55,
+        "outcome": "ok"
+      },
+      {
+        "stage": "hypotheses",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 2.85,
+        "outcome": "ok"
+      },
+      {
+        "stage": "rca",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.87,
+        "outcome": "ok"
+      },
+      {
+        "stage": "resolution_design",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.83,
+        "outcome": "ok"
+      },
+      {
+        "stage": "review",
+        "model": "gemini-3.1-flash-lite",
+        "attempts": 1,
+        "seconds": 1.22,
+        "outcome": "ok"
+      }
+    ]
+  },
+  "decision_history": [],
+  "outcome_history": []
+}
