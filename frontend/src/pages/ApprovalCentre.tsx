@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import {
   AlertTriangle,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Copy,
   Download,
   FileJson,
   FileText,
@@ -36,13 +34,11 @@ export function ApprovalCentre({
   onDecision: (id: string, decision: ApprovalDecisionType, reviewer: string, notes: string) => Promise<void>;
   onRecordOutcome: RecordOutcome;
 }) {
-  const [viewMode, setViewMode] = useState<"human" | "json">("human");
   const [expandEvidence, setExpandEvidence] = useState(false);
   const [reviewer, setReviewer] = useState("oncall-sre@nirnay.ops");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [copiedJson, setCopiedJson] = useState(false);
 
   const eligible = incidents.filter((i) => i.approval_package);
   const picker = <IncidentPicker incidents={eligible} value={incident?.incident_id ?? ""} onChange={onSelect} />;
@@ -82,16 +78,6 @@ export function ApprovalCentre({
       setFeedback(`Not recorded: ${e instanceof Error ? e.message : "the server did not accept the decision"}`);
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const copyJson = async () => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(pkg, null, 2));
-      setCopiedJson(true);
-      setTimeout(() => setCopiedJson(false), 1800);
-    } catch {
-      // ignore
     }
   };
 
@@ -167,159 +153,112 @@ export function ApprovalCentre({
         </div>
       </div>
 
-      {/* View Mode Switcher */}
-      <div className="inline-flex items-center gap-1 bg-surface p-1 rounded-xl border border-line">
-        <button
-          type="button"
-          onClick={() => setViewMode("human")}
-          className={`px-4 py-2 rounded-lg text-[13px] font-medium cursor-pointer transition-colors ${
-            viewMode === "human"
-              ? "bg-ink text-canvas"
-              : "text-mute-2 hover:text-ink"
-          }`}
-        >
-          Executive Summary
-        </button>
-        <button
-          type="button"
-          onClick={() => setViewMode("json")}
-          className={`px-4 py-2 rounded-lg text-[13px] font-medium cursor-pointer transition-colors ${
-            viewMode === "json"
-              ? "bg-ink text-canvas"
-              : "text-mute-2 hover:text-ink"
-          }`}
-        >
-          Raw JSON Package
-        </button>
-      </div>
+      <div className="p-6 rounded-xl panel-surface space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+          <h2 className="text-base font-bold text-ink">
+            One-Screen Pre-Flight Decision Summary
+          </h2>
+          <span className="font-mono text-xs font-semibold text-accent-soft">
+            Confidence: {Math.round(Number(s.confidence ?? 0) * 100)}% ({String(s.uncertainty_level)})
+          </span>
+        </div>
 
-      {viewMode === "human" ? (
-        <div className="p-6 rounded-xl panel-surface space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
-            <h2 className="text-base font-bold text-ink">
-              One-Screen Pre-Flight Decision Summary
-            </h2>
-            <span className="font-mono text-xs font-semibold text-accent-soft">
-              Confidence: {Math.round(Number(s.confidence ?? 0) * 100)}% ({String(s.uncertainty_level)})
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px]">
-            <div className="p-4 rounded-xl panel-inset space-y-2">
-              <div className="font-mono text-xs font-bold uppercase text-mute-2">What Broke (Symptom)</div>
-              <p className="text-ink leading-relaxed">{String(s.what_broke)}</p>
-              <div className="text-xs text-mute-2 font-mono pt-1">
-                First affected: {String(s.first_affected_component)}
-              </div>
-            </div>
-            <div className="p-4 rounded-xl bg-inset border border-line space-y-2">
-              <div className="font-mono text-xs font-bold uppercase text-mute">Why It Broke (Root Cause)</div>
-              <p className="text-ink leading-relaxed">{String(s.why_it_broke)}</p>
-            </div>
-            <div className="md:col-span-2 p-4 rounded-xl bg-inset border border-line space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold uppercase text-ink-2">
-                  Recommended Change (NOT APPLIED)
-                </span>
-                <span className="font-mono text-xs font-semibold text-mute">change_applied = false</span>
-              </div>
-              <p className="text-sm text-ink leading-relaxed font-semibold">{String(s.what_to_change)}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px]">
+          <div className="p-4 rounded-xl panel-inset space-y-2">
+            <div className="font-mono text-xs font-bold uppercase text-mute-2">What Broke (Symptom)</div>
+            <p className="text-ink leading-relaxed">{String(s.what_broke)}</p>
+            <div className="text-xs text-mute-2 font-mono pt-1">
+              First affected: {String(s.first_affected_component)}
             </div>
           </div>
+          <div className="p-4 rounded-xl bg-inset border border-line space-y-2">
+            <div className="font-mono text-xs font-bold uppercase text-mute">Why It Broke (Root Cause)</div>
+            <p className="text-ink leading-relaxed">{String(s.why_it_broke)}</p>
+          </div>
+          <div className="md:col-span-2 p-4 rounded-xl bg-inset border border-line space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs font-bold uppercase text-ink-2">
+                Recommended Change (NOT APPLIED)
+              </span>
+              <span className="font-mono text-xs font-semibold text-mute">change_applied = false</span>
+            </div>
+            <p className="text-sm text-ink leading-relaxed font-semibold">{String(s.what_to_change)}</p>
+          </div>
+        </div>
 
-          {rec && plan && (
-            <div className="p-4 rounded-xl bg-inset border border-line space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs font-bold uppercase text-ink-2">Agent recommendation</span>
-                <span className="font-mono text-xs font-bold text-ink">
-                  {ACTION_LABEL[rec.action]} · {rec.confidence_pct}% · independent review: {plan.review.verdict.replaceAll("_", " ").toLowerCase()}
-                </span>
-              </div>
-              <p className="text-[13px] text-ink-2 leading-relaxed">{rec.summary}</p>
-              {rec.conditions.length > 0 && (
-                <ul className="space-y-1 text-[13px] text-ink-2">
-                  {rec.conditions.map((c, i) => <li key={i}>{i + 1}. {c}</li>)}
-                </ul>
-              )}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-                <div className="p-3 rounded-xl panel-inset text-ink flex items-center justify-between"><span>Impacted</span><strong>{plan.impacted_components.length}</strong></div>
-                <div className="p-3 rounded-xl panel-inset text-ink flex items-center justify-between"><span>Risks</span><strong>{plan.risks.length}</strong></div>
-                <div className="p-3 rounded-xl panel-inset text-ink flex items-center justify-between"><span>Objections</span><strong>{plan.review.objections.length}</strong></div>
-                <div className="p-3 rounded-xl panel-inset text-ink flex items-center justify-between"><span>Rollback steps</span><strong>{plan.rollback.steps.length}</strong></div>
-              </div>
+        {rec && plan && (
+          <div className="p-4 rounded-xl bg-inset border border-line space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs font-bold uppercase text-ink-2">Agent recommendation</span>
+              <span className="font-mono text-xs font-bold text-ink">
+                {ACTION_LABEL[rec.action]} · {rec.confidence_pct}% · independent review: {plan.review.verdict.replaceAll("_", " ").toLowerCase()}
+              </span>
+            </div>
+            <p className="text-[13px] text-ink-2 leading-relaxed">{rec.summary}</p>
+            {rec.conditions.length > 0 && (
+              <ul className="space-y-1 text-[13px] text-ink-2">
+                {rec.conditions.map((c, i) => <li key={i}>{i + 1}. {c}</li>)}
+              </ul>
+            )}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+              <div className="p-3 rounded-xl panel-inset text-ink flex items-center justify-between"><span>Impacted</span><strong>{plan.impacted_components.length}</strong></div>
+              <div className="p-3 rounded-xl panel-inset text-ink flex items-center justify-between"><span>Risks</span><strong>{plan.risks.length}</strong></div>
+              <div className="p-3 rounded-xl panel-inset text-ink flex items-center justify-between"><span>Objections</span><strong>{plan.review.objections.length}</strong></div>
+              <div className="p-3 rounded-xl panel-inset text-ink flex items-center justify-between"><span>Rollback steps</span><strong>{plan.rollback.steps.length}</strong></div>
+            </div>
+          </div>
+        )}
+
+        {/* Pre-Flight Guardrail Checklist */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-xs font-mono">
+          <div className="p-3.5 rounded-xl bg-inset border border-line text-ink-2 flex items-center justify-between">
+            <span>Read-Only</span>
+            <strong>{pkg.guardrails.read_only_enforced ? "PASS" : "OFF"}</strong>
+          </div>
+          <div className="p-3.5 rounded-xl panel-inset text-ink flex items-center justify-between">
+            <span>Secrets Masked</span>
+            <strong className="text-mute">{pkg.guardrails.secrets_redacted_count}</strong>
+          </div>
+          <div className="p-3.5 rounded-xl panel-inset text-ink flex items-center justify-between">
+            <span>Injections Blocked</span>
+            <strong className="text-mute">{pkg.guardrails.prompt_injections_detected}</strong>
+          </div>
+          <div className="p-3.5 rounded-xl panel-inset text-ink flex items-center justify-between">
+            <span>Seed / Loops</span>
+            <strong className="text-accent-soft">
+              {pkg.reproducibility.seed} / L{pkg.reproducibility.investigation_loops}
+            </strong>
+          </div>
+        </div>
+
+        {/* Expandable Evidence Links */}
+        <div className="border-t border-line pt-4">
+          <button
+            type="button"
+            onClick={() => setExpandEvidence((v) => !v)}
+            className="flex items-center gap-2 text-[13px] font-semibold text-accent-soft hover:text-accent cursor-pointer"
+          >
+            {expandEvidence ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            {expandEvidence ? "Hide" : "Expand"} Cited Evidence Ledger ({pkg.evidence_citations.length} citations)
+          </button>
+          {expandEvidence && (
+            <div className="mt-3 space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              {pkg.evidence_citations.map((ev) => (
+                <div key={ev.evidence_id} className="p-3.5 rounded-xl panel-inset text-xs space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <EvidencePill evidenceId={ev.evidence_id} evidenceMap={evidenceMap} />
+                      <span className="font-semibold text-ink">{ev.title}</span>
+                    </div>
+                    <span className="font-mono text-mute-3">{ev.source_ref}</span>
+                  </div>
+                  <p className="font-mono text-ink-2 leading-relaxed">{ev.content}</p>
+                </div>
+              ))}
             </div>
           )}
-
-          {/* Pre-Flight Guardrail Checklist */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-xs font-mono">
-            <div className="p-3.5 rounded-xl bg-inset border border-line text-ink-2 flex items-center justify-between">
-              <span>Read-Only</span>
-              <strong>{pkg.guardrails.read_only_enforced ? "PASS" : "OFF"}</strong>
-            </div>
-            <div className="p-3.5 rounded-xl panel-inset text-ink flex items-center justify-between">
-              <span>Secrets Masked</span>
-              <strong className="text-mute">{pkg.guardrails.secrets_redacted_count}</strong>
-            </div>
-            <div className="p-3.5 rounded-xl panel-inset text-ink flex items-center justify-between">
-              <span>Injections Blocked</span>
-              <strong className="text-mute">{pkg.guardrails.prompt_injections_detected}</strong>
-            </div>
-            <div className="p-3.5 rounded-xl panel-inset text-ink flex items-center justify-between">
-              <span>Seed / Loops</span>
-              <strong className="text-accent-soft">
-                {pkg.reproducibility.seed} / L{pkg.reproducibility.investigation_loops}
-              </strong>
-            </div>
-          </div>
-
-          {/* Expandable Evidence Links */}
-          <div className="border-t border-line pt-4">
-            <button
-              type="button"
-              onClick={() => setExpandEvidence((v) => !v)}
-              className="flex items-center gap-2 text-[13px] font-semibold text-accent-soft hover:text-accent cursor-pointer"
-            >
-              {expandEvidence ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-              {expandEvidence ? "Hide" : "Expand"} Cited Evidence Ledger ({pkg.evidence_citations.length} citations)
-            </button>
-            {expandEvidence && (
-              <div className="mt-3 space-y-2.5 max-h-72 overflow-y-auto pr-1">
-                {pkg.evidence_citations.map((ev) => (
-                  <div key={ev.evidence_id} className="p-3.5 rounded-xl panel-inset text-xs space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <EvidencePill evidenceId={ev.evidence_id} evidenceMap={evidenceMap} />
-                        <span className="font-semibold text-ink">{ev.title}</span>
-                      </div>
-                      <span className="font-mono text-mute-3">{ev.source_ref}</span>
-                    </div>
-                    <p className="font-mono text-ink-2 leading-relaxed">{ev.content}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
-      ) : (
-        <div className="rounded-xl panel-surface overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-3 border-b border-line bg-surface-1">
-            <span className="font-mono text-xs font-semibold text-mute-2">
-              approval_package.json · v{pkg.package_version}
-            </span>
-            <button
-              type="button"
-              onClick={copyJson}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface hover:bg-canvas border border-line-strong text-xs font-mono text-ink cursor-pointer"
-            >
-              {copiedJson ? <Check className="w-3.5 h-3.5 text-mute" /> : <Copy className="w-3.5 h-3.5 text-accent" />}
-              {copiedJson ? "Copied JSON" : "Copy JSON"}
-            </button>
-          </div>
-          <pre className="p-5 text-xs font-mono text-ink overflow-x-auto max-h-[500px] overflow-y-auto leading-relaxed bg-surface-1">
-            {JSON.stringify(pkg, null, 2)}
-          </pre>
-        </div>
-      )}
+      </div>
 
       {/* Mandatory Human Decision Gate */}
       <div className="p-6 rounded-xl panel-surface border-accent/40 space-y-5">
