@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { api, apiUrl } from "./api";
+import { api, waitForBackend, apiUrl } from "./api";
 import type {
   ApprovalDecisionType,
   AuditEntry,
@@ -13,6 +13,7 @@ import type {
   SampleBundleItem,
   SubmissionPayload,
 } from "./types";
+import { BackendWaking } from "./components/BackendWaking";
 import { SidebarNav, TopHeader, type ExperienceMode, type OpsPageId } from "./components/SidebarNav";
 import { CommandPalette } from "./components/CommandPalette";
 import { OpsOverviewSkeleton, PageSkeleton, TopProgress } from "./components/Skeleton";
@@ -118,6 +119,9 @@ export function App() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [booting, setBooting] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  // When the current wait for the backend began; null once it has answered.
+  const [wakingSince, setWakingSince] = useState<number | null>(() => Date.now());
+  const [wakeAttempt, setWakeAttempt] = useState(0);
   const [inflight, setInflight] = useState(0);
   const [isNavPending, startNav] = useTransition();
   // The run shown live on the New Investigation page, and what the user submitted for it (for the JSON package).
@@ -151,7 +155,9 @@ export function App() {
     });
   }, []);
 
-  const refreshAll = useCallback(async () => {
+  const wakeBackend = useCallback(() => setWakeAttempt((n) => n + 1), []);
+
+  const refreshAll = useCallback(async (afterWake = false) => {
     setInflight((n) => n + 1);
     try {
       // Each resource lands as soon as it arrives, and one failing endpoint no
@@ -175,19 +181,35 @@ export function App() {
       void Promise.allSettled([summaryTask, incidentsTask]).then(() => setBooting(false));
       const results = await Promise.allSettled([summaryTask, incidentsTask, ...rest]);
       const failed = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
-      setLoadError(failed ? errorMessage(failed.reason) || "Request failed" : null);
+      // fetch() throws TypeError when the host is unreachable: it went back to sleep, so wake it
+      // instead of reporting an error. Not straight after a wake, or a real fault would loop.
+      if (failed?.reason instanceof TypeError && !afterWake) wakeBackend();
+      else setLoadError(failed ? errorMessage(failed.reason) || "Request failed" : null);
     } finally {
       setBooting(false);
       setInflight((n) => Math.max(0, n - 1));
     }
-  }, []);
+  }, [wakeBackend]);
 
+  // Runs on every entry page, landing included, so the backend is already starting while the visitor reads.
   useEffect(() => {
-    refreshAll().catch(console.error);
-    return () => {
-      if (sseRef.current) sseRef.current.close();
-    };
-  }, [refreshAll]);
+    const ctrl = new AbortController();
+    setWakingSince(Date.now());
+    setLoadError(null);
+    void waitForBackend(ctrl.signal).then((up) => {
+      if (ctrl.signal.aborted) return;
+      setWakingSince(null);
+      if (up) {
+        refreshAll(true).catch(console.error);
+      } else {
+        setBooting(false);
+        setLoadError("The backend did not start within 3 minutes.");
+      }
+    });
+    return () => ctrl.abort();
+  }, [refreshAll, wakeAttempt]);
+
+  useEffect(() => () => sseRef.current?.close(), []);
 
   // Reports page: pick up runs and decisions made outside this tab (e.g. the `nirnay` CLI) without a manual reload.
   useEffect(() => {
@@ -456,7 +478,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink flex flex-col">
-      <TopProgress active={booting || inflight > 0 || isStreaming || isNavPending} />
+      <TopProgress active={(booting && mode === "agent_ops") || inflight > 0 || isStreaming || isNavPending} />
       <TopHeader
         mode={mode}
         setMode={goMode}
@@ -466,7 +488,7 @@ export function App() {
         onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
       />
 
-      {loadError && (
+      {loadError && mode === "agent_ops" && (
         <div
           role="alert"
           className="page-enter mx-auto mt-4 w-full max-w-7xl px-5 sm:px-7 lg:px-9"
@@ -476,7 +498,7 @@ export function App() {
             <span className="min-w-0 truncate text-rose-300/80">{loadError}</span>
             <button
               type="button"
-              onClick={() => void refreshAll()}
+              onClick={wakeBackend}
               disabled={inflight > 0}
               className="ml-auto rounded-lg border border-rose-500/40 bg-surface px-3 py-1 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/15 disabled:cursor-wait disabled:opacity-60 cursor-pointer"
             >
@@ -518,6 +540,7 @@ export function App() {
           />
           <main ref={mainRef} className="dot-grid flex-1 min-w-0 p-5 sm:p-7 lg:p-9 overflow-y-auto">
             <div className="max-w-7xl mx-auto space-y-6">
+              {opsPage === "overview" && wakingSince !== null && <BackendWaking since={wakingSince} />}
               {/* Keyed so each page (and the skeleton → content swap) plays its own entrance. */}
               <div key={`${opsPage}:${booting ? "boot" : "ready"}`} className="page-enter">
                 <Suspense fallback={<PageSkeleton />}>

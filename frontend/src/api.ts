@@ -52,6 +52,32 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** One health probe. A sleeping host either holds the request or refuses it, so both count as "not up yet". */
+async function isBackendUp(signal: AbortSignal): Promise<boolean> {
+  const attempt = new AbortController();
+  const abort = () => attempt.abort();
+  signal.addEventListener("abort", abort);
+  const timer = window.setTimeout(abort, 20_000);
+  try {
+    return (await fetch(apiUrl("/api/health"), { cache: "no-store", signal: attempt.signal })).ok;
+  } catch {
+    return false;
+  } finally {
+    window.clearTimeout(timer);
+    signal.removeEventListener("abort", abort);
+  }
+}
+
+/** Wakes the backend and resolves true once it answers, or false after `limitMs`. */
+export async function waitForBackend(signal: AbortSignal, limitMs = 180_000): Promise<boolean> {
+  const deadline = Date.now() + limitMs;
+  while (!signal.aborted && Date.now() < deadline) {
+    if (await isBackendUp(signal)) return true;
+    await new Promise((resolve) => window.setTimeout(resolve, 2_000));
+  }
+  return false;
+}
+
 export const api = {
   getSummary: () => req<DashboardSummary>("/api/dashboard/summary"),
   listIncidents: () => req<IncidentRecord[]>("/api/incidents"),
