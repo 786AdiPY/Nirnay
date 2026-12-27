@@ -118,7 +118,7 @@ export function ApprovalCentre({
               AUTO-EXECUTION DISABLED
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ink text-canvas font-mono text-xs font-bold">
-              NOT APPLIED
+              {incident.outcomes?.length ? "NOT APPLIED BY NIRNAY" : "NOT APPLIED"}
             </span>
           </div>
           <h1 className="text-xl font-bold text-ink tracking-tight">Human Approval Centre</h1>

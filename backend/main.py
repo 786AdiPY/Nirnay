@@ -495,9 +495,7 @@ def export_approval_package(
         f"- Ungrounded Claims: `{pkg.guardrails.ungrounded_claims_count}`",
         "",
         "## Proposed Patch / Diff (NOT APPLIED)",
-        "```diff",
-        pkg.remediation.proposed_diff,
-        "```",
+        *(["```diff", pkg.remediation.proposed_diff, "```"] if pkg.remediation.proposed_diff.strip() else ["No concrete patch: the evidence does not contain the file to change."]),
         "",
     ]
     res = pkg.resolution

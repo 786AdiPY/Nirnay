@@ -131,8 +131,8 @@ export function Resolution({
             <Lock className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-sm font-bold text-ink-2">NOT APPLIED — advice only</div>
-            <div className="mt-0.5 text-[13px] text-ink-2">Nothing here has been changed in any system. The proposal waits at the human approval gate.</div>
+            <div className="text-sm font-bold text-ink-2">{incident.outcomes?.length ? "NOT APPLIED BY NIRNAY" : "NOT APPLIED"}: advice only</div>
+            <div className="mt-0.5 text-[13px] text-ink-2">{incident.outcomes?.length ? "Your team applied this fix and reported the result below. NIRNAY changed nothing." : "Nothing here has been changed in any system. A person decides at the approval gate."}</div>
           </div>
         </div>
         <span className="rounded-full border border-line bg-surface px-3.5 py-1.5 font-mono text-xs font-bold text-ink-2">applied = {String(plan.applied)}</span>
@@ -271,15 +271,10 @@ export function Resolution({
         {cf && cf.assessment !== "NOT_ASSESSED" && (
           <div className="space-y-2 rounded-xl border border-line bg-inset p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-semibold uppercase text-ink-2">Counterfactual check — did this cause the incident?</span>
+              <span className="font-mono text-xs font-semibold uppercase text-ink-2">Counterfactual check: could this have caused the incident?</span>
               <span className="font-mono text-xs font-bold text-ink">{COUNTERFACTUAL_LABEL[cf.assessment]}</span>
             </div>
             <p className="text-[13px] text-ink-2">{cf.suspected_cause}</p>
-            <ul className="space-y-1 text-[13px] text-ink-2">
-              <li>• Cause happened before the symptom: {cf.cause_precedes_symptom === null ? "unknown (no timestamps)" : cf.cause_precedes_symptom ? "yes" : "no"}</li>
-              <li>• On a dependency path to the symptom: {cf.on_dependency_path === null ? "unknown" : cf.on_dependency_path ? "yes" : "no"}</li>
-              <li>• Contradicting evidence items: {cf.contradicting_evidence}</li>
-            </ul>
             <List items={cf.notes} />
           </div>
         )}

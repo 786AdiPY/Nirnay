@@ -724,7 +724,7 @@ class AgentOrchestrator:
                 ),
                 playbook_id=playbook.class_id,
                 playbook_version=playbook.version,
-                prompt_version="nirnay-prompts-v2.0",
+                prompt_version="nirnay-prompts-v3.0",
                 prompt_hash=prompt_hash,
                 started_at=started_iso,
                 completed_at=utc_now_iso(),
@@ -1409,6 +1409,8 @@ class AgentOrchestrator:
             for lfld in ("risks", "validation_steps", "rollback_considerations"):
                 if isinstance(llm_rem_patch.get(lfld), list) and llm_rem_patch[lfld]:
                     setattr(remediation, lfld, [str(x) for x in llm_rem_patch[lfld][:5]])
+            if not str(llm_rem_patch.get("proposed_diff") or "").strip():
+                remediation.proposed_diff = ""  # the playbook's template patch does not belong to the change the model proposed
             citeable = {e.evidence_id for e in incident.evidence_ledger if e.source_type != "prior_incident" and not e.prompt_injection_detected}
             cited = [str(x) for x in (llm_rem_patch.get("evidence_ids") or []) if str(x) in citeable] if isinstance(llm_rem_patch.get("evidence_ids"), list) else []
             if cited:
@@ -1541,7 +1543,7 @@ class AgentOrchestrator:
             model_version=effective_model,
             playbook_id=playbook.class_id,
             playbook_version=playbook.version,
-            prompt_version="nirnay-prompts-v2.0",
+            prompt_version="nirnay-prompts-v3.0",
             prompt_hash=prompt_hash,
             started_at=started_iso,
             completed_at=utc_now_iso(),

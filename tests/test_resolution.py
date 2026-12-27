@@ -157,3 +157,21 @@ def test_a_cause_missing_from_the_graph_is_unknown_not_disproven() -> None:
     assert counterfactual_check(inc, inc.rca, deps).on_dependency_path is None
     inc.rca.root_cause_component, inc.rca.first_affected_component = "checkout_funnel_mart", "checkout_events_consumer"
     assert counterfactual_check(inc, inc.rca, deps).assessment == "UNSUPPORTED"  # in the graph, but on the wrong side
+
+
+def test_evidence_against_rival_causes_does_not_weaken_the_leading_one_and_conditions_are_not_repeated() -> None:
+    from backend.models import IncidentRecord, IndependentReview, ReviewObjection
+    from backend.orchestrator.resolution import _recommend, counterfactual_check
+
+    inc = IncidentRecord.model_validate(_run())
+    lead = max(inc.hypotheses, key=lambda h: h.confidence)
+    lead.contradicting_evidence_ids = []
+    inc.rca.conflicting_evidence_count = 3
+    cf = counterfactual_check(inc, inc.rca, BUNDLE["metadata"]["dependencies"])
+    assert cf.contradicting_evidence == 0
+    review = IndependentReview(verdict="SUPPORTED_WITH_CONDITIONS", counterfactual=cf,
+                               required_conditions=["Verify the current zone configuration of the Dataflow job template before applying changes."],
+                               objections=[ReviewObjection(concern="c", condition="Add a check of the zone configuration of the Dataflow job template."),
+                                           ReviewObjection(concern="d", condition="Back up the consumer offsets.")])
+    rec = _recommend(rca=inc.rca, change=IncidentRecord.model_validate(inc.model_dump()).resolution.proposed_change, review=review, lead_unverified=False, checks=[])
+    assert len(rec.conditions) == 2

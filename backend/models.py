@@ -366,7 +366,7 @@ class RunMetrics(BaseModel):
     model_version: str
     playbook_id: str
     playbook_version: str
-    prompt_version: str = "nirnay-prompts-v2.0"
+    prompt_version: str = "nirnay-prompts-v3.0"
     prompt_hash: str
     started_at: str
     completed_at: Optional[str] = None

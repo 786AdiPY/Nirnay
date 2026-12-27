@@ -10,6 +10,7 @@ draft and is marked in ``stages``.
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from typing import Any, Callable, Optional
 
@@ -148,7 +149,9 @@ def counterfactual_check(incident: IncidentRecord, rca: RootCauseAnalysis, deps:
         else:
             notes.append("No dependency graph was supplied, so the path from cause to symptom was not checked.")
 
-    contradicting = int(rca.conflicting_evidence_count or 0)
+    # rca.conflicting_evidence_count also counts evidence against the rival hypotheses, which supports this cause
+    lead = max(incident.hypotheses, key=lambda h: h.confidence, default=None)
+    contradicting = len(lead.contradicting_evidence_ids) if lead else 0
     if contradicting:
         notes.append(f"{contradicting} piece(s) of evidence conflict with the leading cause.")
 
@@ -294,7 +297,7 @@ def design_resolution(
         "You did NOT write this plan. Challenge it independently. Ask: is the root cause actually established or only likely? Could another cause explain "
         "the evidence? Could the change make things worse or miss part of the problem? Are the risks, validation and rollback adequate and specific? "
         "verdict: SUPPORTED (sound as is), SUPPORTED_WITH_CONDITIONS (sound once the listed conditions are met), or NOT_RECOMMENDED (unsafe or unsupported). "
-        "Every objection needs a severity; give a condition when the concern can be resolved before approval.",
+        "Every objection needs a severity; give a condition when the concern can be resolved before approval. required_conditions: only what no objection already covers.",
         '  "verdict": "SUPPORTED"|"SUPPORTED_WITH_CONDITIONS"|"NOT_RECOMMENDED", "reasoning": str,\n'
         '  "objections": [{"concern": str, "severity": "LOW"|"MEDIUM"|"HIGH", "evidence_ids": [str], "condition": str}], "required_conditions": [str]',
         {"diagnosis": diagnosis, "plan_under_review": plan_view, "evidence": _evidence_view(valid, key_ids, 12),
@@ -325,14 +328,21 @@ def design_resolution(
     return plan
 
 
+def _same(a: str, b: str) -> bool:
+    """Two conditions that ask for the same thing in slightly different words."""
+    wa, wb = (set(re.findall(r"[a-z0-9_-]{4,}", t.lower())) - {"before", "applying", "changes", "current", "verify", "confirm", "first", "read-only"} for t in (a, b))
+    return bool(wa and wb) and len(wa & wb) / min(len(wa), len(wb)) >= 0.7
+
+
 def _recommend(*, rca: RootCauseAnalysis, change: ProposedChange, review: IndependentReview, lead_unverified: bool, checks: list[str],
                past: Optional[list[PastDecision]] = None) -> FinalRecommendation:
     high_open = [o for o in review.objections if o.severity == "HIGH" and not o.condition]
     cf = review.counterfactual.assessment
-    conditions: list[str] = list(review.required_conditions)
-    conditions += [o.condition for o in review.objections if o.condition and o.condition not in conditions]
-    if lead_unverified:
-        conditions += [f"Verify first (read-only): {c}" for c in checks if f"Verify first (read-only): {c}" not in conditions]
+    conditions: list[str] = []
+    for c in [*[o.condition for o in review.objections if o.condition], *review.required_conditions,
+              *([f"Verify first (read-only): {x}" for x in checks] if lead_unverified else [])]:
+        if not any(_same(c, kept) for kept in conditions):
+            conditions.append(c)
     # A fix on this same component that did not hold is the strongest warning decision memory can give.
     failed = [p for p in past or [] if p.outcome in {"NOT_RESOLVED", "ROLLED_BACK"} and "component" in p.match]
     conditions = [f"The fix approved for {p.incident_id} on this component was reported as {p.outcome.replace('_', ' ').lower()}; confirm this change differs."
@@ -341,8 +351,8 @@ def _recommend(*, rca: RootCauseAnalysis, change: ProposedChange, review: Indepe
 
     rationale: list[str] = [f"Diagnosis confidence is {round(rca.confidence * 100)}% ({rca.uncertainty_level.replace('_', ' ').lower()})."]
     if cf != "NOT_ASSESSED":
-        rationale.append(f"Counterfactual check: the suspected cause is {cf.lower()} " + ("(" + "; ".join(review.counterfactual.notes[:2]) + ")" if review.counterfactual.notes else "") + ".")
-    rationale.append("Independent review: " + (review.verdict.replace("_", " ").lower() + ("; " + review.reasoning if review.reasoning else "")) + ".")
+        rationale.append(f"Counterfactual check: the suspected cause is {cf.lower()}. " + " ".join(review.counterfactual.notes[:2]))
+    rationale.append(f"Independent review: {review.verdict.replace('_', ' ').lower()}. {review.reasoning}".strip())
     if high_open:
         rationale.append(f"{len(high_open)} high-severity objection(s) have no condition that resolves them.")
 
