@@ -840,6 +840,31 @@ class AgentOrchestrator:
                 return f"Tool-call budget cap reached ({len(incident.tool_calls)} >= {config.max_tool_calls_per_incident})"
             return None
 
+        # A re-run a person asked for: their notes steer the search and the agents, but are never evidence.
+        toolkit.continue_numbering([e.evidence_id for e in incident.evidence_ledger], [t.call_id for t in incident.tool_calls])
+        earlier_ids = {e.evidence_id for e in incident.evidence_ledger}
+        reviewer_note = " ".join(redact_structure({"n": reviewer_guidance}, enabled=True)[0]["n"].split())[:500]
+        note_flagged = bool(reviewer_note and detect_prompt_injection(reviewer_note, enabled=True))
+        if note_flagged:
+            on_guardrail("INJECTION_FLAG", {"operation": "reviewer_guidance", "reason": "Reviewer notes looked like an instruction override and were not sent to the agents."})
+            reviewer_note = ""
+            if incident.decisions:
+                incident.decisions[-1].agent_response = "Your notes looked like an instruction override, so they were not sent to the agents. Reword them and ask again."
+        search_hits: list[str] = []
+
+        def ledger_for_llm() -> list[EvidenceItem]:
+            """The items a prompt has room for. On a re-run, what the reviewer asked about and what is new come first."""
+            if not additional_loop_request:
+                return incident.evidence_ledger[:20]
+            rank = {eid: i for i, eid in enumerate(search_hits)}
+            return sorted(
+                incident.evidence_ledger,
+                key=lambda e: rank.get(e.evidence_id, len(rank) + (e.evidence_id in earlier_ids)),
+            )[:20]
+
+        def reviewer_request() -> dict[str, Any]:
+            return {"reviewer_request": {"guidance": reviewer_note, "search_hits": list(search_hits)}} if reviewer_note else {}
+
         evidence_per_loop: list[int] = []
         while True:
             loop_new_evidence = 0
@@ -857,7 +882,7 @@ class AgentOrchestrator:
                 phase="INVESTIGATION",
                 event_type="STAGE_STARTED",
                 message=f"Loop {incident.current_loop}: Executing read-only investigation tools for {playbook.name}."
-                + (f" Focus: {reviewer_guidance}" if reviewer_guidance else ""),
+                + (f" Focus: {reviewer_note}" if reviewer_note else ""),
             )
 
             self.discovery.index_incident(incident.incident_id, incident.evidence_ledger, deps)
@@ -881,6 +906,7 @@ class AgentOrchestrator:
                 has_persistence=self.persistence is not None,
                 llm_suggested_tools=llm_planned_tools,
                 config=config,
+                reviewer_guidance=reviewer_note,
             )
             planned_tools = [a.tool_name for a in planned_actions if a.action in {"run_tool", "search_evidence"}]
             action_by_tool = {a.tool_name: a for a in planned_actions}
@@ -920,6 +946,8 @@ class AgentOrchestrator:
                 tc, found_items = toolkit.execute("InvestigationAgent", tool_name, tool_args)
                 incident.tool_calls.append(tc)
                 tools_already_run.add(tool_name)
+                if reviewer_note and tool_name == "search_evidence":
+                    search_hits = [i.evidence_id for i in found_items if not i.prompt_injection_detected and i.source_type != "prior_incident"][:5]
 
                 new_items = []
                 for item in found_items:
@@ -1003,7 +1031,7 @@ class AgentOrchestrator:
             if llm_stat["execution_mode"] in {"live_llm", "mock"} and llm_stat["key_configured"]:
                 clean_ev_payload = [
                     e.model_dump(include={"evidence_id", "source_type", "timestamp", "component", "title", "content", "relevance_score"})
-                    for e in incident.evidence_ledger[:20]
+                    for e in ledger_for_llm()
                     if not e.prompt_injection_detected
                 ]
                 llm_hc, pt_hc, ct_hc, meas_hc = llm_hypothesis_and_challenge_agent(
@@ -1015,6 +1043,7 @@ class AgentOrchestrator:
                         "dependencies": deps[:12],
                         "evidence_ledger": clean_ev_payload,
                         "loop": incident.current_loop,
+                        **reviewer_request(),
                     },
                 )
                 record_llm_timing("hypotheses")
@@ -1308,7 +1337,8 @@ class AgentOrchestrator:
                     ),
                     "hypotheses": [h.model_dump(include={"hypothesis_id", "title", "status", "confidence", "supporting_evidence_ids", "contradicting_evidence_ids", "observed_facts", "unverified_assumptions", "requires_verification"}) for h in incident.hypotheses],
                     "dependencies": deps[:12],
-                    "evidence_ledger": [e.model_dump(include={"evidence_id", "source_type", "timestamp", "component", "title", "content"}) for e in incident.evidence_ledger[:20] if not e.prompt_injection_detected],
+                    "evidence_ledger": [e.model_dump(include={"evidence_id", "source_type", "timestamp", "component", "title", "content"}) for e in ledger_for_llm() if not e.prompt_injection_detected],
+                    **reviewer_request(),
                 },
             )
             record_llm_timing("rca")
@@ -1318,6 +1348,12 @@ class AgentOrchestrator:
                 used_llm_rca = True
                 llm_calls_made += 1
                 add_llm_usage(pt_rr, ct_rr, meas_rr)
+                if reviewer_note and incident.decisions:
+                    reply = llm_rr.get("reviewer_response")
+                    reply = reply if isinstance(reply, dict) else {}
+                    citeable = {e.evidence_id for e in incident.evidence_ledger if not e.prompt_injection_detected and e.source_type != "prior_incident"}
+                    incident.decisions[-1].agent_response = str(reply.get("answer") or "")[:700]
+                    incident.decisions[-1].response_evidence_ids = [str(x) for x in (reply.get("evidence_ids") or []) if str(x) in citeable][:6]
                 if llm_rr.get("summary_one_liner"):
                     rca.summary_one_liner = str(llm_rr["summary_one_liner"])
                 if llm_rr.get("symptom_description"):

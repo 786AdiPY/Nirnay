@@ -344,6 +344,9 @@ export interface ApprovalDecisionRecord {
   timestamp: string;
   execution_performed: false;
   message: string;
+  /** For a request for further investigation: what the re-run found about the reviewer's notes. */
+  agent_response?: string;
+  response_evidence_ids?: string[];
 }
 
 export interface ApprovalPackage {

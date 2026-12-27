@@ -63,7 +63,7 @@ export function ApprovalCentre({
 
   const handleDecision = async (decision: ApprovalDecisionType) => {
     setSubmitting(true);
-    setFeedback(null);
+    setFeedback(decision === "REQUEST_MORE_INVESTIGATION" ? "Investigating again with your notes. This usually takes under a minute." : null);
     try {
       await onDecision(incident.incident_id, decision, reviewer, notes);
       setFeedback(
@@ -71,7 +71,7 @@ export function ApprovalCentre({
           ? "Approval recorded in audit log. No automated execution was performed (mandatory human gate enforced)."
           : decision === "REJECT"
           ? "Rejection recorded in audit log. Proposed fix was NOT applied."
-          : "Additional investigation loop triggered with your guidance."
+          : "The investigation was run again. Review the updated diagnosis above, then decide."
       );
       setNotes("");
     } catch (e) {
@@ -349,6 +349,14 @@ export function ApprovalCentre({
                   <span className="font-mono font-bold text-accent-soft mr-2">{d.decision}</span>
                   <span className="text-ink">by {d.reviewer}</span>
                   {d.notes && <span className="text-mute"> — "{d.notes}"</span>}
+                  {d.agent_response && (
+                    <p className="mt-2 text-ink-2 leading-relaxed">
+                      <strong className="text-ink">Re-run answer:</strong> {d.agent_response}{" "}
+                      {d.response_evidence_ids?.map((id) => (
+                        <EvidencePill key={id} evidenceId={id} evidenceMap={evidenceMap} />
+                      ))}
+                    </p>
+                  )}
                 </div>
                 <span className="font-mono text-xs text-mute flex items-center gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5 text-mute" />

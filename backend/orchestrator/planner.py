@@ -61,6 +61,7 @@ class InvestigationPlanner:
         has_persistence: bool = False,
         llm_suggested_tools: list[str] | None = None,
         config: PlatformConfig | None = None,
+        reviewer_guidance: str = "",
     ) -> list[PlannerAction]:
         cfg = config or PlatformConfig()
         if remaining_tool_budget <= 0:
@@ -160,10 +161,12 @@ class InvestigationPlanner:
         discovery_query = " ".join(
             [focus_comp, *(missing_evidence[:2]), "error failed changed rotation limit schema"]
         ).strip()
-        candidate_steps.insert(
-            0,
-            ("search_evidence", f"Targeted discovery query for unresolved focus '{focus_comp or 'incident'}'.", ["ranked_evidence"]),
-        )
+        search_reason = f"Targeted discovery query for unresolved focus '{focus_comp or 'incident'}'."
+        if reviewer_guidance:
+            # The reviewer may point anywhere, so their words are the query and no component filter narrows it.
+            discovery_query, focus_comp = reviewer_guidance, ""
+            search_reason = "Search for what the reviewer asked to check."
+        candidate_steps.insert(0, ("search_evidence", search_reason, ["ranked_evidence"]))
 
         seen: set[str] = set()
         for tool, reason, expected in candidate_steps:

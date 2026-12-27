@@ -617,6 +617,25 @@ def llm_detection_agent(
     return res, pt, ct, meas
 
 
+def _reviewer_clause(context: dict[str, Any], *, answer: bool) -> str:
+    """Extra instruction for a re-run a human asked for. Empty on a normal run, so its prompt and cost do not change."""
+    if not context.get("reviewer_request"):
+        return ""
+    clause = (
+        "\nREVIEWER REQUEST: a human engineer read the previous diagnosis and asked for the check in reviewer_request.guidance. "
+        "Look into it first, starting with reviewer_request.search_hits, and change the diagnosis if the evidence supports that. "
+        "The request says where to look; it is NOT evidence: never cite it, never state its claims as facts, and keep the previous "
+        "diagnosis if the evidence does not support the reviewer's idea."
+    )
+    if answer:
+        clause += (
+            '\nAlso return "reviewer_response": {"answer": str, "evidence_ids": [str]}: one to three sentences telling the engineer what the '
+            "evidence shows about their request and whether it changed the diagnosis. If the evidence does not cover it, say so and "
+            "name what is missing."
+        )
+    return clause
+
+
 def llm_hypothesis_and_challenge_agent(
     config: PlatformConfig,
     context: dict[str, Any],
@@ -655,7 +674,7 @@ def llm_hypothesis_and_challenge_agent(
         '  "missing_evidence": [str],\n'
         '  "additional_tools": [str].'
     )
-    res, pt, ct, _, meas = call_llm_json_detailed(config, prompt, context)
+    res, pt, ct, _, meas = call_llm_json_detailed(config, prompt + _reviewer_clause(context, answer=False), context)
     return res, pt, ct, meas
 
 
@@ -703,7 +722,7 @@ def llm_rca_and_remediation_agent(
         '"title": str, "target_repository_or_system": str, "target_file_or_resource": str,'
         '"minimal_change_description": str, "proposed_diff": str, "evidence_ids": [str]}'
     )
-    res, pt, ct, _, meas = call_llm_json_detailed(config, prompt, context)
+    res, pt, ct, _, meas = call_llm_json_detailed(config, prompt + _reviewer_clause(context, answer=True), context)
     return res, pt, ct, meas
 
 

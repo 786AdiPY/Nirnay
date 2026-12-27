@@ -496,9 +496,10 @@ class PlatformStore:
             execution_performed=False,
             message=msg_map[decision],
         )
+        before = inc.model_copy(deep=True)
         inc.decisions.append(rec)
         inc.updated_at = rec.timestamp
-        if getattr(self, "memory", None) is not None:
+        if getattr(self, "memory", None) is not None and decision != ApprovalDecisionType.REQUEST_MORE_INVESTIGATION:
             self.memory.save_approval_record(inc.incident_id, rec, agent="HumanGate")
 
         if decision == ApprovalDecisionType.APPROVE:
@@ -536,15 +537,35 @@ class PlatformStore:
                 inc.approval_package.decision_history = inc.decisions
             if bundle:
                 orch = self._make_orchestrator(on_event)
-                orch.run_incident(
-                    incident=inc,
-                    bundle=bundle,
-                    prior_incidents=self.prior_incidents,
-                    config=self.config,
-                    additional_loop_request=True,
-                    reviewer_guidance=notes or "Additional investigation requested by human reviewer.",
-                    step_delay_s=0.0,
-                )
+                try:
+                    orch.run_incident(
+                        incident=inc,
+                        bundle=bundle,
+                        prior_incidents=self.prior_incidents,
+                        config=self.config,
+                        additional_loop_request=True,
+                        reviewer_guidance=notes,
+                        step_delay_s=0.0,
+                    )
+                except Exception as exc:
+                    # Keep the finished diagnosis the reviewer was looking at instead of a half-done re-run.
+                    for name in type(inc).model_fields:
+                        setattr(inc, name, getattr(before, name))
+                    self._append_audit(
+                        AuditEntry(
+                            audit_id=f"AUD-{uuid.uuid4().hex[:8]}",
+                            timestamp=utc_now_iso(),
+                            incident_id=inc.incident_id,
+                            actor=reviewer or "oncall-engineer",
+                            category="APPROVAL_GATE",
+                            action=f"Further investigation did not finish ({type(exc).__name__}); previous diagnosis kept.",
+                            status=inc.status.value,
+                        )
+                    )
+                    self.persistence.save_incident_state(inc, bundle)
+                    raise
+            if getattr(self, "memory", None) is not None:
+                self.memory.save_approval_record(inc.incident_id, rec, agent="HumanGate")
 
         self._append_audit(
             AuditEntry(

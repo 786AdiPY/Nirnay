@@ -398,6 +398,9 @@ class ApprovalDecisionRecord(BaseModel):
     timestamp: str
     execution_performed: Literal[False] = False
     message: str
+    # For REQUEST_MORE_INVESTIGATION: what the re-run found about the reviewer's notes
+    agent_response: str = ""
+    response_evidence_ids: list[str] = Field(default_factory=list)
 
 
 OutcomeResult = Literal["RESOLVED", "PARTIALLY_RESOLVED", "NOT_RESOLVED", "ROLLED_BACK"]

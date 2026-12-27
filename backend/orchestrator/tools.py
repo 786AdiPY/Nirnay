@@ -116,6 +116,13 @@ class ReadOnlyToolkit:
         hay = f"{prior_title} {prior_text}".lower()
         return any(re.search(rf"(?<![a-z0-9_]){re.escape(c)}(?![a-z0-9_])", hay) for c in self._bundle_components())
 
+    def continue_numbering(self, evidence_ids: list[str], call_ids: list[str]) -> None:
+        """On a re-run, number new items after the ones already on the incident so no id ever means two things."""
+        ev = [int(i[3:]) for i in evidence_ids if re.fullmatch(r"EV-\d+", i)]
+        self._ev_counter = max([self._ev_counter, *(n for n in ev if n < 90)])
+        self._extra_ev_seq = max([self._extra_ev_seq, *ev])
+        self._call_counter = max([self._call_counter, *(int(i[3:]) for i in call_ids if re.fullmatch(r"TC-\d+", i))])
+
     def _next_ev_id(self) -> str:
         self._ev_counter += 1
         return f"EV-{self._ev_counter:03d}"

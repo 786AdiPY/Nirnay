@@ -32,6 +32,7 @@ from backend.security import (
     verify_webhook_signature,
 )
 from backend.report_format import build_incident_report
+from backend.orchestrator.llm_client import LLMUnavailableError
 from backend.store import PlatformStore
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -410,6 +411,10 @@ def decide_incident(incident_id: str, req: DecisionRequest) -> dict[str, Any]:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except LLMUnavailableError as exc:
+        from backend.errors import explain_failure
+
+        raise HTTPException(status_code=502, detail=f"The re-run did not finish: {explain_failure(exc)} The previous diagnosis was kept.") from exc
 
 
 @app.post("/api/incidents/{incident_id}/outcome", dependencies=[Depends(require_api_auth)])
