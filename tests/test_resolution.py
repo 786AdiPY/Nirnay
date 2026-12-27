@@ -175,3 +175,25 @@ def test_evidence_against_rival_causes_does_not_weaken_the_leading_one_and_condi
                                            ReviewObjection(concern="d", condition="Back up the consumer offsets.")])
     rec = _recommend(rca=inc.rca, change=IncidentRecord.model_validate(inc.model_dump()).resolution.proposed_change, review=review, lead_unverified=False, checks=[])
     assert len(rec.conditions) == 2
+
+
+def test_verifier_counts_only_conflicts_with_the_leading_cause() -> None:
+    from backend.main import store
+    from backend.models import Hypothesis, IncidentRecord, PlatformConfig
+
+    inc = IncidentRecord.model_validate(_run())
+    ev = inc.evidence_ledger
+    ids = [e.evidence_id for e in ev if e.source_type != "prior_incident"]
+
+    def verify(lead_against: list[str], needs_check: bool):
+        lead = Hypothesis(hypothesis_id="H-1", failure_class_id="generic_fallback", title="Expired certificate", description="d", suspected_component="db", confidence=0.74,
+                          supporting_evidence_ids=ids[:1], contradicting_evidence_ids=lead_against, requires_verification=needs_check, status="SUPPORTED",
+                          evidence_kinds_expected=["logs"])
+        rival = Hypothesis(hypothesis_id="H-2", failure_class_id="generic_fallback", title="Library update", description="d", suspected_component="db", confidence=0.3,
+                           supporting_evidence_ids=ids[1:2], contradicting_evidence_ids=ids[:1], status="CHALLENGED")
+        out = store._make_orchestrator()._verify_diagnosis([lead, rival], ev, store.registry.list_all()[0], PlatformConfig(), 3, set())
+        return lead.status, out[3]
+
+    assert verify([], True) == ("SUPPORTED", 0)
+    assert verify([ids[1]], True) == ("INCONCLUSIVE", 1)
+    assert verify([], False) == ("INCONCLUSIVE", 0)  # calling a cause verified still needs two citations

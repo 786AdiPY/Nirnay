@@ -2384,7 +2384,7 @@ class AgentOrchestrator:
             missing.append("Missing upstream/downstream dependency lineage metadata")
 
         lead = hypotheses[0] if hypotheses else None
-        conflicting_count = sum(len(h.contradicting_evidence_ids) for h in hypotheses if h.status != "REFUTED")
+        # Evidence against a rival cause supports the leading one, so only contradictions of the lead are conflicts.
         lead_conflicts = len(lead.contradicting_evidence_ids) if lead else 0
 
         conf, breakdown = compute_diagnosis_confidence(
@@ -2400,8 +2400,11 @@ class AgentOrchestrator:
         if lead:
             if lead.requires_verification:
                 conf = min(conf, 0.74)
-                if conf >= config.confidence_escalation_threshold and lead_conflicts == 0 and len(lead.supporting_evidence_ids) >= 2:
+                # One decisive line ("certificate has expired") can carry a cause that stays labelled as unverified; VERIFIED needs two.
+                if conf >= config.confidence_escalation_threshold and lead_conflicts == 0 and lead.supporting_evidence_ids:
                     lead.status = "SUPPORTED"
+                    if len(lead.supporting_evidence_ids) == 1:
+                        lead.verifier_notes.append(f"Rests on a single evidence item ({lead.supporting_evidence_ids[0]}).")
                     lead.verifier_notes.append(
                         "Consistent with the retrieved evidence but NOT verified: " + "; ".join(lead.unverified_assumptions[:2])
                     )
@@ -2428,7 +2431,7 @@ class AgentOrchestrator:
             or bool(lead and lead.status == "INCONCLUSIVE")
         )
         should_loop = needs_more and remaining_tools_exist and current_loop < config.max_investigation_loops
-        return conf, breakdown, coverage, conflicting_count, missing, should_loop
+        return conf, breakdown, coverage, lead_conflicts, missing, should_loop
 
     def _build_rca(
         self,
