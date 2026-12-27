@@ -144,3 +144,16 @@ def test_a_hung_request_is_abandoned_early_and_asked_again(monkeypatch) -> None:
     req = urllib.request.Request("https://x/models/m:generateContent")
     assert llm_client._post_json(req, llm_client._attempt_timeouts("gemini-3.1-flash-lite")) == {"ok": 1}
     assert seen == [12.0, 20.0, 35.0]
+
+
+def test_a_cause_missing_from_the_graph_is_unknown_not_disproven() -> None:
+    from backend.models import IncidentRecord
+    from backend.orchestrator.resolution import counterfactual_check
+
+    inc = IncidentRecord.model_validate(_run())
+    deps = BUNDLE["metadata"]["dependencies"]
+    inc.rca.first_affected_component = "checkout_funnel_mart"
+    inc.rca.root_cause_component = "secrets-bot"
+    assert counterfactual_check(inc, inc.rca, deps).on_dependency_path is None
+    inc.rca.root_cause_component, inc.rca.first_affected_component = "checkout_funnel_mart", "checkout_events_consumer"
+    assert counterfactual_check(inc, inc.rca, deps).assessment == "UNSUPPORTED"  # in the graph, but on the wrong side

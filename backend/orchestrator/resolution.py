@@ -140,6 +140,8 @@ def counterfactual_check(incident: IncidentRecord, rca: RootCauseAnalysis, deps:
     if root and surfaced:
         if root == surfaced:
             on_path = True
+        elif deps and not any(root in (d.get("upstream"), d.get("downstream")) for d in deps):
+            notes.append(f"{root} is not in the supplied dependency graph, so the path to {surfaced} could not be checked.")
         elif deps:
             on_path = surfaced in downstream_of(deps, root)
             notes.append(f"{surfaced} is {'downstream of' if on_path else 'NOT downstream of'} {root} in the dependency graph.")
