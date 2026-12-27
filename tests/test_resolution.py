@@ -123,3 +123,24 @@ def test_per_minute_rate_limit_is_retried_but_a_used_up_key_is_not(monkeypatch) 
     with pytest.raises(urllib.error.HTTPError):
         llm_client._post_json(req)
     assert state["n"] == 1
+
+
+def test_a_hung_request_is_abandoned_early_and_asked_again(monkeypatch) -> None:
+    import io
+    import urllib.request
+
+    from backend.orchestrator import llm_client
+
+    monkeypatch.delenv("NIRNAY_LLM_NO_RETRY", raising=False)
+    seen: list[float] = []
+
+    def fake(req, timeout=0):
+        seen.append(timeout)
+        if len(seen) < 3:
+            raise TimeoutError("timed out")
+        return io.BytesIO(b'{"ok": 1}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    req = urllib.request.Request("https://x/models/m:generateContent")
+    assert llm_client._post_json(req, llm_client._attempt_timeouts("gemini-3.1-flash-lite")) == {"ok": 1}
+    assert seen == [12.0, 20.0, 35.0]

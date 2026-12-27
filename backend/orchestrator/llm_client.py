@@ -363,13 +363,20 @@ def pop_llm_call_log() -> list[dict[str, Any]]:
     return out
 
 
-def _post_json(req: urllib.request.Request, timeout: float = 25.0) -> dict[str, Any]:
-    """POST with retries for short rate limits / transient 5xx; records a key-free failure reason and timing."""
+def _attempt_timeouts(model: str) -> list[float]:
+    """Fast models answer in 2-4 s, but a request sometimes hangs. Give up on a hung one early and ask again; allow longer each time."""
+    return [12.0, 20.0, 35.0] if "flash" in model or "mini" in model else [45.0, 60.0]
+
+
+def _post_json(req: urllib.request.Request, timeouts: Optional[list[float]] = None) -> dict[str, Any]:
+    """POST with retries for short rate limits / transient 5xx and hung requests; records a key-free failure reason and timing."""
     import time as _time
     import urllib.error as _ue
 
     _LAST_ERROR["message"] = ""
     delays = [] if os.getenv("NIRNAY_LLM_NO_RETRY") else [6.0, 14.0]
+    timeouts = timeouts or [25.0, 35.0]
+    timed_out = 0
     t0 = _time.perf_counter()
     m = re.search(r"/models/([^:/?]+)", req.full_url)
     entry: dict[str, Any] = {"model": m.group(1) if m else "", "attempts": 0, "seconds": 0.0, "outcome": "ok"}
@@ -377,7 +384,7 @@ def _post_json(req: urllib.request.Request, timeout: float = 25.0) -> dict[str, 
     for attempt in range(len(delays) + 1):
         entry["attempts"] = attempt + 1
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with urllib.request.urlopen(req, timeout=timeouts[min(timed_out, len(timeouts) - 1)]) as resp:
                 out = json.loads(resp.read().decode("utf-8"))
                 entry["seconds"] = round(_time.perf_counter() - t0, 2)
                 entry["outcome"] = "ok"
@@ -417,8 +424,9 @@ def _post_json(req: urllib.request.Request, timeout: float = 25.0) -> dict[str, 
             if isinstance(exc, TimeoutError) or isinstance(reason, TimeoutError) or "timed out" in str(exc).lower():
                 _LAST_ERROR["message"] = "The provider took too long to answer (timed out). It is probably busy; try again in a minute."
                 entry["outcome"] = "timeout"
-                if attempt == 0 and not os.getenv("NIRNAY_LLM_NO_RETRY"):
-                    continue  # slow responses are usually transient: retry once straight away
+                timed_out += 1
+                if timed_out < len(timeouts) and attempt < len(delays):
+                    continue  # a hung request is usually transient: ask again straight away
                 raise
             _LAST_ERROR["message"] = "Could not reach the provider (network error). Check your internet connection and try again."
             entry["outcome"] = "network error"
@@ -498,7 +506,7 @@ def _call_llm_json_once(
                     method="POST",
                 )
                 try:
-                    raw = _post_json(req, timeout=35)
+                    raw = _post_json(req, _attempt_timeouts(model))
                     break
                 except urllib.error.HTTPError as exc:
                     if exc.code == 404 and mi < len(candidates) - 1:
@@ -550,7 +558,7 @@ def _call_llm_json_once(
                 },
                 method="POST",
             )
-            raw = _post_json(req)
+            raw = _post_json(req, _attempt_timeouts(model_id))
             text = raw.get("choices", [{}])[0].get("message", {}).get("content", "")
             usage = raw.get("usage") or {}
             raw_pt = usage.get("prompt_tokens")

@@ -170,7 +170,7 @@ def test_timeout_is_reported_as_slow_provider_not_network(monkeypatch):
     monkeypatch.setattr(urllib.request, "urlopen", slow)
     req = urllib.request.Request("https://example.invalid/v1beta/models/m:generateContent", data=b"{}")
     try:
-        L._post_json(req, timeout=0.1)
+        L._post_json(req, [0.1])
     except Exception:
         pass
     assert "took too long" in L.last_llm_error()
