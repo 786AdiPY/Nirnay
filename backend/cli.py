@@ -694,6 +694,8 @@ SIGNAL_SECTIONS = ("alerts",)
 FLEX_INGEST_SUFFIXES = {".zip", ".yaml", ".yml", ".csv", ".log", ".txt", ".diff", ".patch", ".jsonl"}
 
 STAGE_LABELS = {
+    "RESOLUTION_DESIGN": "Resolution",
+    "REVIEW": "Resolution",
     "DETECTION": "Detection",
     "INVESTIGATION": "Investigation",
     "HYPOTHESIS_GENERATION": "Hypotheses",
