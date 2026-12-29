@@ -17,9 +17,10 @@
 ![Linux](https://img.shields.io/badge/Linux-supported-111111?style=flat-square&logo=linux&logoColor=white)
 
 [![Live demo](https://img.shields.io/badge/▶_Live_demo-open_NIRNAY-1f5fe0?style=for-the-badge&logo=vercel&logoColor=white)](https://frontend-sigma-eight-44.vercel.app/)
+[![Demo video](https://img.shields.io/badge/▶_Demo_video-YouTube-ff0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=D2JlBiaTTPU)
 [![Pitch deck](https://img.shields.io/badge/Pitch_deck-14_slides-0a0a0a?style=for-the-badge)](https://frontend-sigma-eight-44.vercel.app/pitch)
 
-**[Quickstart](#-quickstart)** · **[CLI](#-command-line)** · **[Architecture](#-architecture)** · **[Guardrails](#-guardrails)** · **[API](#-http-api)** · **[Limits](#-known-limits)** · **[Design doc](deliverables/NIRNAY_Level2_Design_Document.pdf)**
+**[Resolution](#-from-diagnosis-to-a-verified-fix)** · **[Quickstart](#-quickstart)** · **[CLI](#-command-line)** · **[Architecture](#-architecture)** · **[Guardrails](#-guardrails)** · **[API](#-http-api)** · **[Limits](#-known-limits)** · **[Design doc](deliverables/NIRNAY_Level2_Design_Document.pdf)**
 
 </div>
 
@@ -44,13 +45,17 @@ Evidence is numbered (`EV-001`…) and hashed. Structured claims that cite nothi
 <td width="33%" valign="top">
 
 ### ✋ Hand off
-Root cause, blast radius, proposed fix, risks and rollback. Confirmed incidents wait at a human gate. Export to Markdown, JSON or PDF.
+Root cause, blast radius and a reviewed resolution: ranked fixes with impact, risks, validation and rollback. A person approves one fix at the gate. Export to Markdown, JSON or PDF.
 
 </td>
 </tr>
 </table>
 
 ## 🎬 See it run
+
+<a href="https://www.youtube.com/watch?v=D2JlBiaTTPU"><img alt="Watch the NIRNAY demo video on YouTube" src="https://img.youtube.com/vi/D2JlBiaTTPU/maxresdefault.jpg" width="100%"></a>
+
+<sub>▶ <a href="https://www.youtube.com/watch?v=D2JlBiaTTPU"><b>Watch the full demo on YouTube</b></a>: an incident goes from alert to evidence, root cause, ranked fixes and a human decision.</sub>
 
 <img alt="Recorded nirnay session: investigate an incident, approve it, list history" src="docs/readme/cli-mac.svg" width="100%">
 
@@ -61,6 +66,22 @@ Root cause, blast radius, proposed fix, risks and rollback. Confirmed incidents 
 </details>
 
 <sub>A recording of the real CLI: start `nirnay`, investigate the bundled "stale revenue dashboard" incident, approve, list history. Captured on macOS in the offline evaluation mode; paced for reading, with the no-API-key notice and local paths removed.</sub>
+
+## 🛠 From diagnosis to a verified fix
+
+After the root cause, NIRNAY designs the fix, a person picks one, and NIRNAY checks whether it worked. It still changes nothing itself.
+
+| Step | What happens |
+|---|---|
+| **Resolution design** | Agents write the proposed change, its impact on upstream and downstream components, risks (likelihood, severity, mitigation), validation checks before and after, and a rollback plan. An independent reviewer agent challenges the plan; the final recommendation is computed in code. |
+| **Ranked alternative fixes** | When more than one fix makes sense, they are ranked best first. The reviewer approves the one to use. |
+| **Decision memory** | Past decisions and fix outcomes on similar incidents are shown next to the plan and inform the recommendation. |
+| **Human approval gate** | The last, highlighted step: **approve** a fix, **reject** it with a reason, or ask for **more**. A note with "more" steers the re-run and gets an answer; a failed re-run keeps the previous diagnosis. |
+| **Fix prompt for your IDE** | After approval, copy a short prompt for your own coding agent, built from the approved fix. |
+| **Fix commits linked** | NIRNAY watches your pipeline repo (read-only). A commit whose message names the incident ID is linked to it. |
+| **Re-check after CI** | Once CI finishes and a settle time passes, NIRNAY checks three things: the commit's CI result, whether the same alert fires again, and whether the diff removes the diagnosed cause. The verdict (resolved, partly, not resolved, needs review) is computed in code and recorded on the incident. |
+
+Also new: storage in **Postgres / Supabase** when `DATABASE_URL` is set (SQLite stays the default), and inputs that do not describe a system incident are refused before any model call, with the reason in plain language.
 
 ## ⚡ Quickstart
 
@@ -161,9 +182,13 @@ flowchart LR
     E <-->|read only| T[(14 allowlisted tools)]
     E <-->|redacted context| L{{Gemini / OpenAI}}
     E --> M[(SQLite / Postgres)]
-    E --> P[Approval package]
+    E --> S[Resolution design and review]
+    S --> P[Approval package with ranked fixes]
     P --> H{Human}
-    H -->|approve / reject / more| M
+    H -->|approve a fix / reject / more| M
+    H -.->|engineer commits the fix| G[(Pipeline repo)]
+    G -.->|read only: CI, repeat alerts, diff| K[Re-check verdict]
+    K --> M
 ```
 
 ### Confidence is a formula
@@ -203,9 +228,14 @@ $$\text{confidence}=0.45\,H+0.45\,C-0.15\,N_{conflicts}-0.08\,N_{missing}$$
 | `POST` | `/api/incidents/ingest-flexible` | Investigate loose files or text |
 | `GET` | `/api/incidents/{id}` | Full incident record |
 | `GET` | `/api/incidents/{id}/stream` | Live progress (SSE) |
-| `POST` | `/api/incidents/{id}/decision` | Approve, reject or request more |
+| `POST` | `/api/incidents/{id}/decision` | Approve a fix (`fix_id`), reject, or request more |
+| `GET` | `/api/incidents/{id}/fix-prompt` | Prompt for your coding agent (after approval) |
+| `POST` | `/api/incidents/{id}/recheck` | Re-check the latest fix commit now |
+| `POST` | `/api/incidents/{id}/outcome` | Record how a fix worked out |
+| `PUT` `POST` | `/api/pipeline-repo`, `/api/pipeline-repo/sync` | Set the watched repo, pull new fix commits |
 | `GET` | `/api/incidents/{id}/report.pdf` | PDF report |
-| `GET` | `/api/incidents/{id}/approval-package` | Machine-readable package |
+| `GET` | `/api/incidents/{id}/approval-package` | Approval package (JSON or Markdown) |
+| `GET` | `/api/incidents/{id}/reasoning-trace` | Reasoning trace |
 | `GET` `POST` | `/api/playbooks` | List or register failure classes |
 | `GET` | `/api/audit` | Audit log |
 | `POST` | `/api/alerts/ingest/{source}` | Alert webhooks |
@@ -264,15 +294,15 @@ Nine classes and a generic fallback ship built in. Register another from the Con
 Both run in the rule-based evaluation mode, so they measure the pipeline and scorer, **not** LLM accuracy.
 
 ```bash
-python -m pytest        # 65 tests, no API key needed
+python -m pytest        # 118 tests, no API key needed
 ```
 
 ## 🧭 Known limits
 
-- **Connectors** check configuration only. They do not yet pull live data, so evidence comes from the bundles you provide.
+- **Connectors** check configuration only. They do not yet pull live data, so evidence comes from the bundles you provide. The exception is the pipeline repo watcher, which reads commits and CI results from GitHub.
 - **A model key is required** for normal investigations.
 - **Redaction and injection detection** are pattern-based and will miss things.
-- **Proposed fixes** are text for review. Nothing is executed.
+- **Proposed fixes** are text for review. Nothing is executed: engineers make the change, NIRNAY only reads the result.
 
 ## 🗂 Project layout
 

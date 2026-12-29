@@ -10,3 +10,5 @@ frontend/dist/
 
 .venv/
 .venv-verify/
+
+demo_video/
