@@ -1,4 +1,5 @@
 import React from "react";
+import { DEMO_VIDEO_URL } from "../lib/links";
 import {
   ArrowRight,
   Check,
@@ -11,6 +12,7 @@ import {
   KeyRound,
   Layers,
   Plug,
+  PlayCircle,
   Quote,
   Repeat,
   ScrollText,
@@ -711,6 +713,15 @@ function Close({ actions }: { actions: DeckActions }) {
             >
               Run an investigation
             </button>
+            <a
+              href={DEMO_VIDEO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-[84px] cursor-pointer items-center gap-4 rounded-full border border-line-strong px-12 text-[28px] font-medium text-strong transition-colors hover:border-accent hover:text-accent-soft"
+            >
+              <PlayCircle className="size-[30px] text-accent" />
+              Watch the demo
+            </a>
             <button
               type="button"
               onClick={actions.onClose}
@@ -843,7 +854,7 @@ export function buildSlides(actions: DeckActions): SlideDef[] {
       title: "Alert in. Evidence out. A human decides.",
       steps: 0,
       look: L([6, 0], 1, 0.5, 16),
-      notes: "Close on the line. Offer the three next actions: open the console, run an investigation on one of your own incidents, or go back to the site.",
+      notes: "Close on the line. Offer the next actions: open the console, run an investigation on one of your own incidents, watch the recorded demo video, or go back to the site.",
       render: () => <Close actions={actions} />,
     },
   ];

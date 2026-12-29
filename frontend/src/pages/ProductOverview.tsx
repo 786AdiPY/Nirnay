@@ -1,5 +1,6 @@
 import React, { useEffect, useState, type CSSProperties } from "react";
-import { Activity, ArrowRight, ArrowUp, Brain, CheckCircle2, Clock, Database, FlaskConical, GitBranch, KeyRound, Layers, Lock, Search, Server, ShieldAlert, ShieldCheck, Terminal, Wrench, Presentation } from "lucide-react";
+import { Activity, ArrowRight, ArrowUp, Brain, CheckCircle2, Clock, Database, FlaskConical, GitBranch, KeyRound, Layers, Lock, Search, Server, ShieldAlert, ShieldCheck, Terminal, Wrench, Presentation, PlayCircle } from "lucide-react";
+import { DEMO_VIDEO_URL } from "../lib/links";
 import type { ConnectorConfig, DashboardSummary, LlmStatus } from "../types";
 import type { ExperienceMode, OpsPageId } from "../components/SidebarNav";
 import { NoirScene, NoirWaves } from "../components/NoirScene";
@@ -475,6 +476,17 @@ export function ProductOverview({
                   </button>
                 </Magnetic>
                 <Magnetic>
+                  <a
+                    href={DEMO_VIDEO_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-12 items-center gap-2 rounded-full border border-line-strong bg-transparent px-5 text-sm font-medium text-strong transition-colors hover:border-accent hover:text-accent-soft cursor-pointer"
+                  >
+                    <PlayCircle className="size-4 text-accent" />
+                    Watch the demo
+                  </a>
+                </Magnetic>
+                <Magnetic>
                   <button
                     type="button"
                     onClick={() => onNavigate("agent_ops", "investigation")}
@@ -811,6 +823,17 @@ export function ProductOverview({
               </button>
             </Magnetic>
             <Magnetic>
+              <a
+                href={DEMO_VIDEO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-line-strong px-6 text-sm font-medium text-strong transition-colors hover:border-accent hover:text-accent-soft cursor-pointer"
+              >
+                <PlayCircle className="size-4 text-accent" />
+                Watch the demo
+              </a>
+            </Magnetic>
+            <Magnetic>
               <button
                 type="button"
                 onClick={() => onNavigate("agent_ops", "investigation")}
@@ -832,6 +855,7 @@ export function ProductOverview({
               <button type="button" onClick={() => onNavigate("agent_ops", "overview")} className="transition-colors hover:text-strong cursor-pointer">Console</button>
               <button type="button" onClick={() => onNavigate("agent_ops", "investigation")} className="transition-colors hover:text-strong cursor-pointer">Test &amp; Eval</button>
               <button type="button" onClick={onOpenPitch} className="transition-colors hover:text-strong cursor-pointer">Pitch</button>
+              <a href={DEMO_VIDEO_URL} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-strong">Demo video</a>
               <button type="button" onClick={onOpenIngest} className="transition-colors hover:text-strong cursor-pointer">Submit Signal</button>
             </nav>
             <div className="flex flex-wrap items-center gap-3">
