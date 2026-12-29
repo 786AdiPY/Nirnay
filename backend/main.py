@@ -545,12 +545,12 @@ def export_approval_package(
             "Prerequisites:", *bullets(res.rollback.prerequisites),
             "Roll back if:", *bullets(res.rollback.trigger_conditions),
             "",
-            "## Fix Outcome (reported by engineers)",
+            "## Fix Outcome",
             *([f"- **{o.result.replace('_', ' ').lower()}** by {o.reported_by} at {o.timestamp}" + (f": {o.notes}" if o.notes else "") for o in inc.outcomes]
               or ["- not reported yet"]),
             "",
             "## Fix Commits (seen in the pipeline repository)",
-            *([f"- [`{c.sha[:7]}`]({c.url}) {c.message} by {c.author} at {c.committed_at}" for c in inc.fix_commits] or ["- none detected"]),
+            *([f"- [`{c.sha[:7]}`]({c.url}) {c.message} by {c.author} at {c.committed_at}" + (f". Re-check: {c.recheck.reason}" if c.recheck and c.recheck.reason else "") for c in inc.fix_commits] or ["- none detected"]),
             "",
             "## Independent Review",
             res.review.reasoning or "",
@@ -682,6 +682,22 @@ def sync_pipeline_repo(request: Request) -> dict[str, Any]:
     rate_limiter.check(request, bucket="repo_sync")
     try:
         return store.sync_fix_commits()
+    except RepoError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.post("/api/incidents/{incident_id}/recheck", dependencies=[Depends(require_api_auth)])
+def recheck_fix(incident_id: str, request: Request) -> dict[str, Any]:
+    """Re-check the latest fix commit now: CI result, repeat alerts, and what the diff does."""
+    from backend.repo_watch import RepoError
+
+    rate_limiter.check(request, bucket="repo_sync")
+    try:
+        return store.recheck_fix(incident_id).model_dump()
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except RepoError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 

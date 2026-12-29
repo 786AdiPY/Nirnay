@@ -180,6 +180,7 @@ export interface OutcomeRecord {
   notes: string;
   timestamp: string;
   decision_id: string;
+  automatic?: boolean;
 }
 
 export interface FixCommit {
@@ -193,6 +194,23 @@ export interface FixCommit {
   branch: string;
   is_revert: boolean;
   after_approval: boolean;
+  recheck?: FixRecheck | null;
+}
+
+export interface FixRecheck {
+  stage: "WAITING_FOR_CI" | "SETTLING" | "DONE";
+  ci: "PENDING" | "PASSED" | "FAILED" | "NONE";
+  ci_checks: string[];
+  due_at: string;
+  repeats: string[];
+  cause_addressed: "YES" | "PARTLY" | "NO" | "UNKNOWN";
+  regression_risk: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
+  summary: string;
+  regressions: string[];
+  follow_up: string[];
+  verdict: "" | "RESOLVED" | "PARTIALLY_RESOLVED" | "NOT_RESOLVED" | "ROLLED_BACK" | "NEEDS_REVIEW";
+  reason: string;
+  checked_at: string;
 }
 
 export interface FixCommitSync {

@@ -123,6 +123,7 @@ export const api = {
   getFixPrompt: (id: string) => req<FixPromptResult>(`/api/incidents/${encodeURIComponent(id)}/fix-prompt`),
   setPipelineRepo: (repository: string, branch: string) =>
     req<ConnectorConfig>("/api/pipeline-repo", { method: "PUT", body: JSON.stringify({ repository, branch }) }),
+  recheckFix: (id: string) => req<IncidentRecord>(`/api/incidents/${encodeURIComponent(id)}/recheck`, { method: "POST" }),
   syncPipelineRepo: () => req<FixCommitSync>("/api/pipeline-repo/sync", { method: "POST" }),
   listHistory: (q = "", failureClass = "") =>
     req<HistoricalIncident[]>(

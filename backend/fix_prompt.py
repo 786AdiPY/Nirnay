@@ -5,7 +5,7 @@ import re
 from typing import Any
 
 from backend.guardrails import detect_prompt_injection, redact_sensitive_text
-from backend.models import IncidentRecord
+from backend.models import IncidentRecord, IncidentStatus
 
 MAX_DIFF = 2500
 
@@ -24,6 +24,8 @@ def build_fix_prompt(inc: IncidentRecord) -> dict[str, Any]:
     plan = inc.resolution
     if plan is None:
         return _no("This investigation has no resolution design.")
+    if inc.status != IncidentStatus.APPROVED:
+        return _no("Unlocks when a person approves this fix.")
     change = plan.proposed_change
     if change.fix_type in {"wait", "escalate"}:
         return _no("This fix is not a code change, so there is nothing for a coding agent to do.")

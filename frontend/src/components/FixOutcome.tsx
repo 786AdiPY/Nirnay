@@ -41,6 +41,7 @@ export function FixOutcome({ incident, onRecord }: { incident: IncidentRecord; o
         <div key={o.outcome_id} className="flex flex-wrap justify-between gap-2 text-[13px] text-ink-2">
           <span>
             <strong className="text-ink">{OUTCOME_LABEL[o.result]}</strong> · {o.reported_by}
+            {o.automatic && <span className="ml-1.5 rounded-md border border-line px-1.5 py-0.5 text-xs text-mute-2">automatic</span>}
             {o.notes && <span className="text-mute-2"> · {o.notes}</span>}
           </span>
           <time className="text-xs text-mute-2">{new Date(o.timestamp).toLocaleString()}</time>
@@ -49,9 +50,11 @@ export function FixOutcome({ incident, onRecord }: { incident: IncidentRecord; o
       {approved ? (
         <>
           <p className="text-[13px] text-mute-2">
-            {outcomes.length ? "Report again if the situation changed." : "After your team applies this fix, record whether it worked. Similar incidents will show the result."}
+            {outcomes.length ? "Something changed, or the automatic result is wrong? Your report replaces it." : "Filled in automatically after CI when the result is clear. You can also record it yourself."}
           </p>
-          <div className="flex flex-wrap gap-2">
+          <details>
+            <summary className="cursor-pointer text-[13px] font-medium text-accent-soft">{outcomes.length ? "Correct the outcome" : "Record it yourself"}</summary>
+          <div className="mt-3 flex flex-wrap gap-2">
             <select aria-label="Result" value={result} onChange={(e) => setResult(e.target.value as OutcomeResult)} className={field}>
               {(Object.keys(OUTCOME_LABEL) as OutcomeResult[]).map((r) => (
                 <option key={r} value={r}>{OUTCOME_LABEL[r]}</option>
@@ -64,6 +67,7 @@ export function FixOutcome({ incident, onRecord }: { incident: IncidentRecord; o
             </button>
           </div>
           {error && <p role="alert" className="text-[13px] text-rose-400">{error}</p>}
+          </details>
         </>
       ) : (
         outcomes.length === 0 && <p className="text-[13px] text-mute-2">Available once a person approves this fix.</p>

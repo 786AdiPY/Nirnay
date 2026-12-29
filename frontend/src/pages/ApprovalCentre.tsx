@@ -15,7 +15,7 @@ import type { ApprovalDecisionType, IncidentRecord } from "../types";
 import { triggerDownload } from "../api";
 import { EvidencePill, SeverityBadge, StatusBadge } from "../components/EvidenceBadge";
 import { Disclosure } from "../components/Disclosure";
-import { FixCommits, type SyncCommits } from "../components/FixCommits";
+import { FixCommits, type RecheckFix, type SyncCommits } from "../components/FixCommits";
 import { IncidentRows } from "../components/IncidentRows";
 import { PageHeader } from "../components/PageHeader";
 import { FixOutcome, OUTCOME_LABEL, type RecordOutcome } from "../components/FixOutcome";
@@ -47,6 +47,7 @@ export function ApprovalCentre({
   onDecision,
   onRecordOutcome,
   onSyncCommits,
+  onRecheck,
   onBack,
 }: {
   incident: IncidentRecord | null;
@@ -56,6 +57,7 @@ export function ApprovalCentre({
   onDecision: (id: string, decision: ApprovalDecisionType, reviewer: string, notes: string) => Promise<void>;
   onRecordOutcome: RecordOutcome;
   onSyncCommits: SyncCommits;
+  onRecheck: RecheckFix;
   onBack: () => void;
 }) {
   const [reviewer, setReviewer] = useState("oncall-sre@nirnay.ops");
@@ -93,7 +95,7 @@ export function ApprovalCentre({
       await onDecision(incident.incident_id, decision, reviewer, notes);
       setFeedback(
         decision === "APPROVE"
-          ? "Approval recorded in audit log. No automated execution was performed (mandatory human gate enforced)."
+          ? "Approved. The prompt for your IDE's agent is now unlocked on the Resolution page. NIRNAY applied nothing."
           : decision === "REJECT"
           ? "Rejection recorded in audit log. Proposed fix was NOT applied."
           : "The investigation was run again. Review the updated diagnosis above, then decide."
@@ -312,7 +314,7 @@ export function ApprovalCentre({
           </button>
         </div>
 
-        <FixCommits key={`commits-${incident.incident_id}`} incident={incident} onSync={onSyncCommits} />
+        <FixCommits key={`commits-${incident.incident_id}`} incident={incident} onSync={onSyncCommits} onRecheck={onRecheck} />
         {incident.status === "APPROVED" && <FixOutcome key={incident.incident_id} incident={incident} onRecord={onRecordOutcome} />}
 
         {incident.decisions.length > 0 && (

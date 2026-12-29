@@ -467,6 +467,10 @@ export function App() {
     if (result.linked.length) await refreshAll();
     return result;
   };
+  const handleRecheck = async (id: string) => {
+    await api.recheckFix(id);
+    await refreshAll();
+  };
   const handleSetRepo = async (repository: string, branch: string) => {
     await api.setPipelineRepo(repository, branch);
     await refreshAll();
@@ -601,6 +605,7 @@ export function App() {
                           onOpenReport={openReport}
                           onRecordOutcome={handleOutcome}
                           onSyncCommits={handleSyncCommits}
+                          onRecheck={handleRecheck}
                           onBack={() => setReportId("")}
                         />
                       )}
@@ -613,6 +618,7 @@ export function App() {
                           onDecision={handleDecision}
                           onRecordOutcome={handleOutcome}
                           onSyncCommits={handleSyncCommits}
+                          onRecheck={handleRecheck}
                           onBack={() => setReportId("")}
                         />
                       )}

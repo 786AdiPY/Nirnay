@@ -144,7 +144,7 @@ def to_fix_commit(raw: dict[str, Any], incident: IncidentRecord, repo: str, bran
         repository=repo,
         branch=branch,
         is_revert=message.lower().startswith("revert"),
-        after_approval=bool(when and any(a and a <= when for a in approvals)),
+        after_approval=bool(when and any(a and a.replace(microsecond=0) <= when for a in approvals)),
     )
 
 

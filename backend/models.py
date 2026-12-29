@@ -415,6 +415,28 @@ class OutcomeRecord(BaseModel):
     notes: str = ""
     timestamp: str
     decision_id: str = ""  # the approval this outcome belongs to
+    automatic: bool = False  # recorded by the re-check after CI, not by a person
+    commit_sha: str = ""
+
+
+class FixRecheck(BaseModel):
+    """What NIRNAY found when it checked a fix commit after CI. See backend/fix_recheck.py for the rules."""
+
+    stage: Literal["WAITING_FOR_CI", "SETTLING", "DONE"] = "WAITING_FOR_CI"
+    ci: Literal["PENDING", "PASSED", "FAILED", "NONE"] = "PENDING"
+    ci_checks: list[str] = Field(default_factory=list)
+    ci_finished_at: str = ""
+    due_at: str = ""
+    repeats: list[str] = Field(default_factory=list)  # the same issue alerting again after the fix
+    cause_addressed: Literal["YES", "PARTLY", "NO", "UNKNOWN"] = "UNKNOWN"
+    regression_risk: Literal["LOW", "MEDIUM", "HIGH", "UNKNOWN"] = "UNKNOWN"
+    summary: str = ""
+    regressions: list[str] = Field(default_factory=list)
+    follow_up: list[str] = Field(default_factory=list)
+    verdict: Literal["", "RESOLVED", "PARTIALLY_RESOLVED", "NOT_RESOLVED", "ROLLED_BACK", "NEEDS_REVIEW"] = ""
+    reason: str = ""
+    checked_at: str = ""
+    attempts: int = 0
 
 
 class FixCommit(BaseModel):
@@ -430,6 +452,7 @@ class FixCommit(BaseModel):
     branch: str = ""
     is_revert: bool = False
     after_approval: bool = False  # False = the code changed before anyone approved the fix
+    recheck: Optional[FixRecheck] = None  # only once the fix is approved
 
 
 class ApprovalPackage(BaseModel):

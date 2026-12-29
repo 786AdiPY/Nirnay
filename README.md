@@ -225,6 +225,7 @@ Interactive docs are served at `/docs`.
 | `NIRNAY_API_KEY`, `NIRNAY_ADMIN_TOKEN` | Require a token for API and admin routes |
 | `NIRNAY_REQUIRE_AUTH` | Refuse requests if no token is configured |
 | `NIRNAY_PIPELINE_REPO`, `NIRNAY_PIPELINE_BRANCH` | GitHub repository (`owner/name`) that holds your pipeline code. NIRNAY reads its commits and links any whose message contains an incident ID. The branch is optional. Can also be set on the Connectors page |
+| `NIRNAY_RECHECK_MINUTES` | How long to wait after CI finishes before NIRNAY re-checks a fix commit (default 10) |
 | `GITHUB_TOKEN` | Read-only token. Needed for a private repository; for a public one it only raises the request limit |
 | `DATABASE_URL` | Store incidents, audit log, config and memory in Postgres (Supabase: use the Session pooler string). Unset = local SQLite. To load local runs: `python -m backend.copy_to_postgres --from .platform_data` |
 | `CORS_ORIGINS` | Allowed browser origins |

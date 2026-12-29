@@ -4,7 +4,7 @@ import type { IncidentRecord, Level3, ResolutionPlan } from "../types";
 import { DiffViewer } from "../components/DiffViewer";
 import { EvidencePill } from "../components/EvidenceBadge";
 import { Disclosure } from "../components/Disclosure";
-import { FixCommits, type SyncCommits } from "../components/FixCommits";
+import { FixCommits, type RecheckFix, type SyncCommits } from "../components/FixCommits";
 import { FixPrompt } from "../components/FixPrompt";
 import { IncidentRows } from "../components/IncidentRows";
 import { PageHeader } from "../components/PageHeader";
@@ -96,6 +96,7 @@ export function Resolution({
   onOpenReport,
   onRecordOutcome,
   onSyncCommits,
+  onRecheck,
   onBack,
 }: {
   incident: IncidentRecord | null;
@@ -105,6 +106,7 @@ export function Resolution({
   onOpenReport: (id: string) => void;
   onRecordOutcome: RecordOutcome;
   onSyncCommits: SyncCommits;
+  onRecheck: RecheckFix;
   onBack: () => void;
 }) {
   if (!incident || !incident.resolution) {
@@ -193,13 +195,13 @@ export function Resolution({
 
         <p className="flex items-center gap-2 text-[13px] text-mute-2">
           <Lock className="h-3.5 w-3.5 shrink-0" />
-          {incident.outcomes?.length ? "Your team reported the result below. NIRNAY changed nothing." : "Advice only. NIRNAY has not changed any system."}
+          {incident.outcomes?.length ? "The fix outcome is recorded below. NIRNAY changed nothing." : "Advice only. NIRNAY has not changed any system."}
         </p>
       </div>
 
       <div className="space-y-4 rounded-xl p-6 panel-surface">
-        <FixPrompt key={`prompt-${incident.incident_id}`} incidentId={incident.incident_id} version={plan.generated_at} />
-        <FixCommits key={`commits-${incident.incident_id}`} incident={incident} onSync={onSyncCommits} />
+        <FixPrompt key={`prompt-${incident.incident_id}`} incidentId={incident.incident_id} version={`${plan.generated_at}|${incident.status}`} />
+        <FixCommits key={`commits-${incident.incident_id}`} incident={incident} onSync={onSyncCommits} onRecheck={onRecheck} />
         <FixOutcome key={incident.incident_id} incident={incident} onRecord={onRecordOutcome} />
       </div>
 

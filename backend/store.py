@@ -600,7 +600,8 @@ class PlatformStore:
         self.persistence.save_incident_state(inc, bundle if bundle is not None else self.bundles_by_incident.get(inc.incident_id, {}))
         return inc
 
-    def record_outcome(self, incident_id: str, result: OutcomeResult, reported_by: str, notes: str = "") -> IncidentRecord:
+    def record_outcome(self, incident_id: str, result: OutcomeResult, reported_by: str, notes: str = "", *, automatic: bool = False,
+                       commit_sha: str = "") -> IncidentRecord:
         """Record how an approved fix turned out once engineers applied it. Later investigations see it in decision memory."""
         with self._lock:
             inc = self.incidents.get(incident_id)
@@ -611,14 +612,15 @@ class PlatformStore:
             raise PermissionError("An outcome can only be recorded after a person has approved the fix.")
         who = reported_by.strip() or "oncall-engineer"
         rec = OutcomeRecord(outcome_id=f"OUT-{uuid.uuid4().hex[:8]}", result=result, reported_by=who, notes=notes.strip(),
-                            timestamp=utc_now_iso(), decision_id=inc.decisions[-1].decision_id)
+                            timestamp=utc_now_iso(), decision_id=inc.decisions[-1].decision_id,
+                            automatic=automatic, commit_sha=commit_sha)
         inc.outcomes.append(rec)
         inc.updated_at = rec.timestamp
         if inc.approval_package:
             inc.approval_package.outcome_history = inc.outcomes
         self._append_audit(AuditEntry(
             audit_id=f"AUD-{uuid.uuid4().hex[:8]}", timestamp=rec.timestamp, incident_id=inc.incident_id, actor=who, category="APPROVAL_GATE",
-            action=f"Fix outcome reported: {result} ({notes.strip() or 'no notes'})", status=inc.status.value,
+            action=f"Fix outcome {'recorded by the re-check' if automatic else 'reported'}: {result} ({notes.strip() or 'no notes'})", status=inc.status.value,
             details={"outcome_id": rec.outcome_id, "decision_id": rec.decision_id, "execution_performed": False}))
         self.persistence.save_incident_state(inc, bundle)
         return inc
@@ -680,7 +682,58 @@ class PlatformStore:
                         action=f"{what} {c.sha[:7]} detected in {repo}: {c.message}" + ("" if c.after_approval else " (committed without a prior approval)"),
                         status=inc.status.value, details={"sha": c.sha, "url": c.url, "committed_at": c.committed_at, "execution_performed": False}))
                     linked.append({"incident_id": inc.incident_id, "sha": c.sha})
-            return {"configured": True, "repository": repo, "branch": branch, "linked": linked}
+            rechecked = [i.incident_id for i in settled if self._recheck(i.incident_id)]
+            return {"configured": True, "repository": repo, "branch": branch, "linked": linked, "rechecked": rechecked}
+
+    def recheck_fix(self, incident_id: str) -> IncidentRecord:
+        """Re-check the latest fix commit now instead of waiting for the settle time. Raises RepoError, KeyError or PermissionError."""
+        with self._repo_lock:
+            self.sync_from_disk()
+            inc = self.incidents.get(incident_id)
+            if not inc:
+                raise KeyError(f"Incident {incident_id} not found")
+            if inc.status != IncidentStatus.APPROVED:
+                raise PermissionError("The re-check starts once a person has approved the fix.")
+            if not inc.fix_commits:
+                raise PermissionError("No fix commit is linked to this incident yet.")
+            self._recheck(incident_id, force=True)
+            return self.incidents[incident_id]
+
+    def _recheck(self, incident_id: str, force: bool = False) -> bool:
+        """Move the latest commit's re-check forward and record a clear result as the fix outcome. True when it finished now."""
+        from backend import fix_recheck, repo_watch
+
+        inc = self.incidents.get(incident_id)
+        if not inc or inc.status != IncidentStatus.APPROVED or not inc.fix_commits:
+            return False
+        commit = inc.fix_commits[-1]
+        if commit.recheck and commit.recheck.stage == "DONE" and not force:
+            return False
+        try:
+            state, tokens = fix_recheck.advance(inc, commit, list(self.incidents.values()), self.config, force)
+        except repo_watch.RepoError:
+            if force:
+                raise
+            return False  # GitHub is unavailable; the next round tries again
+        with self._lock:  # the model call takes seconds: someone may have sent the fix back meanwhile
+            if self.incidents.get(incident_id) is not inc or inc.status != IncidentStatus.APPROVED:
+                return False
+            if commit.recheck == state:
+                return False
+            commit.recheck = state
+            inc.updated_at = utc_now_iso()
+        self.persistence.save_incident_state(inc, self.bundles_by_incident.get(incident_id, {}))
+        if state.stage != "DONE":
+            return False
+        self._append_audit(AuditEntry(
+            audit_id=f"AUD-{uuid.uuid4().hex[:8]}", timestamp=state.checked_at, incident_id=incident_id, actor="FixRecheckAgent", category="FIX_COMMIT",
+            action=f"Re-check of {commit.sha[:7]}: {state.verdict.replace('_', ' ').lower()}. {state.reason}", status=inc.status.value, tokens_used=tokens,
+            details={"sha": commit.sha, "ci": state.ci, "cause_addressed": state.cause_addressed, "regression_risk": state.regression_risk, "repeats": state.repeats}))
+        last = inc.outcomes[-1] if inc.outcomes else None
+        said = bool(last and (last.commit_sha == commit.sha and last.result == state.verdict or not last.automatic and last.timestamp > commit.detected_at))
+        if state.verdict != "NEEDS_REVIEW" and not said:  # never talk over what a person already reported about this commit
+            self.record_outcome(incident_id, state.verdict, "NIRNAY re-check", state.reason, automatic=True, commit_sha=commit.sha)
+        return True
 
     # ------------------------------------------------------------------
     # Persistent Artifacts, Automated Actions, Multi-Cloud Alerts, K8s & Hooks
