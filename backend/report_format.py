@@ -156,13 +156,14 @@ def _resolution_view(inc: IncidentRecord) -> dict[str, Any]:
     """The Level 02 plan, flattened for the report. Empty when the run produced none."""
     res = inc.resolution
     if res is None:
-        return {"impact": [], "recommendation": [], "review": [], "outcome": _outcome_text(inc)}
+        return {"impact": [], "recommendation": [], "alternatives": [], "review": [], "outcome": _outcome_text(inc)}
     rec = res.recommendation
     head = f"{rec.action.replace('_', ' ').capitalize()} ({rec.confidence_pct}% confidence in this change): {rec.summary}"
     return {
         "outcome": _outcome_text(inc),
         "impact": [_clip(f"{c.component} ({c.relationship}): {c.effect}" if c.effect else f"{c.component} ({c.relationship})", 160) for c in res.impacted_components][:4],
         "recommendation": [_clip(head, 260), *[_clip(c, 160) for c in rec.conditions][:3]],
+        "alternatives": [_clip(f"{a.title} ({a.confidence_pct}%): {a.description}", 220) for a in res.alternatives],
         "review": [_clip(f"Independent review: {res.review.verdict.replace('_', ' ').lower()}. {res.review.reasoning}", 260),
                    *[_clip(f"{o.severity}: {o.concern}", 160) for o in res.review.objections][:2]],
     }
@@ -374,8 +375,8 @@ def render_text(report: dict[str, Any], *, width: int = 100) -> str:
         if rem["patch"]:
             out.append("   Proposed patch:")
             out += [f"     {ln}" for ln in rem["patch"]]
-        for label, key in (("Data reload", "data_reload"), ("Risk", "risks"), ("Validation", "validation"), ("Rollback", "rollback")):
-            if rem[key]:
+        for label, key in (("Recommendation", "recommendation"), ("Other fixes", "alternatives"), ("Data reload", "data_reload"), ("Risk", "risks"), ("Validation", "validation"), ("Rollback", "rollback")):
+            if rem.get(key):
                 out.append(f"   {label}:")
                 out += [wrap(f"- {x}", "     ") for x in rem[key]]
         out.append(f"   Approval status: {rem['approval_status']} (a human must approve; nothing is applied automatically)")

@@ -704,7 +704,7 @@ def llm_rca_and_remediation_agent(
         "are wrong, missing or lost (data that is only delayed or stale but correct does NOT count), whether business decisions rely "
         "on the affected data, and whether the failure is still ongoing.\n"
         "The remediation must stop it from happening again, not only repair the damage: fix the cause, then restore any lost data "
-        "as a separate step; for a manual/human action also propose the preventive control (e.g. remove DELETE rights in the console, "
+        "as a separate step; propose ONE change, never 'A or B' (other options are collected later); for a manual/human action also propose the preventive control (e.g. remove DELETE rights in the console, "
         "require reviewed jobs).\n"
         "Give proposed_diff only when the evidence supports a concrete change; otherwise leave it empty. Impact, risks, validation and "
         "rollback are designed in a later step, so do not write them here.\n"

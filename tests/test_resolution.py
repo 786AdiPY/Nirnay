@@ -289,3 +289,58 @@ def test_a_failed_rerun_keeps_the_previous_diagnosis(monkeypatch) -> None:
     now = client.get(f"/api/incidents/{first['incident_id']}").json()
     assert now["status"] == first["status"] and now["rca"] == first["rca"]
     assert now["decisions"] == [] and now["current_loop"] == first["current_loop"]
+
+
+def _plan_with(alternatives, judged):
+    from backend.models import IncidentRecord
+    from backend.orchestrator.resolution import design_resolution
+
+    inc, seen = IncidentRecord.model_validate(_run()), []
+
+    def llm(stage: str, prompt: str, ctx: dict) -> dict:
+        seen.append((stage, prompt, ctx))
+        return {"verdict": "SUPPORTED", "reasoning": "ok", "alternatives": judged} if stage == "review" else {"rollback": {"steps": ["s"]}, "alternatives": alternatives}
+
+    plan = design_resolution(incident=inc, rca=inc.rca, remediation=inc.remediation, deps=[], call_llm=llm, emit=lambda *a: None, change_from_llm=True)
+    return inc, plan, seen
+
+
+def _alt(title: str, **over) -> dict:
+    return {"title": title, "fix_type": "code_change", "description": f"{title} in detail.", "tradeoff": "when time is short", "main_risk": "r", "check": "c", "evidence_ids": ["EV-FAKE"], **over}
+
+
+def test_alternatives_are_ranked_below_the_recommended_fix_without_extra_calls() -> None:
+    _, plan, seen = _plan_with([_alt("Throttle producer batches"), _alt("Split consumer group partitions")], [{"fix_id": "alt-1", "fit": "PARTIAL"}, {"fix_id": "alt-2", "fit": "STRONG", "note": "Removes it."}])
+    assert [s for s, _, _ in seen] == ["resolution_design", "review"]
+    assert [a.fix_id for a in plan.alternatives] == ["alt-2", "alt-1"]  # best first
+    pct = [plan.recommendation.confidence_pct, *[a.confidence_pct for a in plan.alternatives]]
+    assert pct == sorted(pct, reverse=True) and pct[0] > pct[1] and plan.alternatives[0].evidence_ids == []
+
+
+def test_weak_duplicate_and_unusable_alternatives_are_not_offered() -> None:
+    inc = _run()
+    same = inc["resolution"]["proposed_change"]["title"]
+    _, plan, _ = _plan_with([_alt(same), _alt("Wait it out", fix_type="wait"), {"title": "no description"}, "junk", _alt("Throttle producer batches")], [{"fix_id": "alt-1", "fit": "WEAK"}])
+    assert plan.alternatives == []
+    _, plan, seen = _plan_with([], None)
+    assert plan.alternatives == [] and "alternatives" not in seen[1][2]["plan_under_review"] and "fit STRONG" not in seen[1][1]
+
+
+def test_only_the_approved_fix_unlocks_its_prompt() -> None:
+    from backend.main import store
+    from backend.models import AlternativeFix
+    from backend.orchestrator.resolution import approved_change
+
+    iid = _run()["incident_id"]
+    store.incidents[iid].resolution.alternatives = [AlternativeFix(fix_id="alt-1", title="Throttle producer batches", fix_type="config_change", description="Lower the batch size.", check="Lag falls.", confidence_pct=40)]
+    url = f"/api/incidents/{iid}"
+    body = {"decision": "APPROVE", "reviewer": "lead", "notes": "", "fix_id": "alt-9"}
+    assert client.post(f"{url}/decision", json=body).status_code == 422
+    assert client.get(url).json()["status"] == "PENDING_APPROVAL"
+    done = client.post(f"{url}/decision", json={**body, "fix_id": "alt-1"}).json()
+    assert done["decisions"][-1]["fix_id"] == "alt-1" and approved_change(store.incidents[iid]).title == "Throttle producer batches"
+    alt, main = (client.get(f"{url}/fix-prompt", params={"fix_id": f}).json() for f in ("alt-1", "recommended"))
+    assert alt["available"] and "Lower the batch size." in alt["prompt"] and "no rollback plan" in alt["prompt"]
+    assert not main["available"] and "different fix" in main["reason"]
+    assert "Throttle producer batches" in client.get(f"{url}/approval-package", params={"format": "markdown"}).text
+    assert "Throttle producer batches" in client.get("/api/audit", params={"incident_id": iid, "category": "APPROVAL_GATE"}).json()[0]["action"]

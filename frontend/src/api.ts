@@ -110,17 +110,18 @@ export const api = {
     req<IncidentRecord>(`/api/incidents/${encodeURIComponent(id)}/replay?run_async=${runAsync}`, {
       method: "POST",
     }),
-  submitDecision: (id: string, decision: ApprovalDecisionType, reviewer: string, notes: string) =>
+  submitDecision: (id: string, decision: ApprovalDecisionType, reviewer: string, notes: string, fixId = "recommended") =>
     req<IncidentRecord>(`/api/incidents/${encodeURIComponent(id)}/decision`, {
       method: "POST",
-      body: JSON.stringify({ decision, reviewer, notes }),
+      body: JSON.stringify({ decision, reviewer, notes, fix_id: fixId }),
     }),
   recordOutcome: (id: string, result: OutcomeResult, reportedBy: string, notes: string) =>
     req<IncidentRecord>(`/api/incidents/${encodeURIComponent(id)}/outcome`, {
       method: "POST",
       body: JSON.stringify({ result, reported_by: reportedBy, notes }),
     }),
-  getFixPrompt: (id: string) => req<FixPromptResult>(`/api/incidents/${encodeURIComponent(id)}/fix-prompt`),
+  getFixPrompt: (id: string, fixId = "recommended") =>
+    req<FixPromptResult>(`/api/incidents/${encodeURIComponent(id)}/fix-prompt?fix_id=${encodeURIComponent(fixId)}`),
   setPipelineRepo: (repository: string, branch: string) =>
     req<ConnectorConfig>("/api/pipeline-repo", { method: "PUT", body: JSON.stringify({ repository, branch }) }),
   recheckFix: (id: string) => req<IncidentRecord>(`/api/incidents/${encodeURIComponent(id)}/recheck`, { method: "POST" }),

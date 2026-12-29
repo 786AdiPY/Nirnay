@@ -1,11 +1,10 @@
 import React from "react";
 import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, FlaskConical, Lock, RotateCcw, Scale, ShieldAlert, Wrench, Waypoints } from "lucide-react";
 import type { IncidentRecord, Level3, ResolutionPlan } from "../types";
-import { DiffViewer } from "../components/DiffViewer";
 import { EvidencePill } from "../components/EvidenceBadge";
 import { Disclosure } from "../components/Disclosure";
 import { FixCommits, type RecheckFix, type SyncCommits } from "../components/FixCommits";
-import { FixPrompt } from "../components/FixPrompt";
+import { FixList } from "../components/FixList";
 import { IncidentRows } from "../components/IncidentRows";
 import { PageHeader } from "../components/PageHeader";
 import { FixOutcome, OUTCOME_LABEL, type RecordOutcome } from "../components/FixOutcome";
@@ -83,6 +82,7 @@ const rowFacts = (i: IncidentRecord) => {
   const commits = i.fix_commits?.length ?? 0;
   return [
     rec ? `${ACTION_LABEL[rec.action]} (${rec.confidence_pct}%)` : "",
+    i.resolution?.alternatives?.length ? `${i.resolution.alternatives.length + 1} fixes` : "",
     commits ? `${commits} fix commit${commits > 1 ? "s" : ""}` : "",
     last ? OUTCOME_LABEL[last.result] : "",
   ].filter(Boolean);
@@ -128,11 +128,8 @@ export function Resolution({
   const plan = incident.resolution;
   const rec = plan.recommendation;
   const ev = Object.fromEntries(incident.evidence_ledger.map((e) => [e.evidence_id, e]));
-  const change = plan.proposed_change;
   const review = plan.review;
   const cf = review.counterfactual;
-  const weight: Record<Level3, number> = { LOW: 0, MEDIUM: 1, HIGH: 2 };
-  const topRisk = [...plan.risks].sort((a, b) => weight[b.severity] - weight[a.severity] || weight[b.likelihood] - weight[a.likelihood])[0];
 
   return (
     <div className="space-y-6">
@@ -159,7 +156,7 @@ export function Resolution({
           </div>
           <div className="text-right">
             <div className="text-lg font-bold text-ink">{ACTION_LABEL[rec.action]}</div>
-            <div className="text-[13px] text-mute-2">{rec.confidence_pct}% confidence in this change</div>
+            <div className="text-[13px] text-mute-2">{rec.confidence_pct}% confidence in the recommended fix</div>
           </div>
         </div>
 
@@ -170,25 +167,11 @@ export function Resolution({
               <dd className="text-ink-2">{incident.rca.summary_one_liner || incident.rca.root_cause_description}</dd>
             </>
           )}
-          <dt className="text-mute-2">Fix</dt>
-          <dd className="font-semibold text-ink">{change.title}</dd>
-          {change.target_resource && (
-            <>
-              <dt className="text-mute-2">Where</dt>
-              <dd className="break-words font-mono text-[13px] text-ink-2">{[change.target_system, change.target_resource].filter(Boolean).join(" / ")}</dd>
-            </>
-          )}
-          {topRisk && (
-            <>
-              <dt className="text-mute-2">Main risk</dt>
-              <dd className="text-ink-2">{topRisk.risk} <LevelChip level={topRisk.severity} /></dd>
-            </>
-          )}
         </dl>
 
         {rec.conditions.length > 0 && (
           <div className="rounded-xl border border-line bg-inset p-4">
-            <div className="mb-2 text-[13px] font-semibold text-ink">Before anyone applies this</div>
+            <div className="mb-2 text-[13px] font-semibold text-ink">Before anyone applies the recommended fix</div>
             <List items={rec.conditions} ordered />
           </div>
         )}
@@ -199,8 +182,9 @@ export function Resolution({
         </p>
       </div>
 
+      <FixList key={`fixes-${incident.incident_id}|${incident.status}`} incident={incident} plan={plan} />
+
       <div className="space-y-4 rounded-xl p-6 panel-surface">
-        <FixPrompt key={`prompt-${incident.incident_id}`} incidentId={incident.incident_id} version={`${plan.generated_at}|${incident.status}`} />
         <FixCommits key={`commits-${incident.incident_id}`} incident={incident} onSync={onSyncCommits} onRecheck={onRecheck} />
         <FixOutcome key={incident.incident_id} incident={incident} onRecord={onRecordOutcome} />
       </div>
@@ -208,26 +192,12 @@ export function Resolution({
       <Disclosure
         key={`detail-${incident.incident_id}`}
         title="In-depth analysis"
-        hint={`Full change, ${plan.impacted_components.length} impacted components, ${plan.risks.length} risks, validation, rollback and the independent review`}
+        hint={`Reasoning, ${plan.impacted_components.length} impacted components, ${plan.risks.length} risks, validation, rollback and the independent review`}
       >
-      {/* 1 Proposed change */}
-      <Section n={1} title="Proposed change" icon={<Wrench className="h-4.5 w-4.5 text-mute" />}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-ink">{change.title}</h3>
-          <span className="rounded-lg border border-accent/40 bg-accent/10 px-3 py-1 font-mono text-xs font-semibold uppercase text-mute-2">{change.fix_type.replaceAll("_", " ")}</span>
-        </div>
-        <p className="text-sm leading-relaxed text-ink-2">{change.description}</p>
-        {change.evidence_ids.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-xs font-semibold text-mute-2">Cited evidence:</span>
-            {change.evidence_ids.map((id) => <EvidencePill key={id} evidenceId={id} evidenceMap={ev} />)}
-          </div>
-        )}
-        {change.proposed_diff && change.proposed_diff.trim() !== "N/A" && <DiffViewer diff={change.proposed_diff} title={`Proposed change · ${change.target_resource || change.title}`} />}
-        <Sub label="Why this recommendation">
-          <p className="text-sm leading-relaxed text-ink-2">{rec.summary}</p>
-          <List items={rec.rationale} />
-        </Sub>
+      {/* 1 Why */}
+      <Section n={1} title="Why this recommendation" icon={<Wrench className="h-4.5 w-4.5 text-mute" />}>
+        <p className="text-sm leading-relaxed text-ink-2">{rec.summary}</p>
+        <List items={rec.rationale} />
       </Section>
 
       {/* 2 Impact */}

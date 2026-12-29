@@ -15,6 +15,7 @@ from datetime import datetime
 from typing import Any, Callable, Optional
 
 from backend.models import (
+    AlternativeFix,
     CounterfactualCheck,
     FinalRecommendation,
     ImpactedComponent,
@@ -220,11 +221,18 @@ def design_resolution(
         "validation: pre_checks are read-only checks to run first; staging_tests are non-production tests; expected_results say what those show; "
         "success_criteria are measurable conditions that mean the incident is resolved. Use metric, table and job names from the evidence.\n"
         "rollback: ordered steps, what must exist first, the observable signals that mean roll back, and how to confirm the previous state is back. "
-        "If the change cannot be reversed, say so plainly.",
+        "If the change cannot be reversed, say so plainly.\n"
+        "alternatives: the other fixes an experienced engineer would weigh for the same root cause, up to 2, best first. Consider a different mechanism "
+        "(for a retry that duplicates rows: delete the batch then insert, instead of MERGE), a different place (the producer, the consumer, the scheduler or "
+        "deploy config), or a guard that makes the failure impossible. Each must work on its own without proposed_change; never list a reworded version of it, "
+        "one of its steps, monitoring only, or data clean-up only. tradeoff says when to choose it instead. Give proposed_diff only when the evidence supports "
+        "a concrete one. Return [] only when no other fix would work.",
         '  "impact": {"summary": str, "components": [{"component": str, "relationship": "downstream"|"upstream"|"same_system", "effect": str}]},\n'
         '  "risks": [{"risk": str, "likelihood": "LOW"|"MEDIUM"|"HIGH", "severity": "LOW"|"MEDIUM"|"HIGH", "mitigation": str, "evidence_ids": [str]}],\n'
         '  "validation": {"pre_checks": [str], "staging_tests": [str], "expected_results": [str], "success_criteria": [str]},\n'
-        '  "rollback": {"steps": [str], "prerequisites": [str], "trigger_conditions": [str], "verification": [str]}',
+        '  "rollback": {"steps": [str], "prerequisites": [str], "trigger_conditions": [str], "verification": [str]},\n'
+        '  "alternatives": [{"title": str, "fix_type": "code_change"|"config_change"|"infrastructure"|"permission"|"data_correction", "target_system": str, '
+        '"target_resource": str, "description": str, "proposed_diff": str, "tradeoff": str, "main_risk": str, "check": str, "evidence_ids": [str]}]',
         {"diagnosis": diagnosis, "proposed_change": change.model_dump(exclude={"evidence_ids"}), "dependencies": deps[:16], "downstream": graph_down[:12],
          "evidence": _evidence_view(valid, key_ids, 8)},
     )
@@ -284,6 +292,8 @@ def design_resolution(
         stages.append(ResolutionStageRecord(stage=name, agent="ResolutionDesigner", llm_used=got, ok=got,
                                             note="" if got else "The designer returned nothing for this section; it shows the draft."))
 
+    options = _alternatives(d.get("alternatives"), change, valid)
+
     # 3. Independent reviewer (the challenger) -----------------------------------------------------------------------
     cf = counterfactual_check(incident, rca, deps)
     plan_view = {
@@ -292,14 +302,19 @@ def design_resolution(
         "risks": [r.model_dump(include={"risk", "likelihood", "severity", "mitigation"}) for r in risks],
         "validation": validation.model_dump(), "rollback": rollback.model_dump(), "counterfactual_check": cf.model_dump(exclude={"suspected_cause"}),
     }
+    if options:
+        plan_view["alternatives"] = [a.model_dump(include={"fix_id", "title", "description", "tradeoff", "main_risk"}) for a in options]
     rv = ask(
         "review", "RemediationChallenger",
         "You did NOT write this plan. Challenge it independently. Ask: is the root cause actually established or only likely? Could another cause explain "
         "the evidence? Could the change make things worse or miss part of the problem? Are the risks, validation and rollback adequate and specific? "
         "verdict: SUPPORTED (sound as is), SUPPORTED_WITH_CONDITIONS (sound once the listed conditions are met), or NOT_RECOMMENDED (unsafe or unsupported). "
-        "Every objection needs a severity; give a condition when the concern can be resolved before approval. required_conditions: only what no objection already covers.",
+        "Every objection needs a severity; give a condition when the concern can be resolved before approval. required_conditions: only what no objection already covers."
+        + (" verdict, objections and conditions are about proposed_change only. Also judge every item in plan_under_review.alternatives by itself: "
+           "fit STRONG (would remove the root cause), PARTIAL (reduces it, covers some paths, or works but is clearly less good) or WEAK (would not remove the cause, is unsafe, or relies on a product feature that does not do what is claimed)." if options else ""),
         '  "verdict": "SUPPORTED"|"SUPPORTED_WITH_CONDITIONS"|"NOT_RECOMMENDED", "reasoning": str,\n'
-        '  "objections": [{"concern": str, "severity": "LOW"|"MEDIUM"|"HIGH", "evidence_ids": [str], "condition": str}], "required_conditions": [str]',
+        '  "objections": [{"concern": str, "severity": "LOW"|"MEDIUM"|"HIGH", "evidence_ids": [str], "condition": str}], "required_conditions": [str]'
+        + (',\n  "alternatives": [{"fix_id": str, "fit": "STRONG"|"PARTIAL"|"WEAK", "note": str}]' if options else ""),
         {"diagnosis": diagnosis, "plan_under_review": plan_view, "evidence": _evidence_view(valid, key_ids, 12),
          "other_hypotheses": [{"title": h.title, "status": h.status} for h in incident.hypotheses if h is not lead][:3],
          **({"past_decisions_context_only": [p.model_dump(include={"decision", "notes", "outcome", "outcome_notes", "match"}) for p in past]} if past else {})},
@@ -322,10 +337,53 @@ def design_resolution(
     recommendation = _recommend(rca=rca, change=change, review=review, lead_unverified=lead_unverified, checks=_strs(lead.unverified_assumptions if lead else [], 3), past=past)
 
     stages.append(ResolutionStageRecord(stage="recommendation", agent="FinalRecommendation", llm_used=False, ok=True, note="Computed by code from the review, the counterfactual check and the diagnosis confidence."))
+    options = _rank(options, rv.get("alternatives"), recommendation.confidence_pct)
     plan = ResolutionPlan(generated_at=utc_now_iso(), proposed_change=change, impact_summary=impact_summary, impacted_components=impacted[:14], risks=risks[:6],
-                          validation=validation, rollback=rollback, review=review, recommendation=recommendation, past_decisions=past, stages=stages)
+                          validation=validation, rollback=rollback, review=review, recommendation=recommendation, alternatives=options, past_decisions=past, stages=stages)
     emit("FinalRecommendation", "RESOLUTION", "STAGE_COMPLETED", f"Recommendation: {recommendation.action.replace('_', ' ').lower()} ({recommendation.confidence_pct}%).", None)
     return plan
+
+
+def _alternatives(raw: Any, change: ProposedChange, valid: dict[str, Any]) -> list[AlternativeFix]:
+    """At most two other fixes, dropping anything incomplete or that only rewords a fix already listed."""
+    out: list[AlternativeFix] = []
+    for a in raw if isinstance(raw, list) else []:
+        if not isinstance(a, dict) or not a.get("title") or not a.get("description"):
+            continue
+        title, kind = _s(a["title"], 160), str(a.get("fix_type") or "").strip().lower()
+        if kind not in FIX_TYPES - {"wait", "escalate"} or any(_same(title, t) for t in [change.title, *[o.title for o in out]]):
+            continue
+        out.append(AlternativeFix(
+            fix_id=f"alt-{len(out) + 1}", title=title, fix_type=kind, target_system=_s(a.get("target_system"), 160),  # type: ignore[arg-type]
+            target_resource=_s(a.get("target_resource"), 200), description=_s(a["description"], 500), proposed_diff=str(a.get("proposed_diff") or "")[:2400],
+            tradeoff=_s(a.get("tradeoff"), 260), main_risk=_s(a.get("main_risk"), 260), check=_s(a.get("check"), 260), evidence_ids=_ids(a.get("evidence_ids"), valid)))
+        if len(out) == 2:
+            break
+    return out
+
+
+def _rank(options: list[AlternativeFix], raw: Any, recommended_pct: int) -> list[AlternativeFix]:
+    """Confidence is code, from the reviewer's judgement. An alternative always ranks below the recommended fix, which is the only one
+    with a full risk, test and rollback plan. One the reviewer calls WEAK is not offered."""
+    judged = {str(r.get("fix_id")): r for r in (raw if isinstance(raw, list) else []) if isinstance(r, dict)}
+    kept: list[AlternativeFix] = []
+    for o in options:
+        r = judged.get(o.fix_id) or {}
+        fit = str(r.get("fit") or "").strip().upper()
+        if fit == "WEAK":
+            continue
+        o.review_note = _s(r.get("note"), 260) or ("" if fit in {"STRONG", "PARTIAL"} else "The independent reviewer did not judge this one.")
+        o.confidence_pct = max(5, recommended_pct - {"STRONG": 10, "PARTIAL": 25}.get(fit, 35))
+        kept.append(o)
+    return sorted(kept, key=lambda o: -o.confidence_pct)
+
+
+def approved_change(incident: IncidentRecord) -> Optional[ProposedChange]:
+    """The fix a person approved; the recommended one until then."""
+    if incident.resolution is None:
+        return None
+    last = next((d for d in reversed(incident.decisions) if d.decision == "APPROVE"), None)
+    return next((a for a in incident.resolution.alternatives if last and a.fix_id == last.fix_id), incident.resolution.proposed_change)
 
 
 def _same(a: str, b: str) -> bool:

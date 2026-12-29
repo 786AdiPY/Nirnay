@@ -97,7 +97,9 @@ def repeat_alerts(inc: IncidentRecord, others: list[IncidentRecord], after: date
 def review_diff(config: PlatformConfig, inc: IncidentRecord, commit: FixCommit, diff: str) -> tuple[Optional[dict[str, Any]], int]:
     from backend.orchestrator.llm_client import call_llm_json_detailed
 
-    change = inc.resolution.proposed_change if inc.resolution else None
+    from backend.orchestrator.resolution import approved_change
+
+    change = approved_change(inc)
     context = {
         "incident": {
             "id": inc.incident_id,

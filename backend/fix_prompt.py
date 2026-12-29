@@ -5,7 +5,7 @@ import re
 from typing import Any
 
 from backend.guardrails import detect_prompt_injection, redact_sensitive_text
-from backend.models import IncidentRecord, IncidentStatus
+from backend.models import ApprovalDecisionType, IncidentRecord, IncidentStatus
 
 MAX_DIFF = 2500
 
@@ -20,16 +20,22 @@ def _no(reason: str) -> dict[str, Any]:
     return {"available": False, "reason": reason, "prompt": ""}
 
 
-def build_fix_prompt(inc: IncidentRecord) -> dict[str, Any]:
+def build_fix_prompt(inc: IncidentRecord, fix_id: str = "recommended") -> dict[str, Any]:
     plan = inc.resolution
     if plan is None:
         return _no("This investigation has no resolution design.")
     if inc.status != IncidentStatus.APPROVED:
         return _no("Unlocks when a person approves this fix.")
-    change = plan.proposed_change
+    alt = next((a for a in plan.alternatives if a.fix_id == fix_id), None)
+    if alt is None and fix_id != "recommended":
+        return _no("This fix is no longer part of the plan.")
+    approved = next((d.fix_id for d in reversed(inc.decisions) if d.decision == ApprovalDecisionType.APPROVE), "recommended")
+    if approved != fix_id:
+        return _no("A different fix was approved, so only that one's prompt is unlocked.")
+    change = alt or plan.proposed_change
     if change.fix_type in {"wait", "escalate"}:
         return _no("This fix is not a code change, so there is nothing for a coding agent to do.")
-    if plan.recommendation.action == "DO_NOT_APPLY":
+    if alt is None and plan.recommendation.action == "DO_NOT_APPLY":
         return _no("The agents recommend not applying this change, so no prompt is offered.")
 
     cause = inc.rca.root_cause_description if inc.rca else plan.recommendation.summary
@@ -47,9 +53,10 @@ def build_fix_prompt(inc: IncidentRecord) -> dict[str, Any]:
         if len(diff) > MAX_DIFF:
             diff = diff[:MAX_DIFF].rstrip() + "\n... (shortened)"
         lines += ["", "Suggested diff (a draft; check it against the real file):", "```diff", diff.replace("```", "'''"), "```"]
-    if plan.recommendation.conditions:
-        lines += ["", "Confirm with me first:", *[f"- {_one(c, 220)}" for c in plan.recommendation.conditions[:3]]]
-    checks = plan.validation.staging_tests or plan.validation.success_criteria
+    conditions = ["Agree how to undo this change; this alternative has no rollback plan yet.", alt.main_risk and f"Known risk: {alt.main_risk}"] if alt else plan.recommendation.conditions
+    if any(conditions):
+        lines += ["", "Confirm with me first:", *[f"- {_one(c, 220)}" for c in conditions[:3] if c]]
+    checks = [alt.check] if alt and alt.check else plan.validation.staging_tests or plan.validation.success_criteria
     if checks:
         lines += ["", "Verify with:", *[f"- {_one(c, 220)}" for c in checks[:3]]]
     lines += [

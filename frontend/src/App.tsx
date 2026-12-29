@@ -475,8 +475,8 @@ export function App() {
     await api.setPipelineRepo(repository, branch);
     await refreshAll();
   };
-  const handleDecision = async (id: string, decision: ApprovalDecisionType, reviewer: string, notes: string) => {
-    await api.submitDecision(id, decision, reviewer, notes);
+  const handleDecision = async (id: string, decision: ApprovalDecisionType, reviewer: string, notes: string, fixId?: string) => {
+    await api.submitDecision(id, decision, reviewer, notes, fixId);
     await refreshAll();
   };
 

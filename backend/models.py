@@ -325,6 +325,17 @@ class ResolutionStageRecord(BaseModel):
     note: str = ""
 
 
+class AlternativeFix(ProposedChange):
+    """Another way to remove the same cause. Scored by the reviewer, but without a risk, test and rollback plan of its own."""
+
+    fix_id: str
+    tradeoff: str = ""  # when to choose it over the recommended fix
+    main_risk: str = ""
+    check: str = ""  # how to tell it worked
+    review_note: str = ""
+    confidence_pct: int = 0
+
+
 class ResolutionPlan(BaseModel):
     """Level 02 output: a reviewed, risk-assessed fix proposal. It is advice only; nothing here is ever executed."""
 
@@ -340,6 +351,7 @@ class ResolutionPlan(BaseModel):
     rollback: RollbackStrategy = Field(default_factory=RollbackStrategy)
     review: IndependentReview = Field(default_factory=IndependentReview)
     recommendation: FinalRecommendation
+    alternatives: list[AlternativeFix] = Field(default_factory=list)  # best first; empty when there is only one sensible fix
     past_decisions: list[PastDecision] = Field(default_factory=list)
     stages: list[ResolutionStageRecord] = Field(default_factory=list)
 
@@ -366,7 +378,7 @@ class RunMetrics(BaseModel):
     model_version: str
     playbook_id: str
     playbook_version: str
-    prompt_version: str = "nirnay-prompts-v3.0"
+    prompt_version: str = "nirnay-prompts-v3.1"
     prompt_hash: str
     started_at: str
     completed_at: Optional[str] = None
@@ -401,6 +413,7 @@ class ApprovalDecisionRecord(BaseModel):
     # For REQUEST_MORE_INVESTIGATION: what the re-run found about the reviewer's notes
     agent_response: str = ""
     response_evidence_ids: list[str] = Field(default_factory=list)
+    fix_id: str = "recommended"  # which fix an approval covers: "recommended" or an AlternativeFix id
 
 
 OutcomeResult = Literal["RESOLVED", "PARTIALLY_RESOLVED", "NOT_RESOLVED", "ROLLED_BACK"]

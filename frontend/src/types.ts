@@ -319,6 +319,15 @@ export interface ResolutionStageRecord {
   note: string;
 }
 
+export interface AlternativeFix extends ProposedChange {
+  fix_id: string;
+  tradeoff: string;
+  main_risk: string;
+  check: string;
+  review_note: string;
+  confidence_pct: number;
+}
+
 export interface ResolutionPlan {
   plan_version: string;
   status: "PROPOSED_NOT_APPLIED";
@@ -332,6 +341,7 @@ export interface ResolutionPlan {
   rollback: RollbackStrategy;
   review: IndependentReview;
   recommendation: FinalRecommendation;
+  alternatives?: AlternativeFix[];
   past_decisions: PastDecision[];
   stages: ResolutionStageRecord[];
 }
@@ -391,6 +401,8 @@ export interface ApprovalDecisionRecord {
   /** For a request for further investigation: what the re-run found about the reviewer's notes. */
   agent_response?: string;
   response_evidence_ids?: string[];
+  /** Which fix an approval covers. */
+  fix_id?: string;
 }
 
 export interface ApprovalPackage {

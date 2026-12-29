@@ -111,6 +111,7 @@ class FlexibleIngestRequest(BaseModel):
 
 class DecisionRequest(BaseModel):
     decision: ApprovalDecisionType
+    fix_id: str = Field(default="recommended", max_length=40)  # which fix is approved; ignored for the other decisions
     reviewer: str = "oncall-engineer@nirnay.ops"
     notes: str = ""
 
@@ -417,8 +418,11 @@ def decide_incident(incident_id: str, req: DecisionRequest) -> dict[str, Any]:
             decision=req.decision,
             reviewer=req.reviewer,
             notes=req.notes,
+            fix_id=req.fix_id,
         )
         return inc.model_dump()
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except PermissionError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except KeyError as exc:
@@ -527,6 +531,9 @@ def export_approval_package(
             rec.summary,
             *(["", "Conditions before anyone applies this:", *[f"{i}. {c}" for i, c in enumerate(rec.conditions, 1)]] if rec.conditions else []),
             "",
+            *(["## Alternative Fixes (no risk, test or rollback plan of their own)",
+               *[f"- **{a.title}** ({a.confidence_pct}%): {a.description}" + (f" Choose it when: {a.tradeoff}" if a.tradeoff else "") for a in res.alternatives], ""]
+              if res.alternatives else []),
             "## Impact Assessment",
             res.impact_summary or "",
             *[f"- `{c.component}` ({c.relationship}): {c.effect}" for c in res.impacted_components],
@@ -703,14 +710,14 @@ def recheck_fix(incident_id: str, request: Request) -> dict[str, Any]:
 
 
 @app.get("/api/incidents/{incident_id}/fix-prompt", dependencies=[Depends(require_api_auth)])
-def fix_prompt(incident_id: str) -> dict[str, Any]:
+def fix_prompt(incident_id: str, fix_id: str = "recommended") -> dict[str, Any]:
     """A short prompt for the engineer's own coding agent, built from the stored plan."""
     from backend.fix_prompt import build_fix_prompt
 
     inc = store.incidents.get(incident_id)
     if not inc:
         raise HTTPException(status_code=404, detail="Incident not found")
-    return build_fix_prompt(inc)
+    return build_fix_prompt(inc, fix_id)
 
 
 @app.get("/api/audit", dependencies=[Depends(require_api_auth)])

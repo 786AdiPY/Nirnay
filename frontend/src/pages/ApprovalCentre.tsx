@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   Download,
@@ -18,6 +17,7 @@ import { Disclosure } from "../components/Disclosure";
 import { FixCommits, type RecheckFix, type SyncCommits } from "../components/FixCommits";
 import { IncidentRows } from "../components/IncidentRows";
 import { PageHeader } from "../components/PageHeader";
+import { approvedFixId, rankedFixes } from "../components/FixList";
 import { FixOutcome, OUTCOME_LABEL, type RecordOutcome } from "../components/FixOutcome";
 import { ACTION_LABEL } from "./Resolution";
 
@@ -26,6 +26,12 @@ const DECISION_LABEL: Record<ApprovalDecisionType, string> = {
   REJECT: "Rejected",
   REQUEST_MORE_INVESTIGATION: "Asked for more investigation",
 };
+
+const CHOICES = [
+  { decision: "APPROVE", label: "Approve", effect: "Unlocks the prompt for this fix. An engineer applies it; NIRNAY never does.", icon: CheckCircle2, primary: true },
+  { decision: "REQUEST_MORE_INVESTIGATION", label: "Request further investigation", effect: "The agents run again using your notes, then stop here for a new decision.", icon: RefreshCcw, primary: false },
+  { decision: "REJECT", label: "Reject", effect: "Closes this proposal. Reviewers of similar incidents will see your reason.", icon: XCircle, primary: false },
+] as const;
 
 const rowSummary = (i: IncidentRecord) => String(i.approval_package?.one_screen_summary.what_to_change ?? "");
 const rowFacts = (i: IncidentRecord) => {
@@ -54,7 +60,7 @@ export function ApprovalCentre({
   incidents: IncidentRecord[];
   onSelect: (id: string) => void;
   onOpenResolution: (id: string) => void;
-  onDecision: (id: string, decision: ApprovalDecisionType, reviewer: string, notes: string) => Promise<void>;
+  onDecision: (id: string, decision: ApprovalDecisionType, reviewer: string, notes: string, fixId?: string) => Promise<void>;
   onRecordOutcome: RecordOutcome;
   onSyncCommits: SyncCommits;
   onRecheck: RecheckFix;
@@ -62,6 +68,7 @@ export function ApprovalCentre({
 }) {
   const [reviewer, setReviewer] = useState("oncall-sre@nirnay.ops");
   const [notes, setNotes] = useState("");
+  const [picked, setPicked] = useState<{ incident: string; fix: string }>({ incident: "", fix: "" });
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -85,14 +92,18 @@ export function ApprovalCentre({
   const s = pkg.one_screen_summary;
   const plan = pkg.resolution ?? incident.resolution ?? null;
   const rec = plan?.recommendation ?? null;
-  const decided = incident.decisions.length > 0;
+  const latest = incident.decisions[incident.decisions.length - 1];
+  const waiting = !latest || (incident.status !== "APPROVED" && incident.status !== "REJECTED");
   const evidenceMap = Object.fromEntries(incident.evidence_ledger.map((e) => [e.evidence_id, e]));
+
+  const fixes = plan ? rankedFixes(plan) : [];
+  const fixId = (picked.incident === incident.incident_id && fixes.some((f) => f.id === picked.fix) && picked.fix) || approvedFixId(incident) || "recommended";
 
   const handleDecision = async (decision: ApprovalDecisionType) => {
     setSubmitting(true);
     setFeedback(decision === "REQUEST_MORE_INVESTIGATION" ? "Investigating again with your notes. This usually takes under a minute." : null);
     try {
-      await onDecision(incident.incident_id, decision, reviewer, notes);
+      await onDecision(incident.incident_id, decision, reviewer, notes, fixId);
       setFeedback(
         decision === "APPROVE"
           ? "Approved. The prompt for your IDE's agent is now unlocked on the Resolution page. NIRNAY applied nothing."
@@ -140,6 +151,11 @@ export function ApprovalCentre({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {waiting && (
+            <a href="#gate" onClick={(e) => { e.preventDefault(); document.getElementById("gate")?.scrollIntoView({ behavior: "smooth" }); }} className="rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-canvas">
+              Your decision is needed
+            </a>
+          )}
           <button
             type="button"
             onClick={() =>
@@ -239,115 +255,6 @@ export function ApprovalCentre({
         )}
       </div>
 
-      {/* Mandatory Human Decision Gate */}
-      <div className="p-6 rounded-xl panel-surface border-accent/40 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-accent-soft" />
-            <h2 className="text-base font-bold text-ink">Mandatory Human Engineer Decision Gate</h2>
-          </div>
-          <span className="text-xs font-mono text-mute-2">
-            Recording a decision updates audit governance only — zero automated execution.
-          </span>
-        </div>
-
-        {feedback && (
-          <div className="p-3.5 rounded-xl bg-inset border border-line text-[13px] text-ink-2 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-mute shrink-0" />
-            {feedback}
-          </div>
-        )}
-
-        {rec && (rec.action === "DO_NOT_APPLY" || rec.action === "INVESTIGATE_FURTHER") && (
-          <div className="p-3.5 rounded-xl bg-inset border border-line text-[13px] text-ink-2">
-            The agents recommend <strong>{ACTION_LABEL[rec.action].toLowerCase()}</strong>. You can still decide otherwise; your decision and notes are recorded either way.
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[13px]">
-          <div>
-            <label className="block text-mute font-medium mb-1.5">Reviewer Identity</label>
-            <input
-              value={reviewer}
-              onChange={(e) => setReviewer(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-lg bg-inset border border-line-strong text-ink font-mono focus:outline-none focus:border-accent"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label className="block text-mute font-medium mb-1.5">Decision Notes / Guidance</label>
-            <input
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Verified against staging PR; approved for manual cherry-pick..."
-              className="w-full px-3.5 py-2 rounded-lg bg-inset border border-line-strong text-ink placeholder:text-mute-3 focus:outline-none focus:border-accent"
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={() => handleDecision("APPROVE")}
-            className="px-4 py-2.5 rounded-xl bg-ink hover:bg-ink-hover text-canvas font-semibold text-[13px] flex items-center gap-2 shadow-xs cursor-pointer transition-colors"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            Approve (nothing is applied)
-          </button>
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={() => handleDecision("REQUEST_MORE_INVESTIGATION")}
-            className="px-4 py-2.5 rounded-xl bg-transparent hover:bg-hover border border-line-strong text-ink font-semibold text-[13px] flex items-center gap-2 cursor-pointer transition-colors"
-          >
-            <RefreshCcw className="w-4 h-4 text-mute-2" />
-            Request further investigation
-          </button>
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={() => handleDecision("REJECT")}
-            className="px-4 py-2.5 rounded-xl bg-transparent hover:bg-hover border border-line-strong text-rose-400 font-semibold text-[13px] flex items-center gap-2 cursor-pointer transition-colors"
-          >
-            <XCircle className="w-4 h-4" />
-            Reject
-          </button>
-        </div>
-
-        <FixCommits key={`commits-${incident.incident_id}`} incident={incident} onSync={onSyncCommits} onRecheck={onRecheck} />
-        {incident.status === "APPROVED" && <FixOutcome key={incident.incident_id} incident={incident} onRecord={onRecordOutcome} />}
-
-        {incident.decisions.length > 0 && (
-          <div className="pt-4 border-t border-line space-y-2.5">
-            <div className="text-xs font-mono font-semibold uppercase text-mute-2">Decision history ({decided ? incident.decisions.length : 0})</div>
-            {incident.decisions.map((d) => (
-              <div
-                key={d.decision_id}
-                className="p-3 rounded-xl panel-inset text-[13px] flex flex-wrap justify-between gap-2"
-              >
-                <div>
-                  <span className="font-mono font-bold text-accent-soft mr-2">{d.decision}</span>
-                  <span className="text-ink">by {d.reviewer}</span>
-                  {d.notes && <span className="text-mute"> — "{d.notes}"</span>}
-                  {d.agent_response && (
-                    <p className="mt-2 text-ink-2 leading-relaxed">
-                      <strong className="text-ink">Re-run answer:</strong> {d.agent_response}{" "}
-                      {d.response_evidence_ids?.map((id) => (
-                        <EvidencePill key={id} evidenceId={id} evidenceMap={evidenceMap} />
-                      ))}
-                    </p>
-                  )}
-                </div>
-                <span className="font-mono text-xs text-mute flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-mute" />
-                  execution_performed=false · {d.timestamp}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
       <Disclosure
         key={incident.incident_id}
         title="Safety checks and evidence"
@@ -391,6 +298,128 @@ export function ApprovalCentre({
             </div>
         </div>
       </Disclosure>
+
+      {/* Human approval gate: the last step of the report. The workflow stops here until a person decides. */}
+      <section id="gate" aria-labelledby="gate-title" className={`scroll-mt-24 space-y-5 rounded-xl border-2 p-6 ${waiting ? "border-accent bg-accent/5" : "border-line-strong bg-surface"}`}>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-accent-soft" />
+            <div>
+              <h2 id="gate-title" className="text-xl font-bold tracking-tight text-ink">Human approval gate</h2>
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-2">
+                {waiting
+                  ? "The agents have stopped here. Nothing moves forward until a person decides."
+                  : "A person has decided. You can still change the decision below; every one is kept on record."}
+              </p>
+            </div>
+          </div>
+          <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${waiting ? "bg-accent text-canvas" : "border border-line-strong text-ink"}`}>
+            {waiting ? "Waiting for your decision" : DECISION_LABEL[latest.decision]}
+          </span>
+        </div>
+
+        {feedback && (
+          <div className="p-3.5 rounded-xl bg-inset border border-line text-[13px] text-ink-2 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-mute shrink-0" />
+            {feedback}
+          </div>
+        )}
+
+        {rec && (rec.action === "DO_NOT_APPLY" || rec.action === "INVESTIGATE_FURTHER") && (
+          <div className="p-3.5 rounded-xl bg-inset border border-line text-[13px] text-ink-2">
+            The agents recommend <strong>{ACTION_LABEL[rec.action].toLowerCase()}</strong>. You can still decide otherwise; your decision and notes are recorded either way.
+          </div>
+        )}
+
+        {fixes.length > 1 && (
+          <fieldset className="space-y-2">
+            <legend className="mb-1.5 text-[13px] font-medium text-mute">Which fix are you approving?</legend>
+            {fixes.map((f) => (
+              <label key={f.id} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-[13px] ${fixId === f.id ? "border-accent bg-accent/5" : "border-line-strong bg-inset"}`}>
+                <input type="radio" name="fix" checked={fixId === f.id} onChange={() => setPicked({ incident: incident.incident_id, fix: f.id })} className="accent-accent" />
+                <span className="flex-1 text-ink">{f.change.title}</span>
+                <span className="text-mute-2">{f.recommended ? "Recommended" : "Alternative"} · {f.confidence}%</span>
+              </label>
+            ))}
+            {fixId !== "recommended" && <p className="text-[13px] text-mute-2">This alternative has no test or rollback plan of its own. The conditions above are for the recommended fix.</p>}
+          </fieldset>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[13px]">
+          <div>
+            <label className="block text-mute font-medium mb-1.5">Your name</label>
+            <input
+              value={reviewer}
+              onChange={(e) => setReviewer(e.target.value)}
+              className="w-full px-3.5 py-2 rounded-lg bg-inset border border-line-strong text-ink font-mono focus:outline-none focus:border-accent"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-mute font-medium mb-1.5">Reason or guidance (recorded with your decision)</label>
+            <input
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="e.g. Tested on staging. Or: check yesterday's deploy first."
+              className="w-full px-3.5 py-2 rounded-lg bg-inset border border-line-strong text-ink placeholder:text-mute-3 focus:outline-none focus:border-accent"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {CHOICES.map(({ decision, label, effect, icon: Icon, primary }) => (
+            <button
+              key={decision}
+              type="button"
+              disabled={submitting}
+              onClick={() => handleDecision(decision)}
+              className={`cursor-pointer space-y-1.5 rounded-xl border p-4 text-left transition-colors disabled:cursor-default disabled:opacity-50 ${
+                primary ? "border-ink bg-ink text-canvas hover:bg-ink-hover" : "border-line-strong bg-surface text-ink hover:bg-hover"
+              }`}
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold">
+                <Icon className={`h-4 w-4 ${decision === "REJECT" ? "text-rose-400" : ""}`} /> {label}
+              </span>
+              <span className={`block text-[13px] leading-snug ${primary ? "opacity-75" : "text-mute-2"}`}>{effect}</span>
+            </button>
+          ))}
+        </div>
+
+        {incident.decisions.length > 0 && (
+          <div className="pt-4 border-t border-line space-y-2.5">
+            <h3 className="text-[13px] font-semibold text-ink">Decisions on record</h3>
+            {incident.decisions.map((d) => (
+              <div
+                key={d.decision_id}
+                className="p-3 rounded-xl panel-inset text-[13px] flex flex-wrap justify-between gap-2"
+              >
+                <div>
+                  <strong className="mr-2 text-ink">{DECISION_LABEL[d.decision]}</strong>
+                  <span className="text-ink">by {d.reviewer}</span>
+                  {d.decision === "APPROVE" && d.fix_id && d.fix_id !== "recommended" && <span className="text-mute"> · {fixes.find((f) => f.id === d.fix_id)?.change.title ?? "an alternative fix"}</span>}
+                  {d.notes && <span className="text-mute"> — "{d.notes}"</span>}
+                  {d.agent_response && (
+                    <p className="mt-2 text-ink-2 leading-relaxed">
+                      <strong className="text-ink">Re-run answer:</strong> {d.agent_response}{" "}
+                      {d.response_evidence_ids?.map((id) => (
+                        <EvidencePill key={id} evidenceId={id} evidenceMap={evidenceMap} />
+                      ))}
+                    </p>
+                  )}
+                </div>
+                <time className="text-xs text-mute-2">{new Date(d.timestamp).toLocaleString()}</time>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {incident.status === "APPROVED" && (
+        <div className="space-y-4 rounded-xl p-6 panel-surface">
+          <h2 className="text-base font-bold text-ink">After the approval</h2>
+          <FixCommits key={`commits-${incident.incident_id}`} incident={incident} onSync={onSyncCommits} onRecheck={onRecheck} />
+          <FixOutcome key={incident.incident_id} incident={incident} onRecord={onRecordOutcome} />
+        </div>
+      )}
     </div>
   );
 }

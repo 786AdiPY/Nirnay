@@ -460,12 +460,17 @@ class PlatformStore:
         reviewer: str,
         notes: str,
         on_event: Callable[[AgentEvent], None] | None = None,
+        fix_id: str = "recommended",
     ) -> IncidentRecord:
         with self._lock:
             inc = self.incidents.get(incident_id)
             bundle = self.bundles_by_incident.get(incident_id)
         if not inc:
             raise KeyError(f"Incident {incident_id} not found")
+        fix_id = fix_id if decision == ApprovalDecisionType.APPROVE else "recommended"
+        alternative = next((a for a in (inc.resolution.alternatives if inc.resolution else []) if a.fix_id == fix_id), None)
+        if fix_id != "recommended" and alternative is None:
+            raise ValueError("That fix is not part of the current plan. Reload the page and choose again.")
 
         allowed, gate_reason, matched_rules = self.hook_engine.evaluate_approval_gate(
             incident=inc,
@@ -501,6 +506,7 @@ class PlatformStore:
             timestamp=utc_now_iso(),
             execution_performed=False,
             message=msg_map[decision],
+            fix_id=fix_id,
         )
         before = inc.model_copy(deep=True)
         inc.decisions.append(rec)
@@ -524,7 +530,7 @@ class PlatformStore:
                         "severity": inc.severity.value,
                         "first_affected_component": inc.first_affected_component,
                         "root_cause_summary": inc.rca.root_cause_description[:200],
-                        "remediation_summary": inc.remediation.minimal_change_description[:200] if inc.remediation else "",
+                        "remediation_summary": (alternative.description if alternative else inc.remediation.minimal_change_description)[:200] if inc.remediation else "",
                         "outcome": "APPROVED",
                         "confidence": inc.rca.confidence,
                         "created_at": inc.created_at,
@@ -580,7 +586,7 @@ class PlatformStore:
                 incident_id=inc.incident_id,
                 actor=reviewer or "oncall-engineer",
                 category="APPROVAL_GATE",
-                action=f"Decision={decision.value} (execution_performed=False): {notes or 'No notes'}",
+                action=f"Decision={decision.value} (execution_performed=False)" + (f" for alternative fix '{alternative.title}'" if alternative else "") + f": {notes or 'No notes'}",
                 status=inc.status.value,
             )
         )
