@@ -17,12 +17,30 @@ def probe_connector_status(conn: ConnectorConfig, test_live_network: bool = Fals
 
     if cid == "conn-github":
         tok = os.getenv("GITHUB_TOKEN") or os.getenv("GH_TOKEN") or ""
+        from backend.repo_watch import RepoError, check_repo, credential_hint, repo_settings
+
+        try:
+            repo, branch = repo_settings(conn)
+            if repo:
+                conn.credential_hint = credential_hint()
+                if test_live_network:
+                    branch = check_repo(repo, branch)
+                    conn.status = "CONNECTED"
+                    conn.last_probe_result = f"Watching {repo} ({branch}) for commits that name an incident."
+                else:  # not checked yet in this process; the watcher updates it within seconds
+                    conn.status = "DEGRADED"
+                    conn.last_probe_result = f"{repo} is set. Waiting for the first check."
+                return conn
+        except RepoError as exc:
+            conn.status = "DEGRADED"
+            conn.last_probe_result = str(exc)
+            return conn
         if not tok.strip():
             conn.status = "DISCONNECTED"
             conn.credential_hint = "Not configured (GITHUB_TOKEN unset)"
             conn.sample_resources = []
             conn.last_probe_result = (
-                "Not connected — set GITHUB_TOKEN to inspect live repositories. Incident bundles work offline."
+                "Not connected. Choose the repository that holds your pipeline code to track fix commits."
             )
             return conn
         conn.credential_hint = "GITHUB_TOKEN=[REDACTED:ENV_SET]"
@@ -189,7 +207,7 @@ def build_default_connectors() -> list[ConnectorConfig]:
     base = [
         ConnectorConfig(
             connector_id="conn-github",
-            name="GitHub Enterprise (Read-Only)",
+            name="GitHub: pipeline code",
             category="github",
             provider="github",
             status="DISCONNECTED",

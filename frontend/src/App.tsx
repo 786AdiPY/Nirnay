@@ -140,7 +140,7 @@ export function App() {
   const goPage = useCallback((p: OpsPageId) => {
     startNav(() => {
       const next = resolvePage(p);
-      if (next === "report") setReportId("");
+      if (INCIDENT_PAGES.includes(next)) setReportId("");
       setOpsPage(next);
     });
   }, []);
@@ -149,7 +149,7 @@ export function App() {
       setMode(m);
       if (page) {
         const next = resolvePage(page);
-        if (next === "report") setReportId("");
+        if (INCIDENT_PAGES.includes(next)) setReportId("");
         setOpsPage(next);
       }
     });
@@ -211,9 +211,9 @@ export function App() {
 
   useEffect(() => () => sseRef.current?.close(), []);
 
-  // Reports page: pick up runs and decisions made outside this tab (e.g. the `nirnay` CLI) without a manual reload.
+  // Pages about investigations: pick up runs, fix commits and decisions made outside this tab (e.g. the `nirnay` CLI) without a manual reload.
   useEffect(() => {
-    if (opsPage !== "report") return;
+    if (!INCIDENT_PAGES.includes(opsPage)) return;
     let last: string | null = null;
     let busy = false;
     const pull = () => {
@@ -462,17 +462,25 @@ export function App() {
     await api.recordOutcome(id, result, reportedBy, notes);
     await refreshAll();
   };
+  const handleSyncCommits = async () => {
+    const result = await api.syncPipelineRepo();
+    if (result.linked.length) await refreshAll();
+    return result;
+  };
+  const handleSetRepo = async (repository: string, branch: string) => {
+    await api.setPipelineRepo(repository, branch);
+    await refreshAll();
+  };
   const handleDecision = async (id: string, decision: ApprovalDecisionType, reviewer: string, notes: string) => {
     await api.submitDecision(id, decision, reviewer, notes);
     await refreshAll();
   };
 
   const reportIncident = incidents.find((i) => i.incident_id === reportId) ?? null;
-  // Resolution and Approvals default to the newest investigation that has something to show.
   const withResolution = incidents.filter((i) => i.resolution);
   const withPackage = incidents.filter((i) => i.approval_package);
-  const resolutionIncident = incidents.find((i) => i.incident_id === reportId && i.resolution) ?? withResolution[0] ?? null;
-  const approvalIncident = incidents.find((i) => i.incident_id === reportId && i.approval_package) ?? withPackage[0] ?? null;
+  const resolutionIncident = incidents.find((i) => i.incident_id === reportId && i.resolution) ?? null;
+  const approvalIncident = incidents.find((i) => i.incident_id === reportId && i.approval_package) ?? null;
   const runIncident = incidents.find((i) => i.incident_id === runId) ?? null;
 
 
@@ -557,7 +565,7 @@ export function App() {
                         />
                       )}
                       {opsPage === "connectors" && (
-                        <Connectors connectors={connectors} onTestConnector={handleTestConnector} />
+                        <Connectors connectors={connectors} onTestConnector={handleTestConnector} onSetRepo={handleSetRepo} />
                       )}
                       {opsPage === "investigation" && (
                         <NewInvestigation
@@ -592,6 +600,8 @@ export function App() {
                           onOpenApproval={(id) => openIncidentPage("approval", id)}
                           onOpenReport={openReport}
                           onRecordOutcome={handleOutcome}
+                          onSyncCommits={handleSyncCommits}
+                          onBack={() => setReportId("")}
                         />
                       )}
                       {opsPage === "approval" && (
@@ -602,6 +612,8 @@ export function App() {
                           onOpenResolution={(id) => openIncidentPage("resolution", id)}
                           onDecision={handleDecision}
                           onRecordOutcome={handleOutcome}
+                          onSyncCommits={handleSyncCommits}
+                          onBack={() => setReportId("")}
                         />
                       )}
                       {opsPage === "audit" && <AuditLog audit={audit} />}

@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import {
   AlertTriangle,
+  ArrowLeft,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Download,
   FileJson,
   FileText,
@@ -15,9 +14,30 @@ import {
 import type { ApprovalDecisionType, IncidentRecord } from "../types";
 import { triggerDownload } from "../api";
 import { EvidencePill, SeverityBadge, StatusBadge } from "../components/EvidenceBadge";
-import { IncidentPicker } from "../components/IncidentPicker";
-import { FixOutcome, type RecordOutcome } from "../components/FixOutcome";
+import { Disclosure } from "../components/Disclosure";
+import { FixCommits, type SyncCommits } from "../components/FixCommits";
+import { IncidentRows } from "../components/IncidentRows";
+import { PageHeader } from "../components/PageHeader";
+import { FixOutcome, OUTCOME_LABEL, type RecordOutcome } from "../components/FixOutcome";
 import { ACTION_LABEL } from "./Resolution";
+
+const DECISION_LABEL: Record<ApprovalDecisionType, string> = {
+  APPROVE: "Approved",
+  REJECT: "Rejected",
+  REQUEST_MORE_INVESTIGATION: "Asked for more investigation",
+};
+
+const rowSummary = (i: IncidentRecord) => String(i.approval_package?.one_screen_summary.what_to_change ?? "");
+const rowFacts = (i: IncidentRecord) => {
+  const last = i.decisions.at(-1);
+  const result = i.outcomes?.at(-1);
+  const commits = i.fix_commits?.length ?? 0;
+  return [
+    last ? `${DECISION_LABEL[last.decision]} by ${last.reviewer}` : "No decision yet",
+    commits ? `${commits} fix commit${commits > 1 ? "s" : ""}` : "",
+    result ? OUTCOME_LABEL[result.result] : "",
+  ].filter(Boolean);
+};
 
 export function ApprovalCentre({
   incident,
@@ -26,6 +46,8 @@ export function ApprovalCentre({
   onOpenResolution,
   onDecision,
   onRecordOutcome,
+  onSyncCommits,
+  onBack,
 }: {
   incident: IncidentRecord | null;
   incidents: IncidentRecord[];
@@ -33,23 +55,26 @@ export function ApprovalCentre({
   onOpenResolution: (id: string) => void;
   onDecision: (id: string, decision: ApprovalDecisionType, reviewer: string, notes: string) => Promise<void>;
   onRecordOutcome: RecordOutcome;
+  onSyncCommits: SyncCommits;
+  onBack: () => void;
 }) {
-  const [expandEvidence, setExpandEvidence] = useState(false);
   const [reviewer, setReviewer] = useState("oncall-sre@nirnay.ops");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const eligible = incidents.filter((i) => i.approval_package);
-  const picker = <IncidentPicker incidents={eligible} value={incident?.incident_id ?? ""} onChange={onSelect} />;
-
   if (!incident || !incident.approval_package) {
     return (
-      <div className="space-y-4">
-        {picker}
-        <div className="p-10 text-center text-sm text-mute-2 rounded-xl panel-surface">
-          No approval package yet. One appears when an investigation finishes and stops at the human gate.
-        </div>
+      <div className="space-y-6">
+        <PageHeader page="approval" section="Resolve" title="Approvals" description="Every fix proposal waits here for a person to decide. Open one to review it." />
+        <IncidentRows
+          incidents={incidents}
+          onOpen={onSelect}
+          openLabel="Review"
+          summary={rowSummary}
+          facts={rowFacts}
+          empty="An approval package appears when an investigation finishes and stops at the human gate."
+        />
       </div>
     );
   }
@@ -84,7 +109,9 @@ export function ApprovalCentre({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {picker}
+        <button type="button" onClick={onBack} className="flex cursor-pointer items-center gap-2 rounded-lg border border-line-strong px-3.5 py-2 text-[13px] font-semibold text-ink hover:bg-hover">
+          <ArrowLeft className="h-4 w-4" /> All approvals
+        </button>
         {plan && (
           <button type="button" onClick={() => onOpenResolution(incident.incident_id)} className="cursor-pointer rounded-lg border border-line-strong bg-inset px-3.5 py-2 text-xs font-medium text-ink hover:bg-hover">
             Open full resolution design
@@ -107,7 +134,7 @@ export function ApprovalCentre({
               {incident.outcomes?.length ? "NOT APPLIED BY NIRNAY" : "NOT APPLIED"}
             </span>
           </div>
-          <h1 className="text-xl font-bold text-ink tracking-tight">Human Approval Centre</h1>
+          <h1 className="text-xl font-bold text-ink tracking-tight">{incident.title}</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -208,56 +235,6 @@ export function ApprovalCentre({
             </div>
           </div>
         )}
-
-        {/* Pre-Flight Guardrail Checklist */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-xs font-mono">
-          <div className="p-3.5 rounded-xl bg-inset border border-line text-ink-2 flex items-center justify-between">
-            <span>Read-Only</span>
-            <strong>{pkg.guardrails.read_only_enforced ? "PASS" : "OFF"}</strong>
-          </div>
-          <div className="p-3.5 rounded-xl panel-inset text-ink flex items-center justify-between">
-            <span>Secrets Masked</span>
-            <strong className="text-mute">{pkg.guardrails.secrets_redacted_count}</strong>
-          </div>
-          <div className="p-3.5 rounded-xl panel-inset text-ink flex items-center justify-between">
-            <span>Injections Blocked</span>
-            <strong className="text-mute">{pkg.guardrails.prompt_injections_detected}</strong>
-          </div>
-          <div className="p-3.5 rounded-xl panel-inset text-ink flex items-center justify-between">
-            <span>Seed / Loops</span>
-            <strong className="text-accent-soft">
-              {pkg.reproducibility.seed} / L{pkg.reproducibility.investigation_loops}
-            </strong>
-          </div>
-        </div>
-
-        {/* Expandable Evidence Links */}
-        <div className="border-t border-line pt-4">
-          <button
-            type="button"
-            onClick={() => setExpandEvidence((v) => !v)}
-            className="flex items-center gap-2 text-[13px] font-semibold text-accent-soft hover:text-accent cursor-pointer"
-          >
-            {expandEvidence ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-            {expandEvidence ? "Hide" : "Expand"} Cited Evidence Ledger ({pkg.evidence_citations.length} citations)
-          </button>
-          {expandEvidence && (
-            <div className="mt-3 space-y-2.5 max-h-72 overflow-y-auto pr-1">
-              {pkg.evidence_citations.map((ev) => (
-                <div key={ev.evidence_id} className="p-3.5 rounded-xl panel-inset text-xs space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <EvidencePill evidenceId={ev.evidence_id} evidenceMap={evidenceMap} />
-                      <span className="font-semibold text-ink">{ev.title}</span>
-                    </div>
-                    <span className="font-mono text-mute-3">{ev.source_ref}</span>
-                  </div>
-                  <p className="font-mono text-ink-2 leading-relaxed">{ev.content}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
 
       {/* Mandatory Human Decision Gate */}
@@ -335,6 +312,7 @@ export function ApprovalCentre({
           </button>
         </div>
 
+        <FixCommits key={`commits-${incident.incident_id}`} incident={incident} onSync={onSyncCommits} />
         {incident.status === "APPROVED" && <FixOutcome key={incident.incident_id} incident={incident} onRecord={onRecordOutcome} />}
 
         {incident.decisions.length > 0 && (
@@ -367,6 +345,50 @@ export function ApprovalCentre({
           </div>
         )}
       </div>
+
+      <Disclosure
+        key={incident.incident_id}
+        title="Safety checks and evidence"
+        hint={`Guardrail results and ${pkg.evidence_citations.length} cited pieces of evidence`}
+      >
+        <div className="space-y-5 rounded-xl p-6 panel-surface">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-xs font-mono">
+          <div className="p-3.5 rounded-xl bg-inset border border-line text-ink-2 flex items-center justify-between">
+            <span>Read-Only</span>
+            <strong>{pkg.guardrails.read_only_enforced ? "PASS" : "OFF"}</strong>
+          </div>
+          <div className="p-3.5 rounded-xl panel-inset text-ink flex items-center justify-between">
+            <span>Secrets Masked</span>
+            <strong className="text-mute">{pkg.guardrails.secrets_redacted_count}</strong>
+          </div>
+          <div className="p-3.5 rounded-xl panel-inset text-ink flex items-center justify-between">
+            <span>Injections Blocked</span>
+            <strong className="text-mute">{pkg.guardrails.prompt_injections_detected}</strong>
+          </div>
+          <div className="p-3.5 rounded-xl panel-inset text-ink flex items-center justify-between">
+            <span>Seed / Loops</span>
+            <strong className="text-accent-soft">
+              {pkg.reproducibility.seed} / L{pkg.reproducibility.investigation_loops}
+            </strong>
+          </div>
+        </div>
+
+            <div className="space-y-2.5">
+              {pkg.evidence_citations.map((ev) => (
+                <div key={ev.evidence_id} className="p-3.5 rounded-xl panel-inset text-xs space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <EvidencePill evidenceId={ev.evidence_id} evidenceMap={evidenceMap} />
+                      <span className="font-semibold text-ink">{ev.title}</span>
+                    </div>
+                    <span className="font-mono text-mute-3">{ev.source_ref}</span>
+                  </div>
+                  <p className="font-mono text-ink-2 leading-relaxed">{ev.content}</p>
+                </div>
+              ))}
+            </div>
+        </div>
+      </Disclosure>
     </div>
   );
 }

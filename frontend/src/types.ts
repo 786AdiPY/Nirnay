@@ -182,6 +182,32 @@ export interface OutcomeRecord {
   decision_id: string;
 }
 
+export interface FixCommit {
+  sha: string;
+  url: string;
+  message: string;
+  author: string;
+  committed_at: string;
+  detected_at: string;
+  repository: string;
+  branch: string;
+  is_revert: boolean;
+  after_approval: boolean;
+}
+
+export interface FixCommitSync {
+  configured: boolean;
+  repository: string;
+  branch: string;
+  linked: Array<{ incident_id: string; sha: string }>;
+}
+
+export interface FixPromptResult {
+  available: boolean;
+  reason: string;
+  prompt: string;
+}
+
 export type Level3 = "LOW" | "MEDIUM" | "HIGH";
 
 export interface ProposedChange {
@@ -422,6 +448,7 @@ export interface IncidentRecord {
   events: AgentEvent[];
   decisions: ApprovalDecisionRecord[];
   outcomes?: OutcomeRecord[];
+  fix_commits?: FixCommit[];
 }
 
 export interface DashboardSummary {

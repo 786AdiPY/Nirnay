@@ -1,14 +1,12 @@
 import { PageHeader } from "../components/PageHeader";
-import React, { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, ScrollText, Search } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { ScrollText, Search } from "lucide-react";
+import { Pagination, usePagination } from "../components/Pagination";
 import type { AuditEntry } from "../types";
-
-const PAGE_SIZE = 10;
 
 export function AuditLog({ audit }: { audit: AuditEntry[] }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("ALL");
-  const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
@@ -20,11 +18,7 @@ export function AuditLog({ audit }: { audit: AuditEntry[] }) {
     });
   }, [audit, search, category]);
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  useEffect(() => setPage(1), [search, category]);
-  useEffect(() => setPage((p) => Math.min(p, pageCount)), [pageCount]);
-  const start = (page - 1) * PAGE_SIZE;
-  const rows = filtered.slice(start, start + PAGE_SIZE);
+  const pager = usePagination(filtered, `${search}|${category}`);
 
   const catStyle: Record<string, string> = {
     GUARDRAIL_BLOCK: "bg-inset text-mute border-line",
@@ -69,6 +63,7 @@ export function AuditLog({ audit }: { audit: AuditEntry[] }) {
           <option value="INJECTION_FLAG">Injection Flags</option>
           <option value="GUARDRAIL_BLOCK">Blocked Writes</option>
           <option value="APPROVAL_GATE">Human Approval Gate</option>
+          <option value="FIX_COMMIT">Fix Commits</option>
           <option value="CONNECTOR_TEST">Connector Tests</option>
           <option value="CONFIG_CHANGE">Config Changes</option>
         </select>
@@ -87,7 +82,7 @@ export function AuditLog({ audit }: { audit: AuditEntry[] }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-line-soft">
-            {rows.map((entry) => (
+            {pager.rows.map((entry) => (
               <tr key={entry.audit_id} className="hover:bg-inset">
                 <td className="py-3 px-4 font-mono text-xs text-mute-3 whitespace-nowrap">{entry.timestamp}</td>
                 <td className="py-3 px-4 font-mono text-xs font-semibold text-accent-soft whitespace-nowrap">
@@ -116,31 +111,8 @@ export function AuditLog({ audit }: { audit: AuditEntry[] }) {
         </table>
         {filtered.length === 0 && <p className="py-10 text-center text-[13px] text-mute-2">No audit entries match.</p>}
         {filtered.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[13px] text-mute-2">
-            <span>
-              {start + 1}-{start + rows.length} of {filtered.length}
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                aria-label="Previous page"
-                className="inline-flex items-center gap-1 rounded-lg border border-line-strong px-3 py-1.5 text-ink hover:bg-inset disabled:opacity-40 disabled:hover:bg-transparent"
-              >
-                <ChevronLeft className="size-4" /> Prev
-              </button>
-              <span className="min-w-[80px] text-center font-mono text-xs">
-                Page {page} / {pageCount}
-              </span>
-              <button
-                onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                disabled={page === pageCount}
-                aria-label="Next page"
-                className="inline-flex items-center gap-1 rounded-lg border border-line-strong px-3 py-1.5 text-ink hover:bg-inset disabled:opacity-40 disabled:hover:bg-transparent"
-              >
-                Next <ChevronRight className="size-4" />
-              </button>
-            </div>
+          <div className="border-t border-line px-4 py-3">
+            <Pagination {...pager} />
           </div>
         )}
       </div>

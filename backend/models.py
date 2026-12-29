@@ -417,6 +417,21 @@ class OutcomeRecord(BaseModel):
     decision_id: str = ""  # the approval this outcome belongs to
 
 
+class FixCommit(BaseModel):
+    """A commit in the watched pipeline repository whose message names this incident. Seen, not made, by NIRNAY."""
+
+    sha: str
+    url: str
+    message: str
+    author: str
+    committed_at: str
+    detected_at: str
+    repository: str
+    branch: str = ""
+    is_revert: bool = False
+    after_approval: bool = False  # False = the code changed before anyone approved the fix
+
+
 class ApprovalPackage(BaseModel):
     package_version: str = "2.0.0"
     incident_id: str
@@ -494,6 +509,7 @@ class IncidentRecord(BaseModel):
     events: list[AgentEvent] = Field(default_factory=list)
     decisions: list[ApprovalDecisionRecord] = Field(default_factory=list)
     outcomes: list[OutcomeRecord] = Field(default_factory=list)
+    fix_commits: list[FixCommit] = Field(default_factory=list)
 
 
 class PlaybookDefinition(BaseModel):
@@ -580,6 +596,7 @@ class AuditEntry(BaseModel):
         "REDACTION",
         "INJECTION_FLAG",
         "APPROVAL_GATE",
+        "FIX_COMMIT",
         "CONFIG_CHANGE",
         "CONNECTOR_TEST",
         "MEMORY_ARTIFACT",

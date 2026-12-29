@@ -27,12 +27,53 @@ function formatTested(ts?: string | null): string {
   return `Tested ${ts.replace("T", " ").slice(0, 16)}Z`;
 }
 
+/** Which repository holds the pipeline code. NIRNAY reads its commits and never writes to it. */
+function PipelineRepo({ connector, onSave }: { connector: ConnectorConfig; onSave: (repository: string, branch: string) => Promise<void> }) {
+  const saved = String(connector.metadata?.pipeline_repo ?? "");
+  const [repo, setRepo] = useState(saved);
+  const [branch, setBranch] = useState(String(connector.metadata?.pipeline_branch ?? ""));
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const field = "rounded-lg border border-line-strong bg-inset px-3 py-2 text-[13px] text-ink placeholder:text-mute-3 focus:border-accent focus:outline-none";
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setMessage(null);
+    try {
+      await onSave(repo, branch);
+      setMessage({ ok: true, text: repo.trim() ? "Saved. New commits that name an incident will be linked to it." : "Repository removed." });
+    } catch (err) {
+      const text = err instanceof Error ? err.message : "The repository could not be saved.";
+      const locked = /admin/i.test(text);
+      setMessage({ ok: false, text: locked ? "This can't be changed from the public site. Set NIRNAY_PIPELINE_REPO on the server instead." : text });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={save} className="space-y-2 pt-1">
+      <div className="flex flex-wrap gap-2">
+        <input aria-label="Repository" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="owner/pipeline-repo" className={`${field} min-w-[14rem] flex-1`} />
+        <input aria-label="Branch" value={branch} onChange={(e) => setBranch(e.target.value)} placeholder="Default branch" className={`${field} w-40`} />
+        <button type="submit" disabled={saving || (!repo.trim() && !saved)} className="cursor-pointer rounded-lg bg-ink px-3.5 py-2 text-[13px] font-semibold text-canvas hover:bg-ink-hover disabled:cursor-not-allowed disabled:opacity-50">
+          {saving ? "Checking…" : "Save repository"}
+        </button>
+      </div>
+      {message && <p role={message.ok ? "status" : "alert"} className={`text-[13px] ${message.ok ? "text-ink-2" : "text-rose-400"}`}>{message.text}</p>}
+    </form>
+  );
+}
+
 export function Connectors({
   connectors,
   onTestConnector,
+  onSetRepo,
 }: {
   connectors: ConnectorConfig[];
   onTestConnector: (id: string, operation?: string) => Promise<void>;
+  onSetRepo: (repository: string, branch: string) => Promise<void>;
 }) {
   const [tab, setTab] = useState("all");
   const [testingId, setTestingId] = useState<string | null>(null);
@@ -137,6 +178,8 @@ export function Connectors({
                     {c.endpoint}
                     {live && c.credential_hint ? ` · ${c.credential_hint}` : ""} · {formatTested(c.last_tested_at)}
                   </div>
+
+                  {c.category === "github" && <PipelineRepo connector={c} onSave={onSetRepo} />}
 
                   {live && c.sample_resources.length > 0 && (
                     <details className="text-xs">

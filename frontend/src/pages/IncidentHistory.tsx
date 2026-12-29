@@ -3,6 +3,7 @@ import { Archive, ArrowRight, Search } from "lucide-react";
 import { PageHeader } from "../components/PageHeader";
 import { SeverityBadge } from "../components/EvidenceBadge";
 import { EmptyState } from "../components/EmptyState";
+import { Pagination, usePagination } from "../components/Pagination";
 import type { IncidentRecord } from "../types";
 import { describeTokens, formatDuration, isTerminal, pct, runStateLabel } from "../lib/report";
 
@@ -30,6 +31,7 @@ export function IncidentHistory({
       return hay.includes(q);
     });
   }, [incidents, query, outcome]);
+  const pager = usePagination(filtered, `${query}|${outcome}`);
 
   return (
     <div className="space-y-6">
@@ -80,7 +82,7 @@ export function IncidentHistory({
         <EmptyState title="Nothing matches" hint="Try a different search or filter." />
       ) : (
         <ul className="space-y-3">
-          {filtered.map((inc) => {
+          {pager.rows.map((inc) => {
             const tok = describeTokens(inc.metrics);
             return (
               <li key={inc.incident_id}>
@@ -119,6 +121,7 @@ export function IncidentHistory({
           })}
         </ul>
       )}
+      <Pagination {...pager} />
     </div>
   );
 }

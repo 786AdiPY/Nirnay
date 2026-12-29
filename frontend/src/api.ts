@@ -3,6 +3,8 @@ import type {
   OutcomeResult,
   AuditEntry,
   ConnectorConfig,
+  FixCommitSync,
+  FixPromptResult,
   DashboardSummary,
   EvaluationResult,
   HistoricalIncident,
@@ -118,6 +120,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ result, reported_by: reportedBy, notes }),
     }),
+  getFixPrompt: (id: string) => req<FixPromptResult>(`/api/incidents/${encodeURIComponent(id)}/fix-prompt`),
+  setPipelineRepo: (repository: string, branch: string) =>
+    req<ConnectorConfig>("/api/pipeline-repo", { method: "PUT", body: JSON.stringify({ repository, branch }) }),
+  syncPipelineRepo: () => req<FixCommitSync>("/api/pipeline-repo/sync", { method: "POST" }),
   listHistory: (q = "", failureClass = "") =>
     req<HistoricalIncident[]>(
       `/api/history?q=${encodeURIComponent(q)}&failure_class=${encodeURIComponent(failureClass)}`

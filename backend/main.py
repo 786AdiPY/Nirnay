@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 import uuid
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Optional
 
@@ -42,7 +43,18 @@ FRONTEND_DIST = ROOT_DIR / "frontend" / "dist"
 # Demo incidents are opt-in (tests set NIRNAY_SEED_DEMO=1); a normal install never shows dummy data.
 store = PlatformStore(data_dir=DATA_DIR, seed_demo_incidents=os.getenv("NIRNAY_SEED_DEMO") == "1")
 
+
+@asynccontextmanager
+async def _lifespan(_: FastAPI):
+    from backend.repo_watch import start_watcher
+
+    stop = start_watcher(store)
+    yield
+    stop.set()
+
+
 app = FastAPI(
+    lifespan=_lifespan,
     title="NIRNAY — Self-Healing Incident Intelligence Platform",
     version="1.0.0",
     description="Evidence-grounded, read-only agentic incident intelligence platform with mandatory human approval gates.",
@@ -537,6 +549,9 @@ def export_approval_package(
             *([f"- **{o.result.replace('_', ' ').lower()}** by {o.reported_by} at {o.timestamp}" + (f": {o.notes}" if o.notes else "") for o in inc.outcomes]
               or ["- not reported yet"]),
             "",
+            "## Fix Commits (seen in the pipeline repository)",
+            *([f"- [`{c.sha[:7]}`]({c.url}) {c.message} by {c.author} at {c.committed_at}" for c in inc.fix_commits] or ["- none detected"]),
+            "",
             "## Independent Review",
             res.review.reasoning or "",
             *[f"- Objection ({o.severity}): {o.concern}" for o in res.review.objections],
@@ -639,6 +654,47 @@ def test_connector(connector_id: str, probe: ConnectorWriteProbeRequest | None =
         )
     )
     return conn.model_dump()
+
+
+class PipelineRepoRequest(BaseModel):
+    repository: str = Field(default="", max_length=300)
+    branch: str = Field(default="", max_length=200)
+
+
+@app.put("/api/pipeline-repo", dependencies=[Depends(require_admin_auth)])
+def set_pipeline_repo(req: PipelineRepoRequest) -> dict[str, Any]:
+    """Choose the pipeline code repository to watch. Checked with GitHub before it is saved."""
+    from backend.repo_watch import RepoError
+
+    try:
+        conn = store.set_pipeline_repo(req.repository, req.branch)
+        store.sync_fix_commits()
+    except RepoError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return conn.model_dump()
+
+
+@app.post("/api/pipeline-repo/sync", dependencies=[Depends(require_api_auth)])
+def sync_pipeline_repo(request: Request) -> dict[str, Any]:
+    """Look for new fix commits now instead of waiting for the next background check."""
+    from backend.repo_watch import RepoError
+
+    rate_limiter.check(request, bucket="repo_sync")
+    try:
+        return store.sync_fix_commits()
+    except RepoError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.get("/api/incidents/{incident_id}/fix-prompt", dependencies=[Depends(require_api_auth)])
+def fix_prompt(incident_id: str) -> dict[str, Any]:
+    """A short prompt for the engineer's own coding agent, built from the stored plan."""
+    from backend.fix_prompt import build_fix_prompt
+
+    inc = store.incidents.get(incident_id)
+    if not inc:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    return build_fix_prompt(inc)
 
 
 @app.get("/api/audit", dependencies=[Depends(require_api_auth)])

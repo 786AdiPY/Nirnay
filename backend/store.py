@@ -32,7 +32,7 @@ from backend.playbooks.registry import PlaybookRegistry
 INITIAL_CONNECTORS: list[ConnectorConfig] = [
     ConnectorConfig(
         connector_id="conn-github",
-        name="GitHub Enterprise (Read-Only)",
+        name="GitHub: pipeline code",
         category="github",
         status="DISCONNECTED",
         scopes=["contents:read", "pull_requests:read", "commits:read", "metadata:read"],
@@ -127,6 +127,9 @@ SEED_HISTORICAL_INCIDENTS: list[dict[str, Any]] = [
 ]
 
 
+REVIEWABLE = {IncidentStatus.PENDING_APPROVAL, IncidentStatus.APPROVED, IncidentStatus.REJECTED}
+
+
 class PlatformStore:
     def __init__(self, data_dir: Path, *, seed_demo_incidents: bool = True) -> None:
         self.data_dir = data_dir
@@ -138,6 +141,7 @@ class PlatformStore:
         from backend.persistence import ArtifactPersistence
         from backend.repositories.memory_service import build_investigation_memory
 
+        self._repo_lock = threading.Lock()
         self.registry = PlaybookRegistry(persist_path=self.data_dir / "playbooks.json")
         self.persistence = ArtifactPersistence(self.data_dir)
         self.memory = build_investigation_memory(self.data_dir)
@@ -152,6 +156,8 @@ class PlatformStore:
         for c in INITIAL_CONNECTORS:
             conn_map.setdefault(c.connector_id, probe_connector_status(c))
         for saved_c in self.persistence.load_connectors().values():
+            if saved_c.connector_id in conn_map:
+                saved_c.name = conn_map[saved_c.connector_id].name  # names come from the code, not from an old save
             conn_map[saved_c.connector_id] = probe_connector_status(saved_c)
         self.connectors: dict[str, ConnectorConfig] = conn_map
 
@@ -616,6 +622,65 @@ class PlatformStore:
             details={"outcome_id": rec.outcome_id, "decision_id": rec.decision_id, "execution_performed": False}))
         self.persistence.save_incident_state(inc, bundle)
         return inc
+
+    def set_pipeline_repo(self, repository: str, branch: str = "") -> ConnectorConfig:
+        """Choose the repository to watch for fix commits. An empty value goes back to NIRNAY_PIPELINE_REPO, if set."""
+        from backend import repo_watch
+
+        conn = self.connectors[repo_watch.CONNECTOR_ID]
+        repo = repo_watch.normalize_repo(repository) if repository.strip() else ""
+        branch = repo_watch.check_repo(repo, branch.strip()) if repo else ""
+        conn.metadata = {**conn.metadata, "pipeline_repo": repo, "pipeline_branch": branch}
+        self.persistence.save_connector(conn)
+        self._append_audit(AuditEntry(
+            audit_id=f"AUD-{uuid.uuid4().hex[:8]}", timestamp=utc_now_iso(), incident_id="PLATFORM", actor="Engineer", category="CONFIG_CHANGE",
+            action=f"Watching {repo} ({branch}) for fix commits" if repo else "Saved pipeline repository removed"))
+        return conn
+
+    def sync_fix_commits(self) -> dict[str, Any]:
+        """Read recent commits of the pipeline repository and link the ones that name an incident. Raises RepoError."""
+        from backend import repo_watch
+
+        conn = self.connectors[repo_watch.CONNECTOR_ID]
+        repo, branch = repo_watch.repo_settings(conn)
+        if not repo:
+            return {"configured": False, "repository": "", "branch": "", "linked": []}
+        with self._repo_lock:
+            self.sync_from_disk()
+            with self._lock:  # an incident that is being (re-)investigated is picked up on the next round
+                settled = [i for i in self.incidents.values() if i.status in REVIEWABLE]
+            try:
+                commits = repo_watch.fetch_commits(repo, branch, repo_watch.look_back_from(settled)) if settled else []
+                if not settled:
+                    repo_watch.check_repo(repo, branch)
+            except repo_watch.RepoError as exc:
+                conn.status, conn.last_probe_result, conn.last_tested_at = "DEGRADED", f"{repo}: {exc}", utc_now_iso()
+                raise
+            conn.status, conn.last_tested_at = "CONNECTED", utc_now_iso()
+            conn.credential_hint = repo_watch.credential_hint()
+            conn.last_probe_result = f"Watching {repo}{f' ({branch})' if branch else ''} for commits that name an incident."
+            linked: list[dict[str, str]] = []
+            for inc in settled:
+                known = {c.sha for c in inc.fix_commits}
+                new = [repo_watch.to_fix_commit(c, inc, repo, branch) for c in commits
+                       if c.get("sha") not in known and repo_watch.names_incident(str((c.get("commit") or {}).get("message") or ""), inc.incident_id)]
+                if not new:
+                    continue
+                with self._lock:
+                    if inc.status not in REVIEWABLE:
+                        continue
+                    inc.fix_commits = sorted([*inc.fix_commits, *new], key=lambda c: c.committed_at)
+                    inc.updated_at = utc_now_iso()
+                    bundle = self.bundles_by_incident.get(inc.incident_id, {})
+                self.persistence.save_incident_state(inc, bundle)
+                for c in new:
+                    what = "Revert commit" if c.is_revert else "Fix commit"
+                    self._append_audit(AuditEntry(
+                        audit_id=f"AUD-{uuid.uuid4().hex[:8]}", timestamp=c.detected_at, incident_id=inc.incident_id, actor=c.author, category="FIX_COMMIT",
+                        action=f"{what} {c.sha[:7]} detected in {repo}: {c.message}" + ("" if c.after_approval else " (committed without a prior approval)"),
+                        status=inc.status.value, details={"sha": c.sha, "url": c.url, "committed_at": c.committed_at, "execution_performed": False}))
+                    linked.append({"incident_id": inc.incident_id, "sha": c.sha})
+            return {"configured": True, "repository": repo, "branch": branch, "linked": linked}
 
     # ------------------------------------------------------------------
     # Persistent Artifacts, Automated Actions, Multi-Cloud Alerts, K8s & Hooks
